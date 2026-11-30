@@ -105,16 +105,15 @@ window.loadAllData = async function() {
     showToast("Dashboard synced with live database");
 };
 
-const savedUser = JSON.parse(localStorage.getItem("awh_user") || "null");
-if (!savedUser) {
-    window.location.replace("/affiliate/public/login/index.html");
-} else if (savedUser.role !== "admin" && savedUser.email !== "arunrathor701@gmail.com") {
-    window.location.replace("/affiliate/public/dashboard/index.html");
-} else {
-    document.getElementById('adminBody').classList.remove('hidden');
-    window.loadAllData();
-}
-
+onAuthStateChanged(auth, (user) => {
+    if (!user || user.email !== "arunrathor701@gmail.com") {
+        localStorage.removeItem("awh_user");
+        window.location.replace("/affiliate/public/login/index.html");
+    } else {
+        document.getElementById('adminBody').classList.remove('hidden');
+        window.loadAllData();
+    }
+});
 // 1. Add / Update Offer
 document.getElementById('offerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
