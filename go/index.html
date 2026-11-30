@@ -9,7 +9,7 @@
         import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIyDbGFsTuxosw",
+            apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
             authDomain: "affiliatewealthhub-542e0.firebaseapp.com",
             projectId: "affiliatewealthhub-542e0",
             storageBucket: "affiliatewealthhub-542e0.firebasestorage.app",
@@ -48,7 +48,6 @@
                     return;
                 }
 
-                // 1. Unique System Click ID generate aur Firestore mein save karein
                 const clickId = "CLK_" + Date.now() + "_" + Math.floor(100 + Math.random() * 900);
                 await setDoc(doc(db, "clicks", clickId), {
                     clickId: clickId,
@@ -62,19 +61,24 @@
                     createdAt: new Date().toISOString()
                 });
 
-                // 2. Destination URL mein {click_id} replace karein ya click_id parameter jodein
                 let destUrl = offer.targetUrl || offer.url || "";
                 if (!destUrl) {
                     document.getElementById("statusText").innerText = "Destination URL missing.";
                     return;
                 }
 
+                // {click_id}, {sub1}, {sub2}, {pid} सभी मैक्रोज़ को ऑटो-रिप्लेस करें
                 if (destUrl.includes("{click_id}")) {
                     destUrl = destUrl.replaceAll("{click_id}", encodeURIComponent(clickId));
                 } else {
-                    const separator = destUrl.includes("?") ? "&" : "?";
-                    destUrl += `${separator}click_id=${encodeURIComponent(clickId)}&aff_sub=${encodeURIComponent(clickId)}`;
+                    const sep = destUrl.includes("?") ? "&" : "?";
+                    destUrl += `${sep}p1=${encodeURIComponent(clickId)}`;
                 }
+
+                destUrl = destUrl
+                    .replaceAll("{sub1}", encodeURIComponent(sub1 || publisherId))
+                    .replaceAll("{sub2}", encodeURIComponent(sub2))
+                    .replaceAll("{pid}", encodeURIComponent(publisherId));
 
                 window.location.replace(destUrl);
             } catch (err) {
