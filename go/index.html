@@ -9,7 +9,7 @@
         import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
-            apiKey:"AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
+            apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIyDbGFsTuxosw",
             authDomain: "affiliatewealthhub-542e0.firebaseapp.com",
             projectId: "affiliatewealthhub-542e0",
             storageBucket: "affiliatewealthhub-542e0.firebasestorage.app",
@@ -26,6 +26,9 @@
             const offerId = params.get("oid");
             const publisherId = params.get("pid") || "direct";
             const sub1 = params.get("sub1") || "";
+            const sub2 = params.get("sub2") || "";
+            const sub3 = params.get("sub3") || "";
+            const customClickId = params.get("click_id") || "";
 
             if (!offerId) {
                 document.getElementById("statusText").innerText = "Invalid tracking link (Missing Offer ID).";
@@ -45,23 +48,32 @@
                     return;
                 }
 
-                // Unique Click ID generate aur Firestore mein save karein
+                // 1. Unique System Click ID generate aur Firestore mein save karein
                 const clickId = "CLK_" + Date.now() + "_" + Math.floor(100 + Math.random() * 900);
                 await setDoc(doc(db, "clicks", clickId), {
                     clickId: clickId,
+                    customClickId: customClickId,
                     offerId: String(offerId),
                     publisherId: String(publisherId),
                     sub1: sub1,
-                    status: "pending",
+                    sub2: sub2,
+                    sub3: sub3,
+                    status: "recorded",
                     createdAt: new Date().toISOString()
                 });
 
-                // Destination URL mein clickId aur sub1 parameters pass karein
-                let destUrl = offer.targetUrl;
-                const separator = destUrl.includes("?") ? "&" : "?";
-                destUrl += `${separator}click_id=${encodeURIComponent(clickId)}&aff_sub=${encodeURIComponent(publisherId)}`;
-                if (sub1) {
-                    destUrl += `&sub1=${encodeURIComponent(sub1)}`;
+                // 2. Destination URL mein {click_id} replace karein ya click_id parameter jodein
+                let destUrl = offer.targetUrl || offer.url || "";
+                if (!destUrl) {
+                    document.getElementById("statusText").innerText = "Destination URL missing.";
+                    return;
+                }
+
+                if (destUrl.includes("{click_id}")) {
+                    destUrl = destUrl.replaceAll("{click_id}", encodeURIComponent(clickId));
+                } else {
+                    const separator = destUrl.includes("?") ? "&" : "?";
+                    destUrl += `${separator}click_id=${encodeURIComponent(clickId)}&aff_sub=${encodeURIComponent(clickId)}`;
                 }
 
                 window.location.replace(destUrl);
