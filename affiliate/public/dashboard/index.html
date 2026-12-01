@@ -50,9 +50,10 @@
 
 <style>
 :root{
-  --awh-navy:#101b3d;--awh-navy-2:#172653;--awh-blue:#3563e9;--awh-blue-2:#244bd0;
-  --awh-cyan:#19b8c7;--awh-ink:#17213b;--awh-muted:#71809b;--awh-line:#e7ecf4;
-  --awh-bg:#f4f7fc;--awh-card:#fff;--awh-green:#159b72;--awh-shadow:0 8px 28px rgba(23,42,87,.055);
+  --awh-navy:#0f172a;--awh-navy-2:#1e293b;--awh-blue:#0f766e;--awh-blue-2:#115e59;
+  --awh-gold:#d97706;--awh-gold-light:#fef3c7;
+  --awh-cyan:#0d9488;--awh-ink:#0f172a;--awh-muted:#64748b;--awh-line:#e2e8f0;
+  --awh-bg:#f8fafc;--awh-card:#fff;--awh-green:#0f766e;--awh-shadow:0 6px 24px rgba(15,23,42,.05);
 }
 *{box-sizing:border-box}
 html{height:100%;scroll-behavior:smooth}
@@ -62,14 +63,14 @@ button,a{-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(53,99,233,.22);outline-offset:2px}
 ::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-track{background:#f1f4f9}::-webkit-scrollbar-thumb{background:#cbd4e3;border-radius:20px}
 .flex.h-screen.overflow-hidden{background:var(--awh-bg)}
-#sidebar{width:264px!important;background:linear-gradient(180deg,#111d42 0%,#101a39 100%)!important;border:0!important;color:#fff;box-shadow:12px 0 34px rgba(16,27,61,.09);padding-bottom:env(safe-area-inset-bottom)}
+#sidebar{width:264px!important;background:linear-gradient(180deg,#0f172a 0%,#13203b 100%)!important;border:0!important;color:#fff;box-shadow:12px 0 34px rgba(16,27,61,.09);padding-bottom:env(safe-area-inset-bottom)}
 #sidebar>div:first-child>div:first-child{padding:22px 19px!important;border-color:rgba(255,255,255,.09)!important}
 #sidebar img{border:1px solid rgba(255,255,255,.2)!important;box-shadow:0 5px 18px rgba(0,0,0,.18)!important}
 #sidebar h2{color:#fff!important;font-size:13px!important;letter-spacing:-.35px}
 #sidebar .py-4{padding:20px 12px!important}
 #sidebar .nav-link{color:#b7c3df!important;border-radius:11px!important;min-height:44px;padding:11px 13px!important;font-size:12px!important;font-weight:700!important;transition:background .18s,color .18s,transform .18s}
 #sidebar .nav-link:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
-#sidebar .nav-link.bg-blue-600{background:linear-gradient(110deg,#3769f0,#2c55d6)!important;color:#fff!important;box-shadow:0 7px 18px rgba(39,84,217,.28)!important}
+#sidebar .nav-link.bg-blue-600{background:linear-gradient(110deg,#0f766e,#115e59)!important;color:#fff!important;border-left:3px solid #f59e0b;box-shadow:0 7px 18px rgba(15,118,110,.28)!important}
 #sidebar .nav-link svg{opacity:.92}
 #sidebar .p-4.m-3{background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.1);box-shadow:none!important}
 #sidebar .border-t{border-color:rgba(255,255,255,.09)!important}
@@ -94,7 +95,7 @@ main>.bg-gradient-to-r button{color:#c7e5ff!important}
 #tab-dashboard>.grid>div:after{content:"";position:absolute;width:90px;height:90px;right:-35px;top:-38px;border-radius:50%;background:rgba(53,99,233,.045)}
 #tab-dashboard>.grid>div:nth-child(2):after{background:rgba(21,155,114,.07)}
 #tab-dashboard>.grid>div:nth-child(3):after{background:rgba(124,93,231,.07)}
-#tab-dashboard>.grid>div:nth-child(4){background:linear-gradient(135deg,#2858d8,#2446ad)!important;border:0!important;box-shadow:0 12px 26px rgba(39,82,201,.2)!important}
+#tab-dashboard>.grid>div:nth-child(4){background:linear-gradient(135deg,#0f172a 0%,#0f766e 100%)!important;border:1px solid rgba(245,158,11,.35)!important;box-shadow:0 12px 26px rgba(15,23,42,.18)!important}
 #tab-dashboard>.grid>div>span{font-size:10px!important;letter-spacing:1px;color:#8491a9!important}
 #tab-dashboard>.grid>div:nth-child(4)>span{color:#d1ddff!important}
 #tab-dashboard>.grid>div>div[id]{font-size:30px!important;letter-spacing:-1.1px;color:var(--awh-ink)!important}
@@ -113,7 +114,7 @@ main>.bg-gradient-to-r button{color:#c7e5ff!important}
 .tab-content button:not(.nav-link),#payoutModal button,#policyModal button{border-radius:9px;transition:transform .18s,filter .18s,box-shadow .18s}
 .tab-content button:hover,#payoutModal button:hover,#policyModal button:hover{filter:brightness(.97)}
 .tab-content button:active{transform:translateY(1px)}
-.tab-content button.bg-blue-600,#payoutModal button.bg-blue-600,#policyModal button.bg-blue-600{background:var(--awh-blue)!important;box-shadow:0 5px 13px rgba(53,99,233,.16)}
+.tab-content button.bg-blue-600,#payoutModal button.bg-blue-600,#policyModal button.bg-blue-600{background:#0f766e!important;box-shadow:0 5px 13px rgba(15,118,110,.18)}
 .tab-content button.bg-gray-900{background:#18264b!important}
 .tab-content button.bg-green-600{background:#11966f!important}
 table{width:100%;border-collapse:separate;border-spacing:0;min-width:660px}
@@ -213,7 +214,7 @@ footer{border-color:var(--awh-line)!important;color:#8490a5!important;padding-bo
     font-size:10px;font-weight:700;color:#64748b;padding:4px 2px;border-radius:10px;
     background:transparent;border:0;cursor:pointer;transition:color .15s,background .15s;
   }
-  .awh-bnav-btn.active{color:#2563eb;background:#eff6ff}
+  .awh-bnav-btn.active{color:#0f766e;background:#f0fdfa;border-top:2px solid #d97706}
   .awh-bnav-btn svg{width:19px;height:19px}
   #fixedToast{bottom:calc(74px + env(safe-area-inset-bottom))!important}
 }
@@ -222,7 +223,7 @@ footer{border-color:var(--awh-line)!important;color:#8490a5!important;padding-bo
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, doc, collection, getDocs, query, where, updateDoc, addDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -403,6 +404,7 @@ function setupRealtimeListeners() {
             if (document.getElementById('profIfsc')) document.getElementById('profIfsc').value = savedPaymentProfile.ifscCode || '';
             if (document.getElementById('profUpi')) document.getElementById('profUpi').value = savedPaymentProfile.upiId || '';
             if (document.getElementById('profPan')) document.getElementById('profPan').value = savedPaymentProfile.panNumber || '';
+            updateProfileCompletionUI();
 
             // Populate S2S Postback input
             if (document.getElementById('publisherPostbackInput')) {
@@ -501,18 +503,24 @@ function setupRealtimeListeners() {
 
         window.renderFilteredReports();
         updateChart(totalClicks, approvedCount);
+        refreshDashboardAndNotifications();
     });
 
     // Publisher-owned lead submissions: live status/proof history.
     const leadSubmissionsQuery = query(collection(db, "leadSubmissions"), where("publisherUid", "==", currentUser.uid));
     onSnapshot(leadSubmissionsQuery, (snapshot) => {
         const rows = [];
+        safeSetText('dashProofsCount', snapshot.size);
         snapshot.forEach((leadDoc) => {
             const lead = leadDoc.data();
+            const subCode = lead.submissionId || ("SUB_" + leadDoc.id.slice(0, 8).toUpperCase());
             const status = String(lead.status || "submitted").toLowerCase();
             const tone = status === "approved" ? "bg-green-100 text-green-800" : status === "rejected" ? "bg-red-100 text-red-800" : status === "proof_required" ? "bg-orange-100 text-orange-800" : "bg-blue-100 text-blue-800";
-            const date = lead.createdAt?.toDate ? lead.createdAt.toDate().toLocaleString("en-IN") : (lead.createdAt ? new Date(lead.createdAt).toLocaleString("en-IN") : "Just now");
-            rows.push(`<tr class="border-b border-gray-100"><td class="p-3 text-xs">${escapeHtml(date)}</td><td class="p-3 text-xs font-semibold">${escapeHtml(lead.campaignName || lead.offerId || "-")}</td><td class="p-3 text-xs font-mono">${escapeHtml(lead.clickId || "-")}</td><td class="p-3 text-xs"><span class="px-2 py-1 rounded ${tone}">${escapeHtml(status.replaceAll("_", " "))}</span>${lead.adminRemark ? `<div class="mt-1 text-[10px] text-gray-500">${escapeHtml(lead.adminRemark)}</div>` : ""}</td><td class="p-3 text-xs">${lead.proofUrl ? `<a class="text-blue-600 underline font-semibold" href="${escapeAttr(lead.proofUrl)}" target="_blank" rel="noopener">View proof</a>` : "-"}</td></tr>`);
+            const date = lead.createdAt?.toDate ? lead.createdAt.toDate().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : (lead.createdAt ? new Date(lead.createdAt).toLocaleString("en-IN") : "Just now");
+            const remarkBlock = lead.adminRemark
+                ? `<div class="mt-1 text-[11px] font-semibold ${status === 'rejected' ? 'text-red-600' : 'text-slate-600'}">${status === 'rejected' ? 'Reason: ' : ''}${escapeHtml(lead.adminRemark)}</div>`
+                : "";
+            rows.push(`<tr class="border-b border-gray-100 hover:bg-slate-50"><td class="p-3 text-xs"><div class="font-mono font-bold text-teal-800">${escapeHtml(subCode)}</div><div class="text-[10px] text-gray-400">${escapeHtml(date)}</div></td><td class="p-3 text-xs font-bold text-gray-900">${escapeHtml(lead.campaignName || lead.offerId || "-")}</td><td class="p-3 text-xs"><div class="font-semibold">${escapeHtml(lead.customerName || "-")} (${escapeHtml(lead.customerPhone || "-")})</div><div class="font-mono text-[10px] text-gray-500">Click: ${escapeHtml(lead.clickId || "-")}</div></td><td class="p-3 text-xs"><span class="px-2.5 py-0.5 rounded font-bold uppercase text-[10px] ${tone}">${escapeHtml(status.replaceAll("_", " "))}</span>${remarkBlock}</td><td class="p-3 text-xs">${lead.proofUrl ? `<a class="text-teal-700 underline font-bold" href="${escapeAttr(lead.proofUrl)}" target="_blank" rel="noopener">View Proof ↗</a>` : "-"}</td></tr>`);
         });
         const body = document.getElementById("myLeadSubmissionsBody");
         if (body) body.innerHTML = rows.join("") || `<tr><td colspan="5" class="p-6 text-center text-xs text-gray-400">Abhi koi lead proof submit nahi hua.</td></tr>`;
@@ -527,11 +535,12 @@ function setupRealtimeListeners() {
         snapshot.forEach(docSnap => rawPayouts.push(docSnap.data()));
         rawPayouts.sort((a, b) => new Date(b.requestedAt || 0) - new Date(a.requestedAt || 0));
 
+        totalPaidOutCache = 0;
         rawPayouts.forEach(p => {
             const dStr = p.requestedAt ? new Date(p.requestedAt).toLocaleDateString('en-IN') : 'N/A';
             const st = (p.status || 'pending').toLowerCase();
             let stColor = 'bg-yellow-100 text-yellow-800';
-            if (st === 'paid') stColor = 'bg-green-100 text-green-800';
+            if (st === 'paid') { stColor = 'bg-green-100 text-green-800'; totalPaidOutCache += Number(p.amount || 0); }
             else if (st === 'rejected') stColor = 'bg-red-100 text-red-800';
 
             cachedPayouts.push({
@@ -561,6 +570,7 @@ function setupRealtimeListeners() {
                 </tr>
             `);
         });
+        refreshDashboardAndNotifications();
         const tbody = document.getElementById('payoutsTableBody');
         if (tbody) tbody.innerHTML = rows.join('') || `<tr><td colspan="4" class="p-8 text-center text-gray-400 text-xs">No payout history found.</td></tr>`;
     });
@@ -568,6 +578,7 @@ function setupRealtimeListeners() {
 
 window.renderFilteredReports = function() {
     const dateRange = document.getElementById('reportDateFilter')?.value || 'all';
+    const statusFilter = document.getElementById('reportStatusFilter')?.value || 'all';
     const searchQ = (document.getElementById('reportSearchInput')?.value || '').toLowerCase();
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -588,6 +599,9 @@ window.renderFilteredReports = function() {
         const isApproved = status === "approved";
         const isPartial = status.includes("step") || status.includes("partial");
         const isRejected = status === "rejected";
+        if (statusFilter === 'approved' && !(isApproved || isPartial)) return;
+        if (statusFilter === 'rejected' && !isRejected) return;
+        if (statusFilter === 'pending' && (isApproved || isPartial || isRejected)) return;
 
         const dateStr = ts ? new Date(ts).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'N/A';
         const sysClickId = data.clickId || data.id;
@@ -809,14 +823,17 @@ async function loadOffers() {
 
             const offerType = (o.visibility || o.type || 'public').toLowerCase();
             const isApproved = (o.offerStatus || 'approved').toLowerCase() === 'approved';
+            const catText = (o.category || 'Financial / CPA').toLowerCase();
+            const trafficSources = o.trafficSources || 'WhatsApp • Social • Ads';
 
             tbody.innerHTML += `
-                <tr class="border-b border-gray-100 hover:bg-blue-50/40 transition offer-row" data-name="${escapeAttr((o.name || '').toLowerCase())}" data-visibility="${escapeAttr(offerType)}">
+                <tr class="border-b border-gray-100 hover:bg-teal-50/30 transition offer-row" data-name="${escapeAttr((o.name + ' ' + oid + ' ' + catText).toLowerCase())}" data-category="${escapeAttr(catText)}" data-visibility="${escapeAttr(offerType)}">
                     <td class="p-4 font-mono text-xs font-bold text-gray-500">#${escapeHtml(oid)}</td>
                     <td class="p-4">${logoHtml}</td>
                     <td class="p-4">
                         <div class="font-bold text-gray-900 text-xs sm:text-sm">${escapeHtml(o.name || 'Campaign')}</div>
-                        <div class="text-[11px] text-gray-400 font-medium mt-0.5">${escapeHtml(o.category || 'Financial / CPA')}</div>
+                        <div class="text-[11px] text-gray-500 font-medium mt-0.5">${escapeHtml(o.category || 'Financial / CPA')}</div>
+                        <div class="text-[10px] font-semibold text-teal-700 mt-1">Traffic: ${escapeHtml(trafficSources)}</div>
                     </td>
                     <td class="p-4 text-xs text-gray-600 capitalize font-semibold">${escapeHtml(offerType)}</td>
                     <td class="p-4 text-xs font-mono">
@@ -840,7 +857,7 @@ async function loadOffers() {
             const mobileOffersContainer = document.getElementById('mobileOffersCards');
             if (mobileOffersContainer) {
                 mobileOffersContainer.innerHTML += `
-                    <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3 offer-card-item" data-name="${escapeAttr((o.name || '').toLowerCase())}" data-visibility="${escapeAttr(offerType)}">
+                    <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3 offer-card-item" data-name="${escapeAttr((o.name + ' ' + oid + ' ' + catText).toLowerCase())}" data-category="${escapeAttr(catText)}" data-visibility="${escapeAttr(offerType)}">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">
                                 ${logoHtml}
@@ -880,18 +897,18 @@ async function loadOffers() {
 
 window.filterOffersTable = function() {
     const searchVal = (document.getElementById('offerSearchInput')?.value || '').toLowerCase();
+    const catVal = (document.getElementById('offerCategoryFilter')?.value || 'all').toLowerCase();
     const visVal = (document.getElementById('offerVisibilityFilter')?.value || 'all').toLowerCase();
 
-    document.querySelectorAll('.offer-row').forEach(row => {
-        const nameMatch = row.dataset.name.includes(searchVal);
-        const visMatch = visVal === 'all' || row.dataset.visibility === visVal;
-        row.style.display = (nameMatch && visMatch) ? '' : 'none';
-    });
-    document.querySelectorAll('.offer-card-item').forEach(card => {
-        const nameMatch = card.dataset.name.includes(searchVal);
-        const visMatch = visVal === 'all' || card.dataset.visibility === visVal;
-        card.style.display = (nameMatch && visMatch) ? '' : 'none';
-    });
+    const matches = (el) => {
+        const nameMatch = (el.dataset.name || '').includes(searchVal);
+        const catMatch = catVal === 'all' || (el.dataset.category || '').includes(catVal);
+        const visMatch = visVal === 'all' || el.dataset.visibility === visVal;
+        return nameMatch && catMatch && visMatch;
+    };
+
+    document.querySelectorAll('.offer-row').forEach(row => { row.style.display = matches(row) ? '' : 'none'; });
+    document.querySelectorAll('.offer-card-item').forEach(card => { card.style.display = matches(card) ? '' : 'none'; });
 };
 
 window.openOfferDetails = function(oid) {
@@ -1221,7 +1238,9 @@ window.submitLeadProof = async (e) => {
         const proofUrl = gsRes.fileUrl || "";
         const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
 
+        const generatedSubId = "SUB_" + Date.now().toString(36).toUpperCase();
         await addDoc(collection(db, "leadSubmissions"), {
+            submissionId: generatedSubId,
             publisherUid: currentUser.uid,
             publisherId: String(currentUser.publisherId || "662"),
             publisherName: currentUser.name || "Publisher",
@@ -1242,7 +1261,8 @@ window.submitLeadProof = async (e) => {
             updatedAt: serverTimestamp()
         });
         form.reset();
-        showToast("Lead aur proof successfully Google Sheet mein submit ho gaye!");
+        if (window.clearLeadProofPreview) window.clearLeadProofPreview();
+        showToast(`Lead & proof submitted! ID: ${generatedSubId}`);
     } catch (err) {
         console.error("Lead proof submission failed:", err);
         showToast("Lead submit nahi hui: " + (err.message || "Unknown error"), true);
@@ -1283,7 +1303,8 @@ window.savePaymentDetails = async (e) => {
     try {
         await updateDoc(doc(db, "users", currentUser.uid), { paymentProfile: profileObj });
         savedPaymentProfile = profileObj;
-        showToast("Bank & UPI details saved! They will auto-fill on withdrawal.");
+        updateProfileCompletionUI();
+        showToast("Bank, UPI & PAN/KYC details saved!");
     } catch (err) {
         showToast("Error saving payment profile: " + err.message, true);
     }
@@ -1326,7 +1347,7 @@ function updateChart(clicks, convs) {
             datasets: [{
                 label: 'Count',
                 data: [clicks, convs],
-                backgroundColor: ['#2563eb', '#10b981'],
+                backgroundColor: ['#0f172a', '#0f766e'],
                 borderRadius: 8,
                 barThickness: 50
             }]
@@ -1342,6 +1363,274 @@ function updateChart(clicks, convs) {
         }
     });
 }
+
+
+let cachedNotifications = [];
+let totalPaidOutCache = 0;
+let lifetimeApprovedCache = 0;
+
+window.toggleNotificationsPanel = function() {
+    const panel = document.getElementById('notifDropdownPanel');
+    if (panel) panel.classList.toggle('hidden');
+};
+
+window.markAllNotificationsRead = function() {
+    localStorage.setItem('awh_notif_read_ts', String(Date.now()));
+    const badge = document.getElementById('notifUnreadBadge');
+    if (badge) badge.classList.add('hidden');
+    showToast("All notifications marked as read");
+};
+
+document.addEventListener('click', (e) => {
+    const wrapper = document.getElementById('awhNotifWrapper');
+    const panel = document.getElementById('notifDropdownPanel');
+    if (wrapper && panel && !wrapper.contains(e.target)) {
+        panel.classList.add('hidden');
+    }
+});
+
+function refreshDashboardAndNotifications() {
+    let pendingCount = 0;
+    let approvedCount = 0;
+    let rejectedCount = 0;
+    let approvedEarned = 0;
+    let pendingEst = 0;
+
+    const activityItems = [];
+    const ledgerItems = [];
+    const notifs = [
+        {
+            ts: Date.now() - 3600000,
+            icon: "📢",
+            title: "MIS Validation & Payout Schedule",
+            desc: "All Demat & EMI Card leads are validated via official client MIS. Minimum payout is ₹100.",
+            badge: "Notice"
+        }
+    ];
+
+    rawClicksList.forEach((c) => {
+        const st = String(c.status || 'recorded').toLowerCase();
+        const isApp = st === 'approved' || st.includes('step');
+        const isRej = st === 'rejected';
+        const ts = c.createdAt ? (c.createdAt.seconds ? c.createdAt.seconds * 1000 : new Date(c.createdAt).getTime()) : 0;
+        const dStr = ts ? new Date(ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Recent';
+        const offerObj = allOffersMap[String(c.offerId)] || {};
+        const payVal = Number(c.payoutCredited || 0);
+
+        if (isApp) {
+            approvedCount++;
+            approvedEarned += payVal;
+            ledgerItems.push({
+                ts,
+                date: dStr,
+                type: 'Lead Credit',
+                desc: `Offer #${c.offerId || '1'} (${c.lastApprovedStep || 'Approved'}) • Click ${c.clickId || c.id}`,
+                amount: `+₹${payVal}`,
+                isCredit: true,
+                status: 'Credited'
+            });
+            notifs.push({
+                ts,
+                icon: "✅",
+                title: `Lead Approved (+₹${payVal})`,
+                desc: `${offerObj.name || 'Offer #' + c.offerId} • Sub1: ${c.sub1 || 'Direct'}`,
+                badge: "Approved"
+            });
+        } else if (isRej) {
+            rejectedCount++;
+            notifs.push({
+                ts,
+                icon: "❌",
+                title: `Lead Rejected (Offer #${c.offerId || '1'})`,
+                desc: c.remark ? `Reason: ${c.remark}` : 'Did not meet advertiser KPI rules.',
+                badge: "Rejected"
+            });
+        } else {
+            pendingCount++;
+            pendingEst += Number(offerObj.payout || 0);
+        }
+
+        activityItems.push({
+            ts,
+            html: `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 truncate">Offer #${escapeHtml(c.offerId || '1')} • <span class="text-teal-700 font-mono">${escapeHtml(c.sub1 || 'Direct')}</span></p>
+                        <p class="text-[10px] text-slate-400 font-mono truncate">${escapeHtml(c.clickId || c.id)} • ${dStr}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 ${isApp ? 'bg-emerald-100 text-emerald-800' : (isRej ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800')}">
+                        ${isApp ? `+₹${payVal}` : escapeHtml(c.status || 'Pending')}
+                    </span>
+                </div>
+            `
+        });
+    });
+
+    // Add Payouts to Wallet Ledger & Notifications
+    cachedPayouts.forEach((p) => {
+        const st = String(p.Status || 'Pending').toLowerCase();
+        if (st === 'paid') {
+            notifs.push({
+                ts: Date.now() - 1800000,
+                icon: "💸",
+                title: `Payout Settled (₹${p.Amount})`,
+                desc: `UTR: ${p.UTR || 'Processed'} • ${p.Method || ''}`,
+                badge: "Paid"
+            });
+        }
+        ledgerItems.push({
+            ts: 0,
+            date: p.Date,
+            type: 'Withdrawal',
+            desc: `${p.Method || 'Bank/UPI'} ${p.UTR && p.UTR !== '-' ? '(UTR: ' + p.UTR + ')' : ''}`,
+            amount: `-₹${p.Amount}`,
+            isCredit: false,
+            status: p.Status
+        });
+    });
+
+    // Update Module 1: 4 Lead Status Cards & Recent Activity
+    safeSetText('dashPendingLeads', pendingCount);
+    safeSetText('dashApprovedLeads', approvedCount);
+    safeSetText('dashRejectedLeads', rejectedCount);
+
+    const actEl = document.getElementById('dashRecentActivityList');
+    if (actEl) {
+        activityItems.sort((a, b) => b.ts - a.ts);
+        actEl.innerHTML = activityItems.slice(0, 6).map(x => x.html).join('') || `<div class="py-8 text-center text-slate-400">No activity recorded yet. Share a campaign link to start!</div>`;
+    }
+
+    // Update Module 4: Wallet Summary Cards & Ledger
+    lifetimeApprovedCache = approvedEarned;
+    safeSetText('walletPendingAmt', `₹${pendingEst.toLocaleString('en-IN')}`);
+    safeSetText('walletLifetimeAmt', `₹${Math.max(approvedEarned, currentBalance + totalPaidOutCache).toLocaleString('en-IN')}`);
+    safeSetText('walletPaidAmt', `₹${totalPaidOutCache.toLocaleString('en-IN')}`);
+
+    const ledgerBody = document.getElementById('walletLedgerBody');
+    if (ledgerBody) {
+        ledgerItems.sort((a, b) => b.ts - a.ts);
+        ledgerBody.innerHTML = ledgerItems.map(item => `
+            <tr class="border-b border-slate-100 hover:bg-slate-50 text-xs">
+                <td class="p-3.5 text-slate-500 whitespace-nowrap">${escapeHtml(item.date)}</td>
+                <td class="p-3.5 font-bold ${item.isCredit ? 'text-teal-700' : 'text-amber-700'}">${escapeHtml(item.type)}</td>
+                <td class="p-3.5 text-slate-700">${escapeHtml(item.desc)}</td>
+                <td class="p-3.5 font-black ${item.isCredit ? 'text-emerald-600' : 'text-slate-900'}">${escapeHtml(item.amount)}</td>
+                <td class="p-3.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${item.isCredit ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'}">${escapeHtml(item.status)}</span></td>
+            </tr>
+        `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400 text-xs">No wallet transactions yet.</td></tr>`;
+    }
+
+    // Update Module 6: Notifications Dropdown
+    notifs.sort((a, b) => b.ts - a.ts);
+    const notifListEl = document.getElementById('notifListBody');
+    if (notifListEl) {
+        notifListEl.innerHTML = notifs.slice(0, 12).map(n => `
+            <div class="p-3.5 hover:bg-slate-50 flex items-start gap-3">
+                <span class="text-base shrink-0 mt-0.5">${n.icon}</span>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="font-bold text-slate-900 truncate">${escapeHtml(n.title)}</p>
+                        <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${escapeHtml(n.badge)}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(n.desc)}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    const lastRead = Number(localStorage.getItem('awh_notif_read_ts') || 0);
+    const unread = notifs.filter(n => n.ts > lastRead).length;
+    const badgeEl = document.getElementById('notifUnreadBadge');
+    if (badgeEl) {
+        if (unread > 0) {
+            badgeEl.innerText = unread > 9 ? '9+' : String(unread);
+            badgeEl.classList.remove('hidden');
+        } else {
+            badgeEl.classList.add('hidden');
+        }
+    }
+}
+
+function updateProfileCompletionUI() {
+    let score = 40; // Name + Email base
+    if (savedPaymentProfile.mobile) score += 15;
+    if (savedPaymentProfile.upiId || (savedPaymentProfile.accountNumber && savedPaymentProfile.ifscCode)) score += 25;
+    if (savedPaymentProfile.panNumber && savedPaymentProfile.panNumber.length === 10) score += 20;
+
+    safeSetText('profileCompletionPct', `${score}% Complete`);
+    const bar = document.getElementById('profileCompletionBar');
+    if (bar) bar.style.width = `${score}%`;
+
+    const kycPill = document.getElementById('kycStatusPill');
+    if (kycPill) {
+        if (savedPaymentProfile.panNumber && savedPaymentProfile.panNumber.length === 10) {
+            kycPill.innerText = "✓ PAN & Payout Verified";
+            kycPill.className = "px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold shrink-0";
+        } else {
+            kycPill.innerText = "KYC Incomplete";
+            kycPill.className = "px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold shrink-0";
+        }
+    }
+}
+
+window.previewLeadProofFile = function(input) {
+    const file = input.files?.[0];
+    const box = document.getElementById('leadProofPreviewBox');
+    const img = document.getElementById('leadProofPreviewImg');
+    const pdf = document.getElementById('leadProofPreviewPdf');
+    const nameEl = document.getElementById('leadProofPreviewName');
+    const sizeEl = document.getElementById('leadProofPreviewSize');
+    if (!file || !box) return;
+
+    box.classList.remove('hidden');
+    nameEl.innerText = file.name;
+    sizeEl.innerText = `${(file.size / 1024).toFixed(1)} KB • ${file.type}`;
+
+    if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            img.src = e.target.result;
+            img.classList.remove('hidden');
+            pdf.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+    } else {
+        img.classList.add('hidden');
+        pdf.classList.remove('hidden');
+    }
+};
+
+window.clearLeadProofPreview = function() {
+    const inp = document.getElementById('leadProofFile');
+    const box = document.getElementById('leadProofPreviewBox');
+    if (inp) inp.value = '';
+    if (box) box.classList.add('hidden');
+};
+
+window.changePublisherPassword = async function(e) {
+    e.preventDefault();
+    const p1 = document.getElementById('newAccountPassword')?.value || '';
+    const p2 = document.getElementById('confirmAccountPassword')?.value || '';
+    if (p1.length < 6) {
+        showToast("Password kam se kam 6 characters ka hona chahiye.", true);
+        return;
+    }
+    if (p1 !== p2) {
+        showToast("Dono password match nahi kar rahe.", true);
+        return;
+    }
+    if (!auth.currentUser) {
+        showToast("Security check: Dobara login karke password change karein.", true);
+        return;
+    }
+    try {
+        await updatePassword(auth.currentUser, p1);
+        e.target.reset();
+        showToast("Password successfully updated!");
+    } catch (err) {
+        showToast("Please re-login once before changing password (" + err.code + ")", true);
+    }
+};
 
 document.addEventListener('DOMContentLoaded', initDashboard);
 </script>
@@ -1498,16 +1787,36 @@ document.addEventListener('DOMContentLoaded', initDashboard);
 <h1 class="text-base sm:text-lg font-extrabold text-gray-900 tracking-tight">Partner Dashboard</h1>
 <p class="text-xs text-gray-500">Welcome back, <span class="pubNameDisplay font-bold text-gray-800">Arun Rathore</span></p>
 </div>
-<div class="flex items-center gap-3">
-<div class="flex items-center gap-2">
-<span class="hidden sm:inline-flex items-center gap-1 bg-green-50 border border-green-200 text-green-700 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold">
-  <span class="w-2 h-2 rounded-full bg-green-500"></span> Verified Partner
-</span>
-<div class="text-right bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-xl">
-<span class="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Publisher ID</span>
-<span id="pubIdDisplay" class="font-extrabold text-blue-600 font-mono text-xs sm:text-sm">#662</span>
-</div>
-</div>
+<div class="flex items-center gap-2.5 sm:gap-3">
+  <!-- Module 6: Interactive Notifications Bell Center -->
+  <div class="relative" id="awhNotifWrapper">
+    <button type="button" onclick="toggleNotificationsPanel()" aria-label="Notifications" class="relative w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      <span id="notifUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] flex items-center justify-center shadow">0</span>
+    </button>
+    <!-- Dropdown Panel -->
+    <div id="notifDropdownPanel" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h4 class="text-xs font-extrabold tracking-wide">Notifications &amp; Updates</h4>
+          <p class="text-[10px] text-slate-300">Lead status, payouts &amp; live campaigns</p>
+        </div>
+        <button type="button" onclick="markAllNotificationsRead()" class="text-[10px] font-bold text-amber-400 hover:underline cursor-pointer">Mark all read</button>
+      </div>
+      <div id="notifListBody" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
+        <div class="p-6 text-center text-slate-400 text-xs">Loading live updates...</div>
+      </div>
+    </div>
+  </div>
+
+  <span class="hidden sm:inline-flex items-center gap-1.5 bg-amber-50 border border-amber-300/80 text-amber-900 px-3 py-1.5 rounded-xl text-[11px] font-extrabold">
+    <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Verified Partner
+  </span>
+
+  <div class="text-right bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+    <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Publisher ID</span>
+    <span id="pubIdDisplay" class="font-extrabold text-teal-800 font-mono text-xs sm:text-sm">#662</span>
+  </div>
 </div>
 </header>
 
@@ -1528,13 +1837,14 @@ document.addEventListener('DOMContentLoaded', initDashboard);
     <button type="button" onclick="switchTab('tab-offers')" class="text-blue-300 hover:text-white font-bold underline text-left sm:text-right shrink-0 cursor-pointer">Explore Campaigns →</button>
 </div>
 
-<!-- 1. DASHBOARD -->
+<!-- 1. PREMIUM DASHBOARD (Module 1) -->
 <div id="tab-dashboard" class="tab-content space-y-6">
+<!-- Primary 4 KPI Cards -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
 <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Total Clicks</span>
 <div id="totalClicksDisplay" class="text-3xl font-black text-gray-900 mt-1">0</div>
-<span class="text-[11px] text-gray-400 font-medium mt-1 block">Real-time tracked clicks</span>
+<span class="text-[11px] text-gray-400 font-medium mt-1 block">Real-time tracked traffic</span>
 </div>
 <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
 <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Approved Leads</span>
@@ -1547,18 +1857,65 @@ document.addEventListener('DOMContentLoaded', initDashboard);
 <span class="text-[11px] text-gray-400 font-medium mt-1 block">Clicks to conversion ratio</span>
 </div>
 <div class="bg-blue-600 text-white p-5 rounded-2xl shadow-md">
-<span class="text-[11px] font-bold text-blue-200 uppercase tracking-wider block">Available Wallet</span>
+<span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider block">Available Wallet</span>
 <div id="walletBalance" class="text-3xl font-black mt-1">₹0</div>
-<button type="button" onclick="openPayoutModal()" class="mt-2 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-3 py-1 rounded-lg transition cursor-pointer">Withdraw Funds →</button>
+<button type="button" onclick="openPayoutModal()" class="mt-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold px-3.5 py-1.5 rounded-lg transition cursor-pointer">Withdraw Funds →</button>
 </div>
 </div>
 
-<div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-<div class="flex items-center justify-between mb-4">
-    <h3 class="font-extrabold text-sm text-gray-900">Traffic & Conversion Performance</h3>
-    <span class="text-[11px] font-semibold text-gray-400">Live Account Overview</span>
+<!-- 4 Lead Status Breakdown Cards -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+    <div>
+      <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600 block">Pending MIS</span>
+      <span id="dashPendingLeads" class="text-xl font-black text-slate-900 mt-0.5 block">0</span>
+    </div>
+    <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">⏳</span>
+  </div>
+  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+    <div>
+      <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block">Approved</span>
+      <span id="dashApprovedLeads" class="text-xl font-black text-emerald-700 mt-0.5 block">0</span>
+    </div>
+    <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">✓</span>
+  </div>
+  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+    <div>
+      <span class="text-[10px] font-bold uppercase tracking-wider text-red-600 block">Rejected</span>
+      <span id="dashRejectedLeads" class="text-xl font-black text-red-600 mt-0.5 block">0</span>
+    </div>
+    <span class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold text-sm">✕</span>
+  </div>
+  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+    <div>
+      <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 block">Proofs Submitted</span>
+      <span id="dashProofsCount" class="text-xl font-black text-teal-800 mt-0.5 block">0</span>
+    </div>
+    <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-sm">📎</span>
+  </div>
 </div>
-<div class="h-64 w-full"><canvas id="perfChart"></canvas></div>
+
+<!-- Chart + Live Recent Activity Split -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+  <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-sm text-gray-900">Traffic &amp; Conversion Performance</h3>
+        <span class="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-md">Live Analytics</span>
+    </div>
+    <div class="h-64 w-full"><canvas id="perfChart"></canvas></div>
+  </div>
+
+  <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-extrabold text-sm text-gray-900">Recent Partner Activity</h3>
+        <button type="button" onclick="switchTab('tab-clicks')" class="text-[11px] font-bold text-teal-700 hover:underline cursor-pointer">View All →</button>
+      </div>
+      <div id="dashRecentActivityList" class="divide-y divide-slate-100 text-xs max-h-60 overflow-y-auto">
+        <div class="py-8 text-center text-slate-400">No activity recorded yet. Share a campaign link to start!</div>
+      </div>
+    </div>
+  </div>
 </div>
 </div>
 
@@ -1572,14 +1929,24 @@ document.addEventListener('DOMContentLoaded', initDashboard);
             </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="w-full sm:w-80">
+        <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
                 <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Search Campaign</label>
-                <input type="text" id="offerSearchInput" onkeyup="filterOffersTable()" placeholder="Search by campaign name..." class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="offerSearchInput" onkeyup="filterOffersTable()" placeholder="Search campaign, ID or brand..." class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-600">
             </div>
-            <div class="w-full sm:w-48">
-                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Visibility</label>
-                <select id="offerVisibilityFilter" onchange="filterOffersTable()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+            <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Vertical / Category</label>
+                <select id="offerCategoryFilter" onchange="filterOffersTable()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-teal-600 bg-white">
+                    <option value="all">All Categories</option>
+                    <option value="demat">Demat &amp; Trading</option>
+                    <option value="card">Credit &amp; EMI Cards</option>
+                    <option value="bank">Savings &amp; Banking</option>
+                    <option value="loan">Loans &amp; Finance</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Access Type</label>
+                <select id="offerVisibilityFilter" onchange="filterOffersTable()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-teal-600 bg-white">
                     <option value="all">All Visibility</option>
                     <option value="public">Public</option>
                     <option value="private">Private</option>
@@ -1778,13 +2145,19 @@ document.addEventListener('DOMContentLoaded', initDashboard);
 <p class="text-xs text-gray-500">Track System Click ID, Sub-IDs, Customer Details, and step-wise approval status.</p>
 </div>
 <div class="flex flex-wrap items-center gap-2">
-<select id="reportDateFilter" onchange="renderFilteredReports()" class="border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">
+<select id="reportDateFilter" onchange="renderFilteredReports()" class="border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-teal-600">
     <option value="all">All Time</option>
     <option value="today">Today</option>
     <option value="7d">Last 7 Days</option>
     <option value="30d">Last 30 Days</option>
 </select>
-<input type="text" id="reportSearchInput" onkeyup="filterPartnerReports()" placeholder="Filter Sub1, Sub2, Click ID, Name..." class="border border-gray-300 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500 bg-white w-48 sm:w-60">
+<select id="reportStatusFilter" onchange="renderFilteredReports()" class="border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-teal-600">
+    <option value="all">All Status</option>
+    <option value="approved">Approved</option>
+    <option value="pending">Pending / Recorded</option>
+    <option value="rejected">Rejected</option>
+</select>
+<input type="text" id="reportSearchInput" onkeyup="filterPartnerReports()" placeholder="Campaign ID, Click ID, Sub1..." class="border border-gray-300 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-600 bg-white w-48 sm:w-60">
 <button type="button" onclick="exportCSV('clicks_report.csv', cachedClicks)" class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer whitespace-nowrap">
 Export CSV
 </button>
@@ -1850,7 +2223,19 @@ Export CSV
       <label class="text-xs font-bold text-gray-700">Sub ID 1 <input id="leadSub1" maxlength="100" class="mt-1 w-full border rounded-lg p-3" placeholder="Optional"></label>
       <label class="text-xs font-bold text-gray-700">Sub ID 2 <input id="leadSub2" maxlength="100" class="mt-1 w-full border rounded-lg p-3" placeholder="Optional"></label>
       <label class="text-xs font-bold text-gray-700">Sub ID 3 <input id="leadSub3" maxlength="100" class="mt-1 w-full border rounded-lg p-3" placeholder="Optional"></label>
-      <label class="text-xs font-bold text-gray-700">Proof screenshot / PDF <input id="leadProofFile" type="file" required accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="mt-1 w-full border rounded-lg p-2.5"><span class="block text-[10px] text-gray-400 mt-1">JPG, PNG or PDF • Max 5 MB</span></label>
+      <div class="text-xs font-bold text-gray-700">
+        <label>Proof screenshot / PDF <input id="leadProofFile" type="file" onchange="previewLeadProofFile(this)" required accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="mt-1 w-full border rounded-lg p-2.5"></label>
+        <span class="block text-[10px] text-gray-400 mt-1">JPG, PNG or PDF • Max 5 MB</span>
+        <div id="leadProofPreviewBox" class="hidden mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-3">
+          <img id="leadProofPreviewImg" class="hidden w-14 h-14 rounded-lg object-cover border border-slate-300" alt="Preview">
+          <div id="leadProofPreviewPdf" class="hidden w-14 h-14 rounded-lg bg-red-50 border border-red-200 text-red-700 font-extrabold text-[10px] flex items-center justify-center">PDF</div>
+          <div class="min-w-0 flex-1">
+            <p id="leadProofPreviewName" class="text-[11px] font-bold text-slate-800 truncate"></p>
+            <p id="leadProofPreviewSize" class="text-[10px] text-slate-500"></p>
+          </div>
+          <button type="button" onclick="clearLeadProofPreview()" class="text-xs font-bold text-red-600 px-2 py-1 cursor-pointer">✕</button>
+        </div>
+      </div>
       <label class="text-xs font-bold text-gray-700 md:col-span-2">Additional details / advertiser requirement <textarea id="leadNotes" maxlength="1000" rows="3" class="mt-1 w-full border rounded-lg p-3" placeholder="Required campaign-specific details (avoid unnecessary sensitive data)"></textarea></label>
       <label class="md:col-span-2 flex items-start gap-2 text-[11px] text-gray-600"><input id="leadConsent" type="checkbox" required class="mt-0.5"><span>I confirm that I have the customer's permission to share these details and proof for this campaign's verification. I will not upload passwords, OTPs, full card details or unrelated identity documents.</span></label>
       <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3"><p class="text-[10px] text-gray-500">Lead status starts as <b>Submitted</b>. Approval/rejection and admin remarks will appear below.</p><button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl text-xs font-bold">Submit Lead & Proof</button></div>
@@ -1858,21 +2243,60 @@ Export CSV
   </div>
   <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
     <div class="p-4 border-b border-gray-100"><h3 class="font-extrabold text-sm">My Submitted Leads</h3></div>
-    <table class="w-full text-left"><thead><tr class="bg-gray-50 text-[10px] uppercase text-gray-500"><th class="p-3">Submitted</th><th class="p-3">Campaign</th><th class="p-3">Click ID</th><th class="p-3">Status / Admin Remark</th><th class="p-3">Proof</th></tr></thead><tbody id="myLeadSubmissionsBody"><tr><td colspan="5" class="p-5 text-center text-xs text-gray-400">Loading submissions...</td></tr></tbody></table>
+    <table class="w-full text-left"><thead><tr class="bg-gray-50 text-[10px] uppercase text-gray-500"><th class="p-3">Submission ID &amp; Date</th><th class="p-3">Campaign</th><th class="p-3">Customer &amp; Click ID</th><th class="p-3">Status &amp; Rejection Reason</th><th class="p-3">Proof</th></tr></thead><tbody id="myLeadSubmissionsBody"><tr><td colspan="5" class="p-5 text-center text-xs text-gray-400">Loading submissions...</td></tr></tbody></table>
   </div>
 </div>
 
-<!-- 4. MY EARNINGS -->
-<div id="tab-earnings" class="tab-content hidden space-y-4">
-<div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-<div>
-<span class="text-xs font-bold text-gray-400 block uppercase tracking-wider">Available Withdrawable Balance</span>
-<div id="totalEarnings" class="text-4xl font-black text-green-600 mt-1">₹0</div>
-<span class="text-xs text-gray-500 mt-1 block">Minimum withdrawal amount is ₹100 via Bank Transfer or UPI.</span>
+<!-- 4. WALLET & EARNINGS (Module 4) -->
+<div id="tab-earnings" class="tab-content hidden space-y-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-md border border-amber-400/30">
+    <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider block">Available Balance</span>
+    <div id="totalEarnings" class="text-3xl font-black text-white mt-1">₹0</div>
+    <button type="button" onclick="openPayoutModal()" class="mt-3 bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-1.5 rounded-lg text-[11px] font-extrabold transition cursor-pointer">
+      Withdraw Now →
+    </button>
+  </div>
+  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Pending Verification</span>
+    <div id="walletPendingAmt" class="text-3xl font-black text-amber-600 mt-1">₹0</div>
+    <span class="text-[11px] text-slate-400 mt-1 block">Awaiting client MIS approval</span>
+  </div>
+  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Lifetime Total Earnings</span>
+    <div id="walletLifetimeAmt" class="text-3xl font-black text-teal-700 mt-1">₹0</div>
+    <span class="text-[11px] text-slate-400 mt-1 block">Leads + 10% referral bonus</span>
+  </div>
+  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Paid Out</span>
+    <div id="walletPaidAmt" class="text-3xl font-black text-slate-900 mt-1">₹0</div>
+    <span class="text-[11px] text-emerald-600 font-semibold mt-1 block">Settled to Bank / UPI</span>
+  </div>
 </div>
-<button type="button" onclick="openPayoutModal()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl text-xs font-bold shadow transition cursor-pointer">
-Request Withdrawal
-</button>
+
+<!-- Wallet Transaction Ledger -->
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+  <div class="p-4 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h3 class="font-extrabold text-sm text-slate-900">📒 Wallet Transaction Ledger</h3>
+      <p class="text-[11px] text-slate-500">Complete credit &amp; withdrawal history for your account</p>
+    </div>
+    <button type="button" onclick="switchTab('tab-payouts')" class="text-xs font-bold text-teal-700 hover:underline cursor-pointer">View Payout Receipts →</button>
+  </div>
+  <table class="w-full text-left text-xs">
+    <thead>
+      <tr class="border-b border-slate-200 bg-slate-50 text-slate-500 font-extrabold uppercase text-[10px]">
+        <th class="p-3.5">Date</th>
+        <th class="p-3.5">Type</th>
+        <th class="p-3.5">Reference / Description</th>
+        <th class="p-3.5">Amount</th>
+        <th class="p-3.5">Status</th>
+      </tr>
+    </thead>
+    <tbody id="walletLedgerBody">
+      <tr><td colspan="5" class="p-6 text-center text-slate-400 text-xs">Loading wallet ledger...</td></tr>
+    </tbody>
+  </table>
 </div>
 </div>
 
@@ -1986,66 +2410,106 @@ Export CSV
 </div>
 </div>
 
-<!-- 7. PROFILE & SAVED BANK/UPI -->
-<div id="tab-profile" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-<div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
-<h2 class="font-extrabold text-base border-b border-gray-100 pb-3 text-gray-900">Publisher Profile Details</h2>
-<form onsubmit="saveProfile(event)" class="space-y-4 text-xs">
-<div>
-<label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Publisher ID</label>
-<input type="text" id="profilePubId" class="w-full border border-gray-200 p-3 rounded-xl bg-gray-100 font-mono font-bold text-gray-600 cursor-not-allowed" readonly>
-</div>
-<div>
-<label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Full Name</label>
-<input type="text" id="profileName" class="w-full border border-gray-300 p-3 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 font-semibold" required>
-</div>
-<div>
-<label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Email Address</label>
-<input type="email" id="profileEmail" class="w-full border border-gray-200 p-3 rounded-xl bg-gray-100 text-gray-500 cursor-not-allowed" readonly>
-</div>
-<button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Save Profile</button>
-</form>
-</div>
+<!-- 7. ACCOUNT SETTINGS (Module 7: Profile Completion, Bank/UPI, PAN/KYC & Password Security) -->
+<div id="tab-profile" class="tab-content hidden space-y-6">
+  <!-- Profile Completion Progress Banner -->
+  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="space-y-1 flex-1">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Account &amp; KYC Completion</span>
+        <span id="profileCompletionPct" class="text-xs font-black text-teal-700">60% Complete</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="profileCompletionBar" style="width:60%" class="h-full bg-gradient-to-r from-teal-700 to-amber-500 rounded-full transition-all duration-300"></div>
+      </div>
+      <p class="text-[11px] text-slate-500">Complete Bank/UPI &amp; PAN details for uninterrupted automated payouts.</p>
+    </div>
+    <span id="kycStatusPill" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold shrink-0">KYC Pending</span>
+  </div>
 
-<div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
-<div class="border-b border-gray-100 pb-3">
-    <h2 class="font-extrabold text-base text-gray-900">Saved Bank &amp; UPI Payout Profile</h2>
-    <p class="text-[11px] text-gray-500 mt-0.5">Save once to auto-fill details on every withdrawal request.</p>
-</div>
-<form onsubmit="savePaymentDetails(event)" class="space-y-3.5 text-xs">
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Account Holder Name *</label>
-            <input type="text" id="profHolderName" required placeholder="Name as per Bank" class="w-full border border-gray-300 p-2.5 rounded-xl font-semibold">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Publisher Profile & Password Security -->
+    <div class="space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+        <h2 class="font-extrabold text-base border-b border-gray-100 pb-3 text-gray-900">Publisher Profile Details</h2>
+        <form onsubmit="saveProfile(event)" class="space-y-4 text-xs">
+          <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Publisher ID</label>
+            <input type="text" id="profilePubId" class="w-full border border-gray-200 p-3 rounded-xl bg-gray-100 font-mono font-bold text-gray-600 cursor-not-allowed" readonly>
+          </div>
+          <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Full Name</label>
+            <input type="text" id="profileName" class="w-full border border-gray-300 p-3 rounded-xl outline-none focus:ring-2 focus:ring-teal-600 font-semibold" required>
+          </div>
+          <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Email Address</label>
+            <input type="email" id="profileEmail" class="w-full border border-gray-200 p-3 rounded-xl bg-gray-100 text-gray-500 cursor-not-allowed" readonly>
+          </div>
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Save Profile</button>
+        </form>
+      </div>
+
+      <!-- Password Security Card -->
+      <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+        <div class="border-b border-gray-100 pb-3">
+          <h2 class="font-extrabold text-base text-gray-900">🔒 Password &amp; Account Security</h2>
+          <p class="text-[11px] text-gray-500 mt-0.5">Update your partner portal login password anytime.</p>
         </div>
-        <div>
-            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Mobile Number *</label>
-            <input type="tel" id="profMobile" maxlength="10" required placeholder="10-digit mobile" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono">
-        </div>
+        <form onsubmit="changePublisherPassword(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">New Password (Min 6 Characters) *</label>
+            <input type="password" id="newAccountPassword" minlength="6" required placeholder="Enter new password" class="w-full border border-gray-300 p-2.5 rounded-xl font-semibold">
+          </div>
+          <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Confirm New Password *</label>
+            <input type="password" id="confirmAccountPassword" minlength="6" required placeholder="Re-enter new password" class="w-full border border-gray-300 p-2.5 rounded-xl font-semibold">
+          </div>
+          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Update Password</button>
+        </form>
+      </div>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Bank Account Number</label>
-            <input type="text" id="profAccNo" placeholder="e.g. 123456789012" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono">
-        </div>
-        <div>
-            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">IFSC Code</label>
-            <input type="text" id="profIfsc" placeholder="e.g. SBIN0001234" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono uppercase">
-        </div>
+
+    <!-- Bank / UPI & PAN / KYC Details -->
+    <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4 h-fit">
+      <div class="border-b border-gray-100 pb-3">
+          <h2 class="font-extrabold text-base text-gray-900">Bank, UPI &amp; PAN / KYC Profile</h2>
+          <p class="text-[11px] text-gray-500 mt-0.5">Save once to auto-fill details on every withdrawal request.</p>
+      </div>
+      <form onsubmit="savePaymentDetails(event)" class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                  <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Account Holder Name *</label>
+                  <input type="text" id="profHolderName" required placeholder="Name as per Bank / PAN" class="w-full border border-gray-300 p-2.5 rounded-xl font-semibold">
+              </div>
+              <div>
+                  <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Mobile Number *</label>
+                  <input type="tel" id="profMobile" maxlength="10" required placeholder="10-digit mobile" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono">
+              </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                  <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Bank Account Number</label>
+                  <input type="text" id="profAccNo" placeholder="e.g. 123456789012" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono">
+              </div>
+              <div>
+                  <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">IFSC Code</label>
+                  <input type="text" id="profIfsc" placeholder="e.g. SBIN0001234" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono uppercase">
+              </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                  <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">UPI ID (PhonePe / GPay)</label>
+                  <input type="text" id="profUpi" placeholder="e.g. name@ybl" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono">
+              </div>
+              <div>
+                  <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">PAN Number (KYC Verification)</label>
+                  <input type="text" id="profPan" maxlength="10" placeholder="ABCDE1234F" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono uppercase">
+              </div>
+          </div>
+          <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Save Bank &amp; KYC Profile</button>
+      </form>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">UPI ID (PhonePe / GPay)</label>
-            <input type="text" id="profUpi" placeholder="e.g. name@ybl" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono">
-        </div>
-        <div>
-            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">PAN Number (Optional)</label>
-            <input type="text" id="profPan" maxlength="10" placeholder="ABCDE1234F" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono uppercase">
-        </div>
-    </div>
-    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Save Payment Profile</button>
-</form>
-</div>
+  </div>
 </div>
 
 <!-- Legal & MIS Policy Footer -->
