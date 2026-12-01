@@ -1,97 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redirecting - AffiliateWealthHub</title>
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redirecting to Partner Offer... | AffiliateWealthHub</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
+  .box { max-width: 380px; padding: 28px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .spinner { width: 38px; height: 38px; border: 3px solid #334155; border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  p { font-size: 12px; color: #94a3b8; margin: 0; }
+</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
-            authDomain: "affiliatewealthhub-542e0.firebaseapp.com",
-            projectId: "affiliatewealthhub-542e0",
-            storageBucket: "affiliatewealthhub-542e0.firebasestorage.app",
-            messagingSenderId: "1088047960863",
-            appId: "1:1088047960863:web:bd7fe0e8e0404fdf9bb562a",
-            measurementId: "G-PX59VJN9TK"
-        };
+const firebaseConfig = {
+    apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
+    authDomain: "affiliatewealthhub-542e0.firebaseapp.com",
+    projectId: "affiliatewealthhub-542e0",
+    storageBucket: "affiliatewealthhub-542e0.firebasestorage.app",
+    messagingSenderId: "1088047960863",
+    appId: "1:1088047960863:web:bd7fe0e8e0404fdf9bb562a"
+};
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-        async function processRedirect() {
-            const params = new URLSearchParams(window.location.search);
-            const offerId = params.get("oid");
-            const publisherId = params.get("pid") || "direct";
-            const sub1 = params.get("sub1") || "";
-            const sub2 = params.get("sub2") || "";
-            const sub3 = params.get("sub3") || "";
-            const customClickId = params.get("click_id") || "";
+async function processTrackingAndRedirect() {
+    const params = new URLSearchParams(window.location.search);
+    const offerId = (params.get("oid") || params.get("offer_id") || "1").trim();
+    const pubId = (params.get("pid") || params.get("pub_id") || "662").trim();
 
-            if (!offerId) {
-                document.getElementById("statusText").innerText = "Invalid tracking link (Missing Offer ID).";
-                return;
-            }
+    // Capture ALL incoming tracking & UTM parameters
+    const sub1 = (params.get("sub1") || params.get("aff_sub") || "").trim();
+    const sub2 = (params.get("sub2") || params.get("aff_sub2") || "").trim();
+    const sub3 = (params.get("sub3") || params.get("aff_sub3") || "").trim();
+    const sub4 = (params.get("sub4") || params.get("aff_sub4") || "").trim();
+    const sub5 = (params.get("sub5") || params.get("aff_sub5") || "").trim();
+    const customClickId = (params.get("click_id") || params.get("tid") || params.get("transaction_id") || "").trim();
+    const utmSource = (params.get("utm_source") || "").trim();
+    const utmMedium = (params.get("utm_medium") || "").trim();
+    const utmCampaign = (params.get("utm_campaign") || "").trim();
+    const utmContent = (params.get("utm_content") || "").trim();
+    const utmTerm = (params.get("utm_term") || "").trim();
+    const adClickId = (params.get("ad_click_id") || params.get("gclid") || params.get("fbclid") || "").trim();
 
-            try {
-                const offerSnap = await getDoc(doc(db, "offers", String(offerId)));
-                if (!offerSnap.exists()) {
-                    document.getElementById("statusText").innerText = "Campaign not found or expired.";
-                    return;
-                }
+    const sysClickId = "CLK_" + Date.now() + "_" + Math.floor(100 + Math.random() * 900);
 
-                const offer = offerSnap.data();
-                if (offer.status && offer.status !== "active") {
-                    document.getElementById("statusText").innerText = "This campaign is currently paused.";
-                    return;
-                }
-
-                const clickId = "CLK_" + Date.now() + "_" + Math.floor(100 + Math.random() * 900);
-                await setDoc(doc(db, "clicks", clickId), {
-                    clickId: clickId,
-                    customClickId: customClickId,
-                    offerId: String(offerId),
-                    publisherId: String(publisherId),
-                    sub1: sub1,
-                    sub2: sub2,
-                    sub3: sub3,
-                    status: "recorded",
-                    createdAt: new Date().toISOString()
-                });
-
-                let destUrl = offer.targetUrl || offer.url || "";
-                if (!destUrl) {
-                    document.getElementById("statusText").innerText = "Destination URL missing.";
-                    return;
-                }
-
-                // {click_id}, {sub1}, {sub2}, {pid} सभी मैक्रोज़ को ऑटो-रिप्लेस करें
-                if (destUrl.includes("{click_id}")) {
-                    destUrl = destUrl.replaceAll("{click_id}", encodeURIComponent(clickId));
-                } else {
-                    const sep = destUrl.includes("?") ? "&" : "?";
-                    destUrl += `${sep}p1=${encodeURIComponent(clickId)}`;
-                }
-
-                destUrl = destUrl
-                    .replaceAll("{sub1}", encodeURIComponent(sub1 || publisherId))
-                    .replaceAll("{sub2}", encodeURIComponent(sub2))
-                    .replaceAll("{pid}", encodeURIComponent(publisherId));
-
-                window.location.replace(destUrl);
-            } catch (err) {
-                document.getElementById("statusText").innerText = "Redirect error: " + err.message;
-            }
+    try {
+        const offerSnap = await getDoc(doc(db, "offers", String(offerId)));
+        if (!offerSnap.exists()) {
+            document.getElementById("statusText").innerText = "Campaign not found or paused.";
+            return;
         }
 
-        processRedirect();
-    </script>
+        const offer = offerSnap.data();
+        let destUrl = offer.targetUrl || offer.url || "https://affiliatewealthhub.online";
+
+        // Build clean utm_campaign value if macro uses {pub_id}_{sub1}
+        const combinedCampaignTag = sub1 ? `${pubId}_${sub1}` : pubId;
+
+        // Replace ALL dynamic macros in Advertiser URL
+        destUrl = destUrl
+            .replace(/\{pub_id\}/gi, encodeURIComponent(pubId))
+            .replace(/\{pid\}/gi, encodeURIComponent(pubId))
+            .replace(/\{offer_id\}/gi, encodeURIComponent(offerId))
+            .replace(/\{sys_click_id\}/gi, encodeURIComponent(sysClickId))
+            .replace(/\{click_id\}/gi, encodeURIComponent(customClickId || sysClickId))
+            .replace(/\{sub1\}/gi, encodeURIComponent(sub1 || pubId))
+            .replace(/\{sub2\}/gi, encodeURIComponent(sub2))
+            .replace(/\{sub3\}/gi, encodeURIComponent(sub3))
+            .replace(/\{sub4\}/gi, encodeURIComponent(sub4))
+            .replace(/\{sub5\}/gi, encodeURIComponent(sub5))
+            .replace(/\{utm_source\}/gi, encodeURIComponent(utmSource))
+            .replace(/\{utm_medium\}/gi, encodeURIComponent(utmMedium))
+            .replace(/\{utm_campaign\}/gi, encodeURIComponent(utmCampaign || combinedCampaignTag))
+            .replace(/\{utm_content\}/gi, encodeURIComponent(utmContent))
+            .replace(/\{utm_term\}/gi, encodeURIComponent(utmTerm))
+            .replace(/\{ad_click_id\}/gi, encodeURIComponent(adClickId));
+
+        // Clean trailing underscore if sub1 was empty in patterns like BKG_{pub_id}_{sub1}
+        destUrl = destUrl.replace(/_(&|$)/g, "$1");
+
+        // Record Click in Firestore with all parameters
+        await setDoc(doc(db, "clicks", sysClickId), {
+            clickId: sysClickId,
+            customClickId: customClickId,
+            offerId: String(offerId),
+            publisherId: String(pubId),
+            sub1: sub1,
+            sub2: sub2,
+            sub3: sub3,
+            sub4: sub4,
+            sub5: sub5,
+            utm_source: utmSource,
+            utm_medium: utmMedium,
+            utm_campaign: utmCampaign || combinedCampaignTag,
+            utm_content: utmContent,
+            utm_term: utmTerm,
+            ad_click_id: adClickId,
+            status: "recorded",
+            createdAt: serverTimestamp()
+        });
+
+        window.location.replace(destUrl);
+    } catch (err) {
+        document.getElementById("statusText").innerText = "Redirecting...";
+        console.error(err);
+    }
+}
+
+processTrackingAndRedirect();
+</script>
 </head>
-<body style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; background: #f8fafc; color: #334155;">
-    <div style="text-align: center;">
-        <h3 id="statusText">Redirecting to partner offer, please wait...</h3>
-    </div>
+<body>
+  <div class="box">
+    <div class="spinner"></div>
+    <h2 id="statusText">Securing Your Offer Session...</h2>
+    <p>Please wait while we connect you to the official partner portal.</p>
+  </div>
 </body>
 </html>
