@@ -148,13 +148,28 @@ window.loadAllData = async function() {
     showToast("Dashboard synced with live database");
 };
 
+let adminBooted = false;
 onAuthStateChanged(auth, (user) => {
-    if (!user || user.email !== "arunrathor701@gmail.com") {
-        localStorage.removeItem("awh_user");
-        window.location.replace("/affiliate/public/login/index.html");
-    } else {
+    if (user && user.email === "arunrathor701@gmail.com") {
+        adminBooted = true;
+        const gate = document.getElementById('adminAuthGate');
+        if (gate) gate.classList.add('hidden');
         document.getElementById('adminBody').classList.remove('hidden');
         window.loadAllData();
+    } else {
+        setTimeout(() => {
+            if (!adminBooted && (!auth.currentUser || auth.currentUser.email !== "arunrathor701@gmail.com")) {
+                const gateText = document.getElementById('adminGateMsg');
+                if (gateText) {
+                    gateText.innerHTML = 'Admin session expired or API key updated. <a href="/affiliate/public/login/index.html" class="underline font-extrabold text-amber-400">Click here to Login as Admin →</a>';
+                }
+            }
+        }, 1800);
+    }
+}, (authErr) => {
+    const gateText = document.getElementById('adminGateMsg');
+    if (gateText) {
+        gateText.innerText = "Firebase Auth Error: " + (authErr.message || authErr.code);
     }
 });
 // 1. Add / Update Offer
@@ -1343,7 +1358,13 @@ window.logout = () => {
 };
 </script>
 </head>
-<body id="adminBody" class="bg-slate-100/80 text-slate-800 min-h-screen hidden flex">
+<body class="bg-slate-100/80 text-slate-800 min-h-screen">
+<div id="adminAuthGate" class="fixed inset-0 bg-slate-950 text-white flex flex-col items-center justify-center p-6 text-center z-50">
+  <div class="w-10 h-10 border-4 border-slate-700 border-t-amber-400 rounded-full animate-spin mb-4"></div>
+  <h2 class="text-base font-extrabold">Opening Super Admin Panel...</h2>
+  <p id="adminGateMsg" class="text-xs text-slate-300 mt-2">Verifying arunrathor701@gmail.com session...</p>
+</div>
+<div id="adminBody" class="min-h-screen hidden flex w-full">
 <div id="adminToast" style="opacity:0; transform: translateY(12px);" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl text-xs font-bold z-50 transition-all pointer-events-none"></div>
 
 <!-- Settle Payout + UTR & Proof Modal -->
@@ -1786,6 +1807,7 @@ window.logout = () => {
 </div>
 </section>
 </main>
+</div>
 </div>
 </body>
 </html>
