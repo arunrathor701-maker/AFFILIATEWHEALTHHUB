@@ -1,47 +1,84 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-50">
+<html lang="en" class="h-full bg-slate-100">
 <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
-<link rel="icon" type="image/jpeg" href="/logo.jpg" sizes="512x512">
-<link rel="shortcut icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/favicon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Partner Login - AffiliateWealthHub</title>
-    <meta property="og:site_name" content="AffiliateWealthHub">
-<meta property="og:title" content="AffiliateWealthHub | Fintech &amp; CPA Performance Network">
-<meta property="og:description" content="Udyam (MSME) Registered Performance Marketing &amp; CPA Affiliate Network specializing in Banking, Demat, Credit Cards &amp; Financial Customer Acquisition.">
-<meta property="og:image" content="https://affiliatewealthhub.online/logo.jpg">
-<meta property="og:url" content="https://affiliatewealthhub.online/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://affiliatewealthhub.online/logo.jpg">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "AffiliateWealthHub",
-  "alternateName": "GoldenTeam Performance Network",
-  "url": "https://affiliatewealthhub.online/",
-  "logo": "https://affiliatewealthhub.online/logo.jpg",
-  "founder": {
-    "@type": "Person",
-    "name": "Arun Rathore"
-  },
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Gwalior",
-    "addressRegion": "Madhya Pradesh",
-    "postalCode": "474004",
-    "addressCountry": "IN"
-  }
-}
-</script>
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
+    <link rel="icon" type="image/jpeg" href="/logo.jpg" sizes="512x512">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Login &amp; Registration | AffiliateWealthHub</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="min-h-full bg-slate-100 text-slate-800 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-6 sm:p-7 space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <img src="../dashboard/logo.jpg" onerror="this.src='/logo.jpg'" alt="AffiliateWealthHub" class="h-11 w-11 rounded-full object-cover border border-amber-400/60 bg-white shrink-0">
+            <div>
+                <h1 class="text-base font-extrabold text-slate-900">AffiliateWealthHub</h1>
+                <p class="text-[11px] font-bold text-teal-700">Partner &amp; Network Access Portal</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-extrabold">
+            <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-slate-900 text-white cursor-pointer">Sign In</button>
+            <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-600 cursor-pointer">Register Partner</button>
+        </div>
+
+        <div id="authMsg" class="hidden text-xs font-bold px-3.5 py-2.5 rounded-xl"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5 text-xs">
+            <div>
+                <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Email Address *</label>
+                <input type="email" id="loginEmail" required placeholder="partner@example.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Password *</label>
+                <input type="password" id="loginPass" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+            </div>
+            <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold cursor-pointer">
+                Sign In to Portal
+            </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5 text-xs">
+            <div>
+                <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Full Name *</label>
+                <input type="text" id="regName" required placeholder="Your Full Name" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-semibold">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Mobile Number (10 digits) *</label>
+                <input type="tel" id="regPhone" required maxlength="10" placeholder="9876543210" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-mono">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Email Address *</label>
+                <input type="email" id="regEmail" required placeholder="you@example.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Password (min 6 chars) *</label>
+                <input type="password" id="regPass" required minlength="6" placeholder="Create password" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Referral / Upline Pub ID (Optional)</label>
+                <input type="text" id="regRef" placeholder="e.g. 662" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-mono">
+            </div>
+            <button type="submit" id="regSubmitBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold cursor-pointer">
+                Create Publisher Account
+            </button>
+        </form>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import {
+            getFirestore, doc, getDoc, setDoc, collection, getDocs
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
@@ -49,434 +86,159 @@
             projectId: "affiliatewealthhub-542e0",
             storageBucket: "affiliatewealthhub-542e0.firebasestorage.app",
             messagingSenderId: "1088047960863",
-            appId: "1:1088047960863:web:bd7fe0e8e0404fdf9bb562a",
-            measurementId: "G-PX59VJN9TK"
+            appId: "1:1088047960863:web:bd7fe0e8e0404fdf9bb562a"
         };
-
-      const AWH_MAILER_URL = "https://script.google.com/macros/s/AKfycbypq7qAGYQkv_68GUh3DVc-d0Q4BccRNAe4zqkBXTU2U9lHe1kHhWOvbGwD6aONIpk4gQ/exec";
-
-        function triggerEmail(payload) {
-            fetch(AWH_MAILER_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain" },
-                body: JSON.stringify(payload)
-            }).catch(() => {});
-        }
-
-        const initialRef = new URLSearchParams(window.location.search).get('ref');
-        if (initialRef) localStorage.setItem('awh_ref', initialRef);
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        let isRegisterMode = false;
+        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec";
+        const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
 
-        function showError(msg) {
-            const errDiv = document.getElementById('errorDiv');
-            errDiv.innerText = msg;
-            errDiv.classList.remove('hidden');
-        }
-
-        function hideError() {
-            document.getElementById('errorDiv').classList.add('hidden');
-        }
-
-        function cleanTenDigitPhone(val) {
-            return String(val || '').replace(/^\+91/, '').replace(/\D/g, '');
-        }
-
-        function isValidIndianPhone(val) {
-            return /^[6-9]\d{9}$/.test(cleanTenDigitPhone(val));
-        }
-
-        window.toggleMode = () => {
-            hideError();
-            isRegisterMode = !isRegisterMode;
-
-            // Login vs Register fields toggle
-            document.getElementById('loginInputGroup').classList.toggle('hidden', isRegisterMode);
-            document.getElementById('loginIdentifier').required = !isRegisterMode;
-
-            document.getElementById('registerInputGroup').classList.toggle('hidden', !isRegisterMode);
-            document.getElementById('fullName').required = isRegisterMode;
-            document.getElementById('regPhone').required = isRegisterMode;
-            document.getElementById('regEmail').required = isRegisterMode;
-
-            document.getElementById('formTitle').innerText = isRegisterMode ? "Create Affiliate Account" : "Welcome back";
-            document.getElementById('formSubtitle').innerText = isRegisterMode
-                ? "Enter your Mobile Number and Email Address to register."
-                : "Sign in using your Mobile Number or Email Address.";
-            document.getElementById('submitBtn').innerText = isRegisterMode ? "Create Account" : "Sign In";
-            document.getElementById('toggleText').innerHTML = isRegisterMode
-                ? `Already have an account? <button type="button" onclick="toggleMode()" class="font-bold text-blue-600 hover:text-blue-500 cursor-pointer">Sign In</button>`
-                : `Don't have an account? <button type="button" onclick="toggleMode()" class="font-bold text-blue-600 hover:text-blue-500 cursor-pointer">Create Affiliate Account</button>`;
-        };
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const params = new URLSearchParams(window.location.search);
-            const savedRef = params.get('ref') || localStorage.getItem('awh_ref') || "";
-            const refInput = document.getElementById('signupRefInput');
-            if (savedRef && refInput) refInput.value = savedRef;
-
-            if (params.has('register') || params.get('mode') === 'register') {
-                window.toggleMode();
-            }
-        });
-
-        window.forgotPassword = async () => {
-            const val = isRegisterMode
-                ? document.getElementById('regEmail').value.trim()
-                : document.getElementById('loginIdentifier').value.trim();
-
-            if (!val || !val.includes('@')) {
-                alert("Password reset link sirf Email Address par bheja ja sakta hai. Kripya upar box mein apna registered Email dalein, ya Mobile password reset ke liye Account Manager se WhatsApp par sampark karein.");
-                return;
-            }
+        async function sendNetworkEmail(toEmail, toName, subject, htmlBody) {
+            if (!toEmail || !EMAIL_WEBHOOK_URL || !EMAIL_WEBHOOK_URL.startsWith("http")) return;
             try {
-                await sendPasswordResetEmail(auth, val);
-                triggerEmail({
-                    type: "forgot",
-                    email: val,
-                    name: "Partner"
+                await fetch(EMAIL_WEBHOOK_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain" },
+                    body: JSON.stringify({ toEmail, toName, subject, htmlBody })
                 });
-                alert("Password reset link aapke email (" + val + ") par bhej diya gaya hai!");
             } catch (err) {
-                alert("Error: " + err.message);
+                console.error("Email send failed:", err);
+            }
+        }
+
+        function showMsg(txt, isErr = false) {
+            const box = document.getElementById("authMsg");
+            box.textContent = txt;
+            box.className = `text-xs font-bold px-3.5 py-2.5 rounded-xl ${isErr ? "bg-red-50 text-red-700 border border-red-200" : "bg-emerald-50 text-emerald-800 border border-emerald-200"}`;
+            box.classList.remove("hidden");
+        }
+
+        window.switchAuthTab = function(mode) {
+            const isReg = mode === "register";
+            document.getElementById("loginForm").classList.toggle("hidden", isReg);
+            document.getElementById("registerForm").classList.toggle("hidden", !isReg);
+            document.getElementById("tabLoginBtn").className = isReg ? "py-2 rounded-lg text-slate-600 cursor-pointer" : "py-2 rounded-lg bg-slate-900 text-white cursor-pointer";
+            document.getElementById("tabRegisterBtn").className = isReg ? "py-2 rounded-lg bg-slate-900 text-white cursor-pointer" : "py-2 rounded-lg text-slate-600 cursor-pointer";
+            document.getElementById("authMsg").classList.add("hidden");
+        };
+
+        // Auto-fill referral ID from ?ref=...
+        const urlRef = new URLSearchParams(window.location.search).get("ref");
+        if (urlRef) {
+            const refInp = document.getElementById("regRef");
+            if (refInp) refInp.value = urlRef.trim();
+        }
+
+        window.handleLogin = async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById("loginSubmitBtn");
+            const email = document.getElementById("loginEmail").value.trim();
+            const pass = document.getElementById("loginPass").value;
+            btn.disabled = true;
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, pass);
+                const uid = cred.user.uid;
+                const uSnap = await getDoc(doc(db, "users", uid));
+                const uData = uSnap.exists() ? uSnap.data() : {};
+                const isAdminUser = email.toLowerCase() === ADMIN_ALERT_EMAIL.toLowerCase() || uData.role === "admin";
+
+                localStorage.setItem("awh_user", JSON.stringify({
+                    uid,
+                    email: cred.user.email,
+                    name: uData.name || cred.user.email.split("@")[0],
+                    publisherId: uData.publisherId || "662",
+                    role: isAdminUser ? "admin" : (uData.role || "publisher")
+                }));
+
+                window.location.href = isAdminUser
+                    ? "/affiliate/public/admin/index.html"
+                    : "/affiliate/public/dashboard/index.html";
+            } catch (err) {
+                showMsg(err.message, true);
+            } finally {
+                btn.disabled = false;
             }
         };
 
-        window.handleAuth = async (e) => {
+        window.handleRegister = async function(e) {
             e.preventDefault();
-            hideError();
-
-            const password = document.getElementById('password').value;
-            const btn = document.getElementById('submitBtn');
+            const btn = document.getElementById("regSubmitBtn");
+            const name = document.getElementById("regName").value.trim();
+            const phone = document.getElementById("regPhone").value.trim();
+            const email = document.getElementById("regEmail").value.trim();
+            const pass = document.getElementById("regPass").value;
+            const referredBy = document.getElementById("regRef").value.trim();
 
             btn.disabled = true;
-            btn.innerText = isRegisterMode ? "Creating Account..." : "Signing In...";
-
             try {
-                if (isRegisterMode) {
-                    const fullName = document.getElementById('fullName').value.trim();
-                    const rawPhone = document.getElementById('regPhone').value.trim();
-                    const rawEmail = document.getElementById('regEmail').value.trim().toLowerCase();
+                const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                const uid = cred.user.uid;
 
-                    if (!isValidIndianPhone(rawPhone)) {
-                        showError("Kripya sahi 10-digit Indian mobile number dalein (Mandatory).");
-                        btn.disabled = false;
-                        btn.innerText = "Create Account";
-                        return;
-                    }
-                    if (!rawEmail.includes('@') || !rawEmail.includes('.')) {
-                        showError("Kripya sahi Email Address dalein (Mandatory).");
-                        btn.disabled = false;
-                        btn.innerText = "Create Account";
-                        return;
-                    }
-
-                    const tenDigit = cleanTenDigitPhone(rawPhone);
-                    const phoneFormatted = `+91${tenDigit}`;
-
-                    // Check if mobile number is already registered
-                    const phoneSnap = await getDocs(query(collection(db, "users"), where("phone", "in", [phoneFormatted, tenDigit])));
-                    if (!phoneSnap.empty) {
-                        showError("Yeh Mobile Number pehle se registered hai. Sign In karein.");
-                        btn.disabled = false;
-                        btn.innerText = "Create Account";
-                        return;
-                    }
-
-                    const cred = await createUserWithEmailAndPassword(auth, rawEmail, password);
-                    const newPubId = Math.floor(100 + Math.random() * 899);
-
-                    const manualRef = document.getElementById('signupRefInput')?.value.trim();
-                    const urlRef = new URLSearchParams(window.location.search).get('ref') || localStorage.getItem('awh_ref') || "";
-                    const finalRef = manualRef || urlRef;
-
-                    const userData = {
-                        uid: cred.user.uid,
-                        name: fullName || ("Partner #" + newPubId),
-                        email: rawEmail,
-                        phone: phoneFormatted,
-                        role: "publisher",
-                        publisherId: newPubId,
-                        balance: 0,
-                        referralEarnings: 0,
-                        referredBy: finalRef ? String(finalRef) : "",
-                        createdAt: new Date().toISOString()
-                    };
-
-                    await setDoc(doc(db, "users", cred.user.uid), userData);
-                    localStorage.setItem("awh_user", JSON.stringify(userData));
-await fetch("https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec", {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({
-        toEmail: email,
-        toName: name,
-        subject: `Welcome to AffiliateWealthHub • Publisher ID #${pubId}`,
-        htmlBody: `<p>Hi ${name},</p><p>Your partner account is now active on <strong>AffiliateWealthHub</strong>.</p><p><strong>Your Publisher ID:</strong> #${pubId}</p>`
-    })
-});
-                    triggerEmail({
-                        type: "register",
-                        email: rawEmail,
-                        name: userData.name,
-                        pubId: newPubId
+                // Generate next Publisher ID
+                let maxPubId = 662;
+                try {
+                    const snap = await getDocs(collection(db, "users"));
+                    snap.forEach(d => {
+                        const n = Number(d.data().publisherId || 0);
+                        if (Number.isFinite(n) && n >= maxPubId) maxPubId = n + 1;
                     });
-
-                    setTimeout(() => {
-                        window.location.href = "/affiliate/public/dashboard/index.html";
-                    }, 400);
-
-                } else {
-                    const identifier = document.getElementById('loginIdentifier').value.trim();
-                    let authEmailToTry = "";
-                    let fallbackLegacyEmail = "";
-
-                    if (identifier.includes('@')) {
-                        authEmailToTry = identifier.toLowerCase();
-                    } else if (isValidIndianPhone(identifier)) {
-                        const tenDigit = cleanTenDigitPhone(identifier);
-                        const phoneFormatted = `+91${tenDigit}`;
-                        fallbackLegacyEmail = `${tenDigit}@awh.in`;
-
-                        const phoneSnap = await getDocs(query(collection(db, "users"), where("phone", "in", [phoneFormatted, tenDigit])));
-                        if (!phoneSnap.empty && phoneSnap.docs[0].data().email) {
-                            authEmailToTry = phoneSnap.docs[0].data().email;
-                        } else {
-                            authEmailToTry = fallbackLegacyEmail;
-                        }
-                    } else {
-                        showError("Kripya sahi 10-digit Mobile Number ya Email Address dalein.");
-                        btn.disabled = false;
-                        btn.innerText = "Sign In";
-                        return;
-                    }
-
-                    let cred;
-                    try {
-                        cred = await signInWithEmailAndPassword(auth, authEmailToTry, password);
-                    } catch (firstErr) {
-                        if (fallbackLegacyEmail && authEmailToTry !== fallbackLegacyEmail) {
-                            cred = await signInWithEmailAndPassword(auth, fallbackLegacyEmail, password);
-                        } else {
-                            throw firstErr;
-                        }
-                    }
-
-                    const userDoc = await getDoc(doc(db, "users", cred.user.uid));
-                    const userData = userDoc.exists() ? userDoc.data() : { name: "Publisher", role: "publisher", publisherId: "662" };
-                    const sessionData = {
-                        uid: cred.user.uid,
-                        email: userData.email || authEmailToTry,
-                        phone: userData.phone || "",
-                        name: userData.name,
-                        role: userData.role || "publisher",
-                        publisherId: userData.publisherId || "662"
-                    };
-                    localStorage.setItem("awh_user", JSON.stringify(sessionData));
-
-                    if (sessionData.email && !sessionData.email.endsWith("@awh.in")) {
-                        triggerEmail({
-                            type: "login",
-                            email: sessionData.email,
-                            name: sessionData.name || "Partner"
-                        });
-                    }
-
-                    setTimeout(() => {
-                        if (sessionData.role === "admin" || sessionData.email === "arunrathor701@gmail.com") {
-                            window.location.href = "/affiliate/public/admin/index.html";
-                        } else {
-                            window.location.href = "/affiliate/public/dashboard/index.html";
-                        }
-                    }, 400);
+                } catch (_) {
+                    maxPubId = Math.floor(1000 + Math.random() * 9000);
                 }
+
+                const pubIdStr = String(maxPubId);
+                const isAdminUser = email.toLowerCase() === ADMIN_ALERT_EMAIL.toLowerCase();
+
+                await setDoc(doc(db, "users", uid), {
+                    uid,
+                    name,
+                    phone: phone.startsWith("+91") ? phone : "+91" + phone,
+                    email,
+                    publisherId: pubIdStr,
+                    role: isAdminUser ? "admin" : "publisher",
+                    tier: "Standard",
+                    balance: 0,
+                    lifetimeEarnings: 0,
+                    referralEarnings: 0,
+                    referredBy: referredBy || "",
+                    createdAt: new Date().toISOString()
+                });
+
+                await sendNetworkEmail(
+                    email,
+                    name,
+                    `Welcome to AffiliateWealthHub • Publisher ID #${pubIdStr}`,
+                    `<p>Hi ${name},</p><p>Your partner account on <strong>AffiliateWealthHub</strong> is now active.</p><p><strong>Your Publisher ID:</strong> #${pubIdStr}</p>`
+                );
+
+                await sendNetworkEmail(
+                    ADMIN_ALERT_EMAIL,
+                    "Admin",
+                    `New Publisher Registered • #${pubIdStr} (${name})`,
+                    `<p>New partner registered on AffiliateWealthHub.</p><p><strong>Name:</strong> ${name}<br><strong>Pub ID:</strong> #${pubIdStr}<br><strong>Email:</strong> ${email}<br><strong>Phone:</strong> ${phone}</p>`
+                );
+
+                localStorage.setItem("awh_user", JSON.stringify({
+                    uid,
+                    email,
+                    name,
+                    publisherId: pubIdStr,
+                    role: isAdminUser ? "admin" : "publisher"
+                }));
+
+                window.location.href = isAdminUser
+                    ? "/affiliate/public/admin/index.html"
+                    : "/affiliate/public/dashboard/index.html";
             } catch (err) {
-                let msg = err.message.replace("Firebase: ", "")
-                    .replace(/email-already-in-use/g, "Yeh Email Address pehle se registered hai. Sign In karein.")
-                    .replace(/invalid-credential|user-not-found|wrong-password/g, "Galat Mobile Number/Email ya Password.");
-                showError(msg);
+                showMsg(err.message, true);
+            } finally {
                 btn.disabled = false;
-                btn.innerText = isRegisterMode ? "Create Account" : "Sign In";
             }
         };
-    </script>
-</head>
-<body class="h-full font-sans antialiased flex flex-col">
-    <div class="flex-1 flex flex-col lg:flex-row">
-        <!-- Left Branding Panel -->
-        <div class="lg:w-1/2 bg-[#1e295d] text-white p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
-            <div class="relative z-10">
-                <div class="bg-white/10 backdrop-blur-md px-3 py-1 rounded-md text-xs font-semibold inline-block mb-8 border border-white/10 uppercase tracking-wider">
-                    Performance Marketing Platform
-                </div>
-                <h1 class="text-3xl lg:text-5xl font-black leading-tight tracking-tight mb-6">Grow. Track. Earn.</h1>
-                <p class="text-blue-200 text-sm lg:text-base mb-8 max-w-md">Register and start earning by promoting our high-converting financial & digital offers.</p>
-
-                <ul class="space-y-4 mb-12">
-                    <li class="flex items-center space-x-3 text-sm font-medium">
-                        <svg class="w-5 h-5 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span>Real-time campaign & Sub-ID tracking</span>
-                    </li>
-                    <li class="flex items-center space-x-3 text-sm font-medium">
-                        <svg class="w-5 h-5 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span>Detailed performance reports</span>
-                    </li>
-                    <li class="flex items-center space-x-3 text-sm font-medium">
-                        <svg class="w-5 h-5 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span>MIS verified payouts directly to Bank / UPI</span>
-                    </li>
-                </ul>
-
-                <div class="bg-black/20 rounded-2xl p-6 backdrop-blur-sm border border-white/5">
-                    <div class="text-[11px] font-bold text-blue-300 uppercase tracking-widest mb-2">NETWORK GROWTH • LIVE STATS</div>
-                    <div class="text-2xl font-black mb-4 text-emerald-400">+18.4% Active Payouts</div>
-                    <div class="grid grid-cols-3 gap-2 text-xs text-blue-300 border-t border-white/10 pt-4">
-                        <div><span class="block text-[10px] text-gray-400">CLICKS</span> 12.4K+</div>
-                        <div><span class="block text-[10px] text-gray-400">LEADS</span> 3.1K+</div>
-                        <div><span class="block text-[10px] text-gray-400">PAYOUTS</span> ₹24L+</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="relative z-10 mt-12 pt-6 border-t border-white/10 flex justify-between text-xs text-blue-300">
-                <span>AffiliateWealthHub Network</span>
-                <span>© 2026 All rights reserved.</span>
-            </div>
-        </div>
-
-        <!-- Right Login / Register Form -->
-        <div class="lg:w-1/2 bg-slate-50 p-8 lg:p-12 flex flex-col justify-center items-center">
-            <div class="w-full max-w-md space-y-5 bg-white p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100">
-                <div class="flex items-center space-x-3">
-                    <img src="./logo.jpg" alt="AWH Logo" class="h-12 w-12 rounded-full object-cover border border-slate-200 shadow">
-                    <span class="font-black text-xl tracking-tight text-slate-900">AffiliateWealthHub</span>
-                </div>
-
-                <div>
-                    <h2 id="formTitle" class="text-2xl font-extrabold text-slate-900 tracking-tight">Welcome back</h2>
-                    <p id="formSubtitle" class="text-sm text-slate-500 mt-1">Sign in using your Mobile Number or Email Address.</p>
-                </div>
-
-                <form class="space-y-4" onsubmit="handleAuth(event)">
-                    <div id="errorDiv" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold"></div>
-
-                    <!-- SIGN IN INPUT (Single Box for Mobile OR Email) -->
-                    <div id="loginInputGroup">
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Mobile Number or Email Address <span class="text-red-500">*</span></label>
-                        <input id="loginIdentifier" type="text" required class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="Enter 10-digit mobile or email">
-                    </div>
-
-                    <!-- REGISTER INPUTS (Separate Name, Mobile Number & Email Address) -->
-                    <div id="registerInputGroup" class="hidden space-y-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name <span class="text-red-500">*</span></label>
-                            <input id="fullName" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="Enter your full name">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Mobile Number (+91) <span class="text-red-500">*</span></label>
-                            <div class="flex gap-2">
-                                <span class="bg-slate-100 border border-slate-300 rounded-lg px-3.5 py-3 text-sm font-bold text-slate-700 flex items-center">+91</span>
-                                <input id="regPhone" type="tel" maxlength="10" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="Enter 10-digit mobile number">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Address <span class="text-red-500">*</span></label>
-                            <input id="regEmail" type="email" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="Enter your email address">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Referral ID (Optional)</label>
-                            <input id="signupRefInput" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm font-mono font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="e.g. 662">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password (Min 6 characters) <span class="text-red-500">*</span></label>
-                        <input id="password" type="password" required minlength="6" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="Enter password">
-                    </div>
-
-                    <div class="flex items-center justify-between text-sm">
-                        <label class="flex items-center text-slate-600">
-                            <input type="checkbox" checked class="h-4 w-4 text-blue-600 border-gray-300 rounded">
-                            <span class="ml-2 text-xs font-medium">Remember me</span>
-                        </label>
-                        <button type="button" onclick="forgotPassword()" class="text-xs font-semibold text-blue-600 hover:text-blue-500 cursor-pointer">Forgot password?</button>
-                    </div>
-
-                    <button id="submitBtn" type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg shadow-blue-600/20 transition text-sm cursor-pointer">Sign In</button>
-                </form>
-
-                <div id="toggleText" class="text-center pt-4 border-t border-slate-100 text-xs text-slate-600">
-                    Don't have an account? <button type="button" onclick="toggleMode()" class="font-bold text-blue-600 hover:text-blue-500 cursor-pointer">Create Affiliate Account</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Legal & MIS Policy Footer + Modal -->
-    <footer class="bg-slate-900 text-slate-400 text-[11px] py-4 px-6 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
-            <div class="flex flex-wrap items-center justify-center gap-2">
-                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-bold">✓ Udyam (MSME) Registered</span>
-                <span>• AffiliateWealthHub Network (Gwalior, MP)</span>
-            </div>
-            <div class="flex items-center gap-4 font-semibold text-slate-300">
-                <button type="button" onclick="openPolicyModal('terms')" class="hover:text-white underline cursor-pointer">Terms & Conditions</button>
-                <button type="button" onclick="openPolicyModal('mis')" class="hover:text-white underline cursor-pointer">MIS & Payout Policy</button>
-                <button type="button" onclick="openPolicyModal('privacy')" class="hover:text-white underline cursor-pointer">Privacy Policy</button>
-            </div>
-        </div>
-    </footer>
-
-    <div id="policyModal" class="hidden fixed inset-0 bg-slate-900/70 flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto space-y-4">
-            <div class="flex justify-between items-center border-b pb-3">
-                <h3 id="policyModalTitle" class="font-extrabold text-base text-slate-900">Policy</h3>
-                <button type="button" onclick="document.getElementById('policyModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold text-xl cursor-pointer">&times;</button>
-            </div>
-            <div id="policyModalBody" class="text-xs text-slate-600 space-y-2.5 leading-relaxed"></div>
-            <div class="pt-2 text-right">
-                <button type="button" onclick="document.getElementById('policyModal').classList.add('hidden')" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl text-xs font-bold cursor-pointer">I Understand</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-    window.openPolicyModal = function(type) {
-        const titleEl = document.getElementById('policyModalTitle');
-        const bodyEl = document.getElementById('policyModalBody');
-        if (type === 'mis') {
-            titleEl.innerText = "MIS Lead Validation & Payout Policy";
-            bodyEl.innerHTML = `
-                <p><strong>1. MIS-Based Validation:</strong> All financial, Demat, and EMI card leads are validated strictly against the official Advertiser / Client MIS Report.</p>
-                <p><strong>2. Approval Timeline:</strong> Tracking clicks appear in real time, while final conversion approval takes 7 to 30 working days depending on the advertiser's validation cycle.</p>
-                <p><strong>3. Payout Release:</strong> Wallet balance becomes eligible for withdrawal (Minimum ₹100) only after official MIS confirmation.</p>
-                <p><strong>4. Zero Tolerance for Fraud:</strong> Self-referrals, fake KYC documents, duplicate leads, or unauthorized incentivized traffic will result in immediate lead rejection and account suspension.</p>
-            `;
-        } else if (type === 'privacy') {
-            titleEl.innerText = "Privacy Policy";
-            bodyEl.innerHTML = `
-                <p><strong>1. Data Collection:</strong> We collect publisher details (Name, Mobile Number, Email, and Bank/UPI details) solely for account management, lead attribution, and payout processing.</p>
-                <p><strong>2. Data Security:</strong> Your personal and banking information is securely stored and never sold or shared with unauthorized third parties.</p>
-            `;
-        } else {
-            titleEl.innerText = "Publisher Terms & Conditions";
-            bodyEl.innerHTML = `
-                <p><strong>1. Compliance:</strong> Publishers must follow all campaign-specific KPIs and traffic guidelines listed on the Offer Details page.</p>
-                <p><strong>2. Brand Bidding:</strong> Running search ads on brand keywords without written approval is strictly prohibited.</p>
-                <p><strong>3. Governing Jurisdiction:</strong> Operated by AffiliateWealthHub (Sole Proprietorship, Gwalior, Madhya Pradesh, India).</p>
-            `;
-        }
-        document.getElementById('policyModal').classList.remove('hidden');
-    };
     </script>
 </body>
 </html>
