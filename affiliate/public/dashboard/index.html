@@ -781,15 +781,23 @@ window.updateGeneratedTrackingLink = function() {
     const pubId = currentUser.publisherId || "662";
     let url = `https://affiliatewealthhub.online/go?oid=${activeOfferId}&pid=${pubId}`;
 
-    const s1 = document.getElementById('paramSub1')?.value.trim();
-    const s2 = document.getElementById('paramSub2')?.value.trim();
-    const s3 = document.getElementById('paramSub3')?.value.trim();
-    const clickId = document.getElementById('paramClickId')?.value.trim();
-
-    if (s1) url += `&sub1=${encodeURIComponent(s1)}`;
-    if (s2) url += `&sub2=${encodeURIComponent(s2)}`;
-    if (s3) url += `&sub3=${encodeURIComponent(s3)}`;
-    if (clickId) url += `&click_id=${encodeURIComponent(clickId)}`;
+    const paramPairs = [
+        ['sub1', document.getElementById('paramSub1')?.value.trim()],
+        ['sub2', document.getElementById('paramSub2')?.value.trim()],
+        ['sub3', document.getElementById('paramSub3')?.value.trim()],
+        ['sub4', document.getElementById('paramSub4')?.value.trim()],
+        ['sub5', document.getElementById('paramSub5')?.value.trim()],
+        ['click_id', document.getElementById('paramClickId')?.value.trim()],
+        ['utm_source', document.getElementById('paramUtmSource')?.value.trim()],
+        ['utm_medium', document.getElementById('paramUtmMedium')?.value.trim()],
+        ['utm_campaign', document.getElementById('paramUtmCampaign')?.value.trim()],
+        ['utm_content', document.getElementById('paramUtmContent')?.value.trim()],
+        ['utm_term', document.getElementById('paramUtmTerm')?.value.trim()],
+        ['ad_click_id', document.getElementById('paramAdClickId')?.value.trim()]
+    ];
+    paramPairs.forEach(([k, v]) => {
+        if (v) url += `&${k}=${encodeURIComponent(v)}`;
+    });
 
     const urlBox = document.getElementById('detTrackingUrl');
     if (urlBox) urlBox.value = url;
@@ -1442,22 +1450,54 @@ document.addEventListener('DOMContentLoaded', initDashboard);
                     </button>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-2">
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Sub-Affiliate 1 (sub1)</label>
-                        <input type="text" id="paramSub1" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. Team1" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Sub-ID 1 (sub1)</label>
+                        <input type="text" id="paramSub1" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. Team1 / am1" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Sub-Affiliate 2 (sub2)</label>
-                        <input type="text" id="paramSub2" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. WhatsApp" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Sub-ID 2 (sub2)</label>
+                        <input type="text" id="paramSub2" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. WhatsApp / Meta" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Sub-Affiliate 3 (sub3)</label>
-                        <input type="text" id="paramSub3" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. SourceA" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Sub-ID 3 (sub3)</label>
+                        <input type="text" id="paramSub3" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. AdSet1" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Custom Click ID</label>
-                        <input type="text" id="paramClickId" onkeyup="updateGeneratedTrackingLink()" placeholder="Optional" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Sub-ID 4 (sub4)</label>
+                        <input type="text" id="paramSub4" onkeyup="updateGeneratedTrackingLink()" placeholder="Optional" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Sub-ID 5 (sub5)</label>
+                        <input type="text" id="paramSub5" onkeyup="updateGeneratedTrackingLink()" placeholder="Optional" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Custom Click ID (click_id)</label>
+                        <input type="text" id="paramClickId" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. {click_id}" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">UTM Source (utm_source)</label>
+                        <input type="text" id="paramUtmSource" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. facebook / google" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">UTM Medium (utm_medium)</label>
+                        <input type="text" id="paramUtmMedium" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. cpc / social" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">UTM Campaign (utm_campaign)</label>
+                        <input type="text" id="paramUtmCampaign" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. BKG_670" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">UTM Content (utm_content)</label>
+                        <input type="text" id="paramUtmContent" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. video_ad_1" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">UTM Term (utm_term)</label>
+                        <input type="text" id="paramUtmTerm" onkeyup="updateGeneratedTrackingLink()" placeholder="e.g. emi_card" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Ad Click ID (gclid / fbclid)</label>
+                        <input type="text" id="paramAdClickId" onkeyup="updateGeneratedTrackingLink()" placeholder="Optional" class="sub-param-input w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                 </div>
             </div>
@@ -1692,11 +1732,23 @@ Export CSV
         <p class="font-extrabold text-blue-900 text-[11px] uppercase">Supported Dynamic Macros:</p>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[11px] text-blue-800 pt-1">
             <div><strong>{click_id}</strong> — Custom Click ID</div>
-            <div><strong>{sys_click_id}</strong> — System ID</div>
+            <div><strong>{sys_click_id}</strong> — System Click ID</div>
             <div><strong>{payout}</strong> — Credited INR</div>
             <div><strong>{offer_id}</strong> — Campaign ID</div>
-            <div><strong>{sub1}</strong> — Sub-Affiliate 1</div>
-            <div><strong>{status}</strong> — approved</div>
+            <div><strong>{pub_id}</strong> — Publisher ID</div>
+            <div><strong>{status}</strong> — approved / rejected</div>
+            <div><strong>{sub1}</strong> — Sub-ID 1</div>
+            <div><strong>{sub2}</strong> — Sub-ID 2</div>
+            <div><strong>{sub3}</strong> — Sub-ID 3</div>
+            <div><strong>{sub4}</strong> — Sub-ID 4</div>
+            <div><strong>{sub5}</strong> — Sub-ID 5</div>
+            <div><strong>{utm_campaign}</strong> — UTM Campaign</div>
+            <div><strong>{utm_source}</strong> — UTM Source</div>
+            <div><strong>{utm_medium}</strong> — UTM Medium</div>
+            <div><strong>{utm_content}</strong> — UTM Content</div>
+            <div><strong>{utm_term}</strong> — UTM Term</div>
+            <div><strong>{ad_click_id}</strong> — GCLID / FBCLID</div>
+            <div><strong>{event_name}</strong> — Step / Milestone</div>
         </div>
     </div>
     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Save Postback URL</button>
