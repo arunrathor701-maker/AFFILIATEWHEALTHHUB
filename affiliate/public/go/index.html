@@ -9,38 +9,10 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Redirecting to Partner Offer... | AffiliateWealthHub</title>
-<meta property="og:site_name" content="AffiliateWealthHub">
-<meta property="og:title" content="AffiliateWealthHub | Fintech &amp; CPA Performance Network">
-<meta property="og:description" content="Udyam (MSME) Registered Performance Marketing &amp; CPA Affiliate Network specializing in Banking, Demat, Credit Cards &amp; Financial Customer Acquisition.">
-<meta property="og:image" content="https://affiliatewealthhub.online/logo.jpg">
-<meta property="og:url" content="https://affiliatewealthhub.online/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://affiliatewealthhub.online/logo.jpg">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "AffiliateWealthHub",
-  "alternateName": "GoldenTeam Performance Network",
-  "url": "https://affiliatewealthhub.online/",
-  "logo": "https://affiliatewealthhub.online/logo.jpg",
-  "founder": {
-    "@type": "Person",
-    "name": "Arun Rathore"
-  },
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Gwalior",
-    "addressRegion": "Madhya Pradesh",
-    "postalCode": "474004",
-    "addressCountry": "IN"
-  }
-}
-</script>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
   .box { max-width: 380px; padding: 28px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
-  .spinner { width: 38px; height: 38px; border: 3px solid #334155; border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  .spinner { width: 38px; height: 38px; border: 3px solid #334155; border-top-color: #14b8a6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
   @keyframes spin { to { transform: rotate(360deg); } }
   h2 { font-size: 16px; margin: 0 0 6px; }
   p { font-size: 12px; color: #94a3b8; margin: 0; }
@@ -50,7 +22,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
+    apiKey: "AIzaSyDO06SrF0Y15lFcFhXwJIyDbGFsTuxoswY",
     authDomain: "affiliatewealthhub-542e0.firebaseapp.com",
     projectId: "affiliatewealthhub-542e0",
     storageBucket: "affiliatewealthhub-542e0.firebasestorage.app",
@@ -66,7 +38,6 @@ async function processTrackingAndRedirect() {
     const offerId = (params.get("oid") || params.get("offer_id") || "1").trim();
     const pubId = (params.get("pid") || params.get("pub_id") || "662").trim();
 
-    // Capture ALL incoming tracking & UTM parameters
     const sub1 = (params.get("sub1") || params.get("aff_sub") || "").trim();
     const sub2 = (params.get("sub2") || params.get("aff_sub2") || "").trim();
     const sub3 = (params.get("sub3") || params.get("aff_sub3") || "").trim();
@@ -85,17 +56,14 @@ async function processTrackingAndRedirect() {
     try {
         const offerSnap = await getDoc(doc(db, "offers", String(offerId)));
         if (!offerSnap.exists()) {
-            document.getElementById("statusText").innerText = "Campaign not found or paused.";
+            document.getElementById("statusText").innerText = "Campaign #" + offerId + " not found or paused.";
             return;
         }
 
         const offer = offerSnap.data();
         let destUrl = offer.targetUrl || offer.url || "https://affiliatewealthhub.online";
-
-        // Build clean utm_campaign value if macro uses {pub_id}_{sub1}
         const combinedCampaignTag = sub1 ? `${pubId}_${sub1}` : pubId;
 
-        // Replace ALL dynamic macros in Advertiser URL
         destUrl = destUrl
             .replace(/\{pub_id\}/gi, encodeURIComponent(pubId))
             .replace(/\{pid\}/gi, encodeURIComponent(pubId))
@@ -114,10 +82,8 @@ async function processTrackingAndRedirect() {
             .replace(/\{utm_term\}/gi, encodeURIComponent(utmTerm))
             .replace(/\{ad_click_id\}/gi, encodeURIComponent(adClickId));
 
-        // Clean trailing underscore if sub1 was empty in patterns like BKG_{pub_id}_{sub1}
         destUrl = destUrl.replace(/_(&|$)/g, "$1");
 
-        // Record Click in Firestore with all parameters
         await setDoc(doc(db, "clicks", sysClickId), {
             clickId: sysClickId,
             customClickId: customClickId,
@@ -135,13 +101,14 @@ async function processTrackingAndRedirect() {
             utm_term: utmTerm,
             ad_click_id: adClickId,
             status: "recorded",
-            createdAt: serverTimestamp()
+            createdAt: serverTimestamp(),
+            createdAtIso: new Date().toISOString()
         });
 
         window.location.replace(destUrl);
     } catch (err) {
-        document.getElementById("statusText").innerText = "Redirecting...";
-        console.error(err);
+        console.error("Tracking error:", err);
+        document.getElementById("statusText").innerText = "Error: " + (err.message || "Check Firestore Rules");
     }
 }
 
