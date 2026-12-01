@@ -773,6 +773,90 @@
 
         const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec";
         const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
+        const LOGO_URL = "https://affiliatewealthhub.online/logo.jpg";
+
+        function buildBrandedEmailHtml({ badgeText = "NETWORK UPDATE", heading = "", recipientName = "Partner", bodyHtml = "", rows = [] }) {
+            const safeBadge = esc(badgeText);
+            const safeHeading = esc(heading);
+            const safeName = esc(recipientName || "Partner");
+            const rowsHtml = Array.isArray(rows) && rows.length
+                ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;border-collapse:collapse;">
+                    ${rows.map((r, idx) => `
+                        <tr style="background:${idx % 2 === 1 ? "#f8fafc" : "#ffffff"};border-bottom:${idx < rows.length - 1 ? "1px solid #e2e8f0" : "none"};">
+                            <td style="padding:11px 14px;font-size:12px;color:#64748b;font-weight:600;width:38%;">${esc(r.label)}</td>
+                            <td style="padding:11px 14px;font-size:12px;color:#0f172a;font-weight:700;">${r.htmlValue !== undefined ? r.htmlValue : esc(r.value)}</td>
+                        </tr>
+                    `).join("")}
+                   </table>`
+                : "";
+
+            return `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:24px;background-color:#eef2f6;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1e293b;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
+    <tr>
+      <td style="background:#081229;padding:18px 24px;border-bottom:3px solid #0284c7;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="vertical-align:middle;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="vertical-align:middle;padding-right:12px;">
+                    <img src="${LOGO_URL}" alt="AffiliateWealthHub" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;background:#ffffff;">
+                  </td>
+                  <td style="vertical-align:middle;">
+                    <div style="font-size:17px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.15;">AffiliateWealthHub</div>
+                    <div style="font-size:9px;font-weight:700;color:#94a3b8;letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;">PERFORMANCE MARKETING NETWORK</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align:middle;text-align:right;">
+              <span style="display:inline-block;background:#0284c7;color:#ffffff;font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;padding:6px 12px;border-radius:6px;">${safeBadge}</span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 28px 18px 28px;">
+        <h1 style="margin:0 0 16px 0;font-size:20px;font-weight:800;color:#0f172a;line-height:1.3;">${safeHeading}</h1>
+        <p style="margin:0 0 12px 0;font-size:14px;color:#334155;">Dear <strong>${safeName}</strong>,</p>
+        <div style="font-size:14px;line-height:1.6;color:#334155;">${bodyHtml}</div>
+        ${rowsHtml}
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:0 28px;">
+        <div style="border-top:1px solid #e2e8f0;"></div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:20px 28px 26px 28px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="width:54px;vertical-align:top;padding-right:14px;">
+              <img src="${LOGO_URL}" alt="Arun Rathore" width="46" height="46" style="display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;background:#ffffff;">
+            </td>
+            <td style="vertical-align:top;border-left:3px solid #1d4ed8;padding-left:14px;">
+              <div style="font-size:14px;font-weight:800;color:#0f172a;line-height:1.25;">Arun Rathore</div>
+              <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-top:2px;">Founder &amp; Director • AffiliateWealthHub</div>
+              <div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.55;">
+                <div><strong style="color:#334155;">Sent By:</strong> Partner Operations &amp; Compliance Desk</div>
+                <div><strong style="color:#334155;">Official Email:</strong> <a href="mailto:arunrathore@affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:none;">arunrathore@affiliatewealthhub.online</a></div>
+                <div><strong style="color:#334155;">Portal:</strong> <a href="https://www.affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:underline;">www.affiliatewealthhub.online</a></div>
+                <div><strong style="color:#334155;">Headquarters:</strong> Gwalior, Madhya Pradesh – 474004, India</div>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+        }
 
         async function sendNetworkEmail(toEmail, toName, subject, htmlBody) {
             if (!toEmail || !EMAIL_WEBHOOK_URL || !EMAIL_WEBHOOK_URL.startsWith("http")) return;
@@ -787,7 +871,6 @@
                 console.error("Email webhook failed:", err);
             }
         }
-
 
         const TAB_HEADINGS = {
             dashboard: "Performance Dashboard",
@@ -1189,7 +1272,18 @@ ${url}`;
                     ADMIN_ALERT_EMAIL,
                     "Admin",
                     `New Lead Proof Submitted • ${subId} (Pub #${currentUser.publisherId || ""})`,
-                    `<p>Publisher <strong>#${esc(currentUser.publisherId || "")}</strong> submitted lead proof <strong>${subId}</strong> for <strong>${esc(offersMap[oid]?.name || ("Offer #" + oid))}</strong>.</p><p>Customer: ${esc(customerName)} (${esc(customerPhone)})</p>`
+                    buildBrandedEmailHtml({
+                        badgeText: "NEW PROOF ALERT",
+                        heading: "Publisher Lead Proof Submitted",
+                        recipientName: "Admin",
+                        bodyHtml: `<p style="margin:0;">A partner submitted a lead proof for MIS verification in the Admin Portal.</p>`,
+                        rows: [
+                            { label: "Submission ID", value: subId },
+                            { label: "Publisher ID", value: `#${currentUser.publisherId || ""}` },
+                            { label: "Campaign", value: offersMap[oid]?.name || (`Offer #${oid}`) },
+                            { label: "Customer", value: `${customerName} (${customerPhone})` }
+                        ]
+                    })
                 );
                 e.target.reset();
                 toast(`Lead proof submitted (${subId})!`);
@@ -1268,15 +1362,35 @@ ${url}`;
                     await sendNetworkEmail(
                         currentUser.email,
                         currentUser.name,
-                        `Withdrawal Request Received • ₹${amount}`,
-                        `<p>Hi ${esc(currentUser.name || "Partner")},</p><p>We have received your withdrawal request for <strong>₹${amount}</strong>.</p><p>Payment Details: ${esc(methodStr)}</p><p>You will receive an email with the UTR number once settled.</p>`
+                        `Withdrawal Request Received • ₹${amount} | AffiliateWealthHub`,
+                        buildBrandedEmailHtml({
+                            badgeText: "PAYOUT REQUEST",
+                            heading: "Withdrawal Request Logged",
+                            recipientName: currentUser.name || "Partner",
+                            bodyHtml: `<p style="margin:0;">We have logged your payout request. You will receive a confirmation email with your UTR reference once settled.</p>`,
+                            rows: [
+                                { label: "Requested Amount", htmlValue: `<span style="color:#047857;font-weight:800;">₹${amount.toLocaleString("en-IN")}</span>` },
+                                { label: "Payment Method", value: methodStr },
+                                { label: "Request Status", value: "Pending Settlement" }
+                            ]
+                        })
                     );
                 }
                 await sendNetworkEmail(
                     ADMIN_ALERT_EMAIL,
                     "Admin",
                     `New Payout Request • ₹${amount} from Pub #${currentUser.publisherId || ""}`,
-                    `<p>Publisher <strong>#${esc(currentUser.publisherId || "")} (${esc(currentUser.name || "")})</strong> requested a payout of <strong>₹${amount}</strong>.</p><p>${esc(methodStr)}</p>`
+                    buildBrandedEmailHtml({
+                        badgeText: "ADMIN PAYOUT QUEUE",
+                        heading: "New Publisher Payout Request",
+                        recipientName: "Admin",
+                        bodyHtml: `<p style="margin:0;">A partner has submitted a withdrawal request awaiting settlement in the Billing module.</p>`,
+                        rows: [
+                            { label: "Publisher ID", value: `#${currentUser.publisherId || ""} (${currentUser.name || "Partner"})` },
+                            { label: "Amount", htmlValue: `<span style="color:#047857;font-weight:800;">₹${amount.toLocaleString("en-IN")}</span>` },
+                            { label: "Beneficiary", value: methodStr }
+                        ]
+                    })
                 );
                 closeWithdrawModal();
                 toast(`Withdrawal request for ₹${amount} submitted!`);
