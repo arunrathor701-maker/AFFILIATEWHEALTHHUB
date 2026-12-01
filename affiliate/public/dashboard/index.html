@@ -73,14 +73,14 @@
     </div>
 
     <div class="min-h-screen flex">
-        <!-- Enterprise Left Sidebar () -->
+        <!-- Enterprise Left Sidebar (vCommission Partner Suite) -->
         <aside id="pubSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0b132b] text-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 shrink-0 border-r border-slate-800">
             <div>
                 <div class="p-5 border-b border-slate-800 flex items-center gap-3">
                     <img src="logo.jpg" onerror="this.src='/logo.jpg'" alt="AffiliateWealthHub" class="h-10 w-10 rounded-full object-cover border border-amber-400/60 bg-white shrink-0">
                     <div class="min-w-0">
                         <div class="text-sm font-extrabold text-white tracking-tight truncate">AffiliateWealthHub</div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">•Partner Network  </div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Partner Network • vComm</div>
                     </div>
                 </div>
 
@@ -771,6 +771,24 @@
         let selectedCatPill = "all";
         let perfChartObj = null;
 
+        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec";
+        const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
+
+        async function sendNetworkEmail(toEmail, toName, subject, htmlBody) {
+            if (!toEmail || !EMAIL_WEBHOOK_URL || !EMAIL_WEBHOOK_URL.startsWith("http")) return;
+            try {
+                await fetch(EMAIL_WEBHOOK_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain" },
+                    body: JSON.stringify({ toEmail, toName, subject, htmlBody })
+                });
+            } catch (err) {
+                console.error("Email webhook failed:", err);
+            }
+        }
+
+
         const TAB_HEADINGS = {
             dashboard: "Performance Dashboard",
             offers: "Offers & Campaigns Marketplace",
@@ -900,9 +918,10 @@
             }
 
             grid.innerHTML = filtered.map(o => {
+                const initials = esc((o.name || "OF").slice(0, 2));
                 const logo = o.logoUrl
-                    ? `<img src="${esc(o.logoUrl)}" class="w-11 h-11 rounded-xl object-contain border border-slate-200 bg-white p-1 shrink-0">`
-                    : `<div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-xs uppercase shrink-0">${esc((o.name || "OF").slice(0, 2))}</div>`;
+                    ? `<img src="${esc(o.logoUrl)}" onerror="this.onerror=null;this.outerHTML='<div class=\'w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-xs uppercase shrink-0\'>${initials}</div>'" class="w-11 h-11 rounded-xl object-contain border border-slate-200 bg-white p-1 shrink-0">`
+                    : `<div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-xs uppercase shrink-0">${initials}</div>`;
                 return `
                     <div class="bg-white rounded-2xl border border-slate-200 hover:border-teal-600 p-5 shadow-sm flex flex-col justify-between gap-4 transition">
                         <div class="space-y-3">
@@ -914,10 +933,10 @@
                                         <h3 class="font-extrabold text-sm text-slate-900 line-clamp-2">${esc(o.name || "Campaign")}</h3>
                                     </div>
                                 </div>
-                               <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-right shrink-0">
-    <span class="block text-[9px] font-extrabold uppercase tracking-wider text-emerald-700">Payout</span>
-    <span class="text-base font-black text-emerald-900">₹${Number(o.payout || 0)}</span>
-</div>
+                                <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-right shrink-0">
+                                    <span class="block text-[9px] font-extrabold uppercase tracking-wider text-emerald-700">Payout</span>
+                                    <span class="text-base font-black text-emerald-900">₹${Number(o.payout || 0)}</span>
+                                </div>
                             </div>
                             <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-[11px] text-slate-600">
                                 <div class="font-bold text-slate-800">${esc(o.category || "Financial / CPA")}</div>
@@ -1166,6 +1185,12 @@ ${url}`;
                     createdAt: serverTimestamp(),
                     updatedAt: serverTimestamp()
                 });
+                await sendNetworkEmail(
+                    ADMIN_ALERT_EMAIL,
+                    "Admin",
+                    `New Lead Proof Submitted • ${subId} (Pub #${currentUser.publisherId || ""})`,
+                    `<p>Publisher <strong>#${esc(currentUser.publisherId || "")}</strong> submitted lead proof <strong>${subId}</strong> for <strong>${esc(offersMap[oid]?.name || ("Offer #" + oid))}</strong>.</p><p>Customer: ${esc(customerName)} (${esc(customerPhone)})</p>`
+                );
                 e.target.reset();
                 toast(`Lead proof submitted (${subId})!`);
             } catch (err) {
@@ -1239,6 +1264,20 @@ ${url}`;
                         requestedAt: new Date().toISOString()
                     });
                 });
+                if (currentUser?.email) {
+                    await sendNetworkEmail(
+                        currentUser.email,
+                        currentUser.name,
+                        `Withdrawal Request Received • ₹${amount}`,
+                        `<p>Hi ${esc(currentUser.name || "Partner")},</p><p>We have received your withdrawal request for <strong>₹${amount}</strong>.</p><p>Payment Details: ${esc(methodStr)}</p><p>You will receive an email with the UTR number once settled.</p>`
+                    );
+                }
+                await sendNetworkEmail(
+                    ADMIN_ALERT_EMAIL,
+                    "Admin",
+                    `New Payout Request • ₹${amount} from Pub #${currentUser.publisherId || ""}`,
+                    `<p>Publisher <strong>#${esc(currentUser.publisherId || "")} (${esc(currentUser.name || "")})</strong> requested a payout of <strong>₹${amount}</strong>.</p><p>${esc(methodStr)}</p>`
+                );
                 closeWithdrawModal();
                 toast(`Withdrawal request for ₹${amount} submitted!`);
             } catch (err) {
