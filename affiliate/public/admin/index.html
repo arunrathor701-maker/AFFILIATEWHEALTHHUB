@@ -30,7 +30,7 @@ const firebaseConfig = {
 };
 
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybYbgB8mkWOOawgwfdEhigvB1iZXcigSLQsVKN1QjW0Mz3Q2yHoDAFFvY8zf_uFA1Jjg/exec";
-const AWH_MAILER_URL = "https://script.google.com/macros/s/AKfycbyv37lvxYhFmyM19eChzuwQBS2H2s63zUj8VK85YEXg6umenh4OU6wqieYZzOJWQaOe6w/exec";
+const AWH_MAILER_URL = "https://script.google.com/macros/s/AKfycbypq7qAGYQkv_68GUh3DVc-d0Q4BccRNAe4zqkBXTU2U9lHe1kHhWOvbGwD6aONIpk4gQ/exec";
 
 function triggerEmail(payload) {
     fetch(AWH_MAILER_URL, {
@@ -175,6 +175,18 @@ document.getElementById('offerForm').addEventListener('submit', async (e) => {
             status: offerStatus === "approved" ? "active" : "paused",
             updatedAt: new Date().toISOString()
         }, { merge: true });
+
+        if (!document.getElementById('offerId').readOnly && offerStatus === "approved") {
+            const allEmails = Object.values(allUsersMap).map(u => u.email).filter(Boolean);
+            triggerEmail({
+                type: "new_campaign",
+                emails: allEmails,
+                offerId: oid,
+                offerName: name,
+                category: category || "DEMAT / FINANCE",
+                payout: totalPayout
+            });
+        }
 
         showToast(`Campaign #${oid} (${name}) saved with ₹${totalPayout} total payout`);
         window.resetOfferForm();
@@ -430,6 +442,17 @@ window.submitSettlePayout = async (e) => {
             }
         }
 
+        const pubObjPaid = allUsersMap[String(pubId)] || {};
+        if (pubObjPaid.email && !pubObjPaid.email.endsWith("@awh.in")) {
+            triggerEmail({
+                type: "payout_paid",
+                email: pubObjPaid.email,
+                name: pubObjPaid.name || "Partner",
+                amount: amount,
+                utr: utrNumber
+            });
+        }
+
         document.getElementById('settlePayoutModal').classList.add('hidden');
         form.reset();
         showToast(`₹${amount} marked Paid & logged in Google Sheet (UTR: ${utrNumber})`);
@@ -460,6 +483,17 @@ window.rejectPayout = async (payoutDocId, uid, pubId, amount, walletDeducted) =>
                 if (uSnap.empty) uSnap = await getDocs(query(collection(db, "users"), where("publisherId", "==", Number(pubId))));
                 if (!uSnap.empty) await updateDoc(doc(db, "users", uSnap.docs[0].id), { balance: increment(amount) });
             }
+        }
+
+        const pubObjRej = allUsersMap[String(pubId)] || {};
+        if (pubObjRej.email && !pubObjRej.email.endsWith("@awh.in")) {
+            triggerEmail({
+                type: "payout_rejected",
+                email: pubObjRej.email,
+                name: pubObjRej.name || "Partner",
+                amount: amount,
+                reason: reason.trim() || "Rejected by Admin"
+            });
         }
 
         showToast(`Withdrawal Rejected & ₹${amount} refunded to wallet`, true);
@@ -609,6 +643,19 @@ window.approveLeadStep = async (clickDocId, publisherId, eventId, eventName, ste
                 const pubData = pubDoc.data();
                 await updateDoc(doc(db, "users", pubDoc.id), { balance: increment(stepPayout) });
 
+                if (pubData.email && !pubData.email.endsWith("@awh.in")) {
+                    const offerObj = allOffersMap[String(clickSnap.data().offerId)] || {};
+                    triggerEmail({
+                        type: "approve",
+                        email: pubData.email,
+                        name: pubData.name || "Partner",
+                        offerName: offerObj.name || ("Offer #" + (clickSnap.data().offerId || "")),
+                        stepName: eventName,
+                        clickId: clickDocId,
+                        payout: stepPayout
+                    });
+                }
+
                 const uplinePubId = pubData.referredBy;
                 if (uplinePubId) {
                     const refCommission = Math.round(stepPayout * 0.10);
@@ -735,6 +782,18 @@ window.reviewLeadSubmission = async (docId, newStatus, pubUid, pubId, defaultPay
         if (payoutAmt > 0 && pubUid) {
             await updateDoc(doc(db, "users", pubUid), { balance: increment(payoutAmt) });
         }
+        const pubObjProof = allUsersMap[String(pubId)] || {};
+        if (pubObjProof.email && !pubObjProof.email.endsWith("@awh.in")) {
+            triggerEmail({
+                type: "approve",
+                email: pubObjProof.email,
+                name: pubObjProof.name || "Partner",
+                offerName: "Verified Lead Proof (" + docId + ")",
+                stepName: "Manual Proof Approved",
+                clickId: docId,
+                payout: payoutAmt
+            });
+        }
         showToast(`Lead proof approved & ₹${payoutAmt} credited`);
     } else {
         const remark = prompt("Enter Rejection Reason for Publisher:");
@@ -850,6 +909,16 @@ window.adjustWallet = async (uid, name) => {
     if (isNaN(amt) || amt === 0) return;
     try {
         await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
+        const uSnap = await getDoc(doc(db, "users", uid));
+        const uData = uSnap.exists() ? uSnap.data() : {};
+        if (uData.email && !uData.email.endsWith("@awh.in")) {
+            triggerEmail({
+                type: "wallet_adjust",
+                email: uData.email,
+                name: name,
+                amount: amt
+            });
+        }
         showToast(`Wallet updated by ₹${amt} for ${name}`);
         loadPublishers();
     } catch (err) {
