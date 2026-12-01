@@ -656,6 +656,20 @@ window.approveLeadStep = async (clickDocId, publisherId, eventId, eventName, ste
                     });
                 }
 
+                // Fire Publisher S2S Postback if configured
+                if (pubData.postbackUrl && pubData.postbackUrl.startsWith("http")) {
+                    const cData = clickSnap.data() || {};
+                    let pbUrl = pubData.postbackUrl
+                        .replace(/\{click_id\}/gi, encodeURIComponent(cData.customClickId || cData.click_id || cData.clickId || clickDocId))
+                        .replace(/\{sys_click_id\}/gi, encodeURIComponent(cData.clickId || clickDocId))
+                        .replace(/\{payout\}/gi, encodeURIComponent(stepPayout))
+                        .replace(/\{offer_id\}/gi, encodeURIComponent(cData.offerId || ''))
+                        .replace(/\{sub1\}/gi, encodeURIComponent(cData.sub1 || ''))
+                        .replace(/\{sub2\}/gi, encodeURIComponent(cData.sub2 || ''))
+                        .replace(/\{status\}/gi, "approved");
+                    fetch(pbUrl, { mode: "no-cors" }).catch(() => {});
+                }
+
                 const uplinePubId = pubData.referredBy;
                 if (uplinePubId) {
                     const refCommission = Math.round(stepPayout * 0.10);
