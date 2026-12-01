@@ -21,6 +21,17 @@
             measurementId: "G-PX59VJN9TK"
         };
 
+        const AWH_MAILER_URL = "https://script.google.com/macros/s/AKfycbwPzse5Qs_5Qa7nX1itQUnoq3CTBRvf6VbwD_wpN8gOQGTalzXE4QkbVDmodKFtcxeJ/exec";
+
+        function triggerEmail(payload) {
+            fetch(AWH_MAILER_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain" },
+                body: JSON.stringify(payload)
+            }).catch(() => {});
+        }
+
         const initialRef = new URLSearchParams(window.location.search).get('ref');
         if (initialRef) localStorage.setItem('awh_ref', initialRef);
 
@@ -93,6 +104,11 @@
             }
             try {
                 await sendPasswordResetEmail(auth, val);
+                triggerEmail({
+                    type: "forgot",
+                    email: val,
+                    name: "Partner"
+                });
                 alert("Password reset link aapke email (" + val + ") par bhej diya gaya hai!");
             } catch (err) {
                 alert("Error: " + err.message);
@@ -162,7 +178,17 @@
 
                     await setDoc(doc(db, "users", cred.user.uid), userData);
                     localStorage.setItem("awh_user", JSON.stringify(userData));
-                    window.location.href = "/affiliate/public/dashboard/index.html";
+
+                    triggerEmail({
+                        type: "register",
+                        email: rawEmail,
+                        name: userData.name,
+                        pubId: newPubId
+                    });
+
+                    setTimeout(() => {
+                        window.location.href = "/affiliate/public/dashboard/index.html";
+                    }, 400);
 
                 } else {
                     const identifier = document.getElementById('loginIdentifier').value.trim();
@@ -212,11 +238,21 @@
                     };
                     localStorage.setItem("awh_user", JSON.stringify(sessionData));
 
-                    if (sessionData.role === "admin" || sessionData.email === "arunrathor701@gmail.com") {
-                        window.location.href = "/affiliate/public/admin/index.html";
-                    } else {
-                        window.location.href = "/affiliate/public/dashboard/index.html";
+                    if (sessionData.email && !sessionData.email.endsWith("@awh.in")) {
+                        triggerEmail({
+                            type: "login",
+                            email: sessionData.email,
+                            name: sessionData.name || "Partner"
+                        });
                     }
+
+                    setTimeout(() => {
+                        if (sessionData.role === "admin" || sessionData.email === "arunrathor701@gmail.com") {
+                            window.location.href = "/affiliate/public/admin/index.html";
+                        } else {
+                            window.location.href = "/affiliate/public/dashboard/index.html";
+                        }
+                    }, 400);
                 }
             } catch (err) {
                 let msg = err.message.replace("Firebase: ", "")
