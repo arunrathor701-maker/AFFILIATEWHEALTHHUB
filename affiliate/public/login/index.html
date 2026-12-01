@@ -93,8 +93,93 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
         const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec";
         const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
+        const LOGO_URL = "https://affiliatewealthhub.online/logo.jpg";
+
+        function buildBrandedEmailHtml({ badgeText = "NETWORK UPDATE", heading = "", recipientName = "Partner", bodyHtml = "", rows = [] }) {
+            const safeBadge = esc(badgeText);
+            const safeHeading = esc(heading);
+            const safeName = esc(recipientName || "Partner");
+            const rowsHtml = Array.isArray(rows) && rows.length
+                ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;border-collapse:collapse;">
+                    ${rows.map((r, idx) => `
+                        <tr style="background:${idx % 2 === 1 ? "#f8fafc" : "#ffffff"};border-bottom:${idx < rows.length - 1 ? "1px solid #e2e8f0" : "none"};">
+                            <td style="padding:11px 14px;font-size:12px;color:#64748b;font-weight:600;width:38%;">${esc(r.label)}</td>
+                            <td style="padding:11px 14px;font-size:12px;color:#0f172a;font-weight:700;">${r.htmlValue !== undefined ? r.htmlValue : esc(r.value)}</td>
+                        </tr>
+                    `).join("")}
+                   </table>`
+                : "";
+
+            return `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:24px;background-color:#eef2f6;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1e293b;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
+    <tr>
+      <td style="background:#081229;padding:18px 24px;border-bottom:3px solid #0284c7;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="vertical-align:middle;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="vertical-align:middle;padding-right:12px;">
+                    <img src="${LOGO_URL}" alt="AffiliateWealthHub" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;background:#ffffff;">
+                  </td>
+                  <td style="vertical-align:middle;">
+                    <div style="font-size:17px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.15;">AffiliateWealthHub</div>
+                    <div style="font-size:9px;font-weight:700;color:#94a3b8;letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;">PERFORMANCE MARKETING NETWORK</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align:middle;text-align:right;">
+              <span style="display:inline-block;background:#0284c7;color:#ffffff;font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;padding:6px 12px;border-radius:6px;">${safeBadge}</span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 28px 18px 28px;">
+        <h1 style="margin:0 0 16px 0;font-size:20px;font-weight:800;color:#0f172a;line-height:1.3;">${safeHeading}</h1>
+        <p style="margin:0 0 12px 0;font-size:14px;color:#334155;">Dear <strong>${safeName}</strong>,</p>
+        <div style="font-size:14px;line-height:1.6;color:#334155;">${bodyHtml}</div>
+        ${rowsHtml}
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:0 28px;">
+        <div style="border-top:1px solid #e2e8f0;"></div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:20px 28px 26px 28px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="width:54px;vertical-align:top;padding-right:14px;">
+              <img src="${LOGO_URL}" alt="Arun Rathore" width="46" height="46" style="display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;background:#ffffff;">
+            </td>
+            <td style="vertical-align:top;border-left:3px solid #1d4ed8;padding-left:14px;">
+              <div style="font-size:14px;font-weight:800;color:#0f172a;line-height:1.25;">Arun Rathore</div>
+              <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-top:2px;">Founder &amp; Director • AffiliateWealthHub</div>
+              <div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.55;">
+                <div><strong style="color:#334155;">Sent By:</strong> Partner Operations &amp; Compliance Desk</div>
+                <div><strong style="color:#334155;">Official Email:</strong> <a href="mailto:arunrathore@affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:none;">arunrathore@affiliatewealthhub.online</a></div>
+                <div><strong style="color:#334155;">Portal:</strong> <a href="https://www.affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:underline;">www.affiliatewealthhub.online</a></div>
+                <div><strong style="color:#334155;">Headquarters:</strong> Gwalior, Madhya Pradesh – 474004, India</div>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+        }
 
         async function sendNetworkEmail(toEmail, toName, subject, htmlBody) {
             if (!toEmail || !EMAIL_WEBHOOK_URL || !EMAIL_WEBHOOK_URL.startsWith("http")) return;
@@ -106,7 +191,7 @@
                     body: JSON.stringify({ toEmail, toName, subject, htmlBody })
                 });
             } catch (err) {
-                console.error("Email send failed:", err);
+                console.error("Email webhook failed:", err);
             }
         }
 
@@ -212,14 +297,35 @@
                     email,
                     name,
                     `Welcome to AffiliateWealthHub • Publisher ID #${pubIdStr}`,
-                    `<p>Hi ${name},</p><p>Your partner account on <strong>AffiliateWealthHub</strong> is now active.</p><p><strong>Your Publisher ID:</strong> #${pubIdStr}</p>`
+                    buildBrandedEmailHtml({
+                        badgeText: "WELCOME PARTNER",
+                        heading: "Partner Account Activated",
+                        recipientName: name,
+                        bodyHtml: `<p style="margin:0;">Welcome to the <strong>AffiliateWealthHub</strong> Publisher Portal. Your account is active and ready for campaign tracking.</p>`,
+                        rows: [
+                            { label: "Publisher ID", htmlValue: `<span style="color:#1d4ed8;font-weight:800;">#${pubIdStr}</span>` },
+                            { label: "Account Email", htmlValue: `<a href="mailto:${esc(email)}" style="color:#1d4ed8;text-decoration:none;">${esc(email)}</a>` },
+                            { label: "Partner Tier", value: "Standard" }
+                        ]
+                    })
                 );
 
                 await sendNetworkEmail(
                     ADMIN_ALERT_EMAIL,
                     "Admin",
                     `New Publisher Registered • #${pubIdStr} (${name})`,
-                    `<p>New partner registered on AffiliateWealthHub.</p><p><strong>Name:</strong> ${name}<br><strong>Pub ID:</strong> #${pubIdStr}<br><strong>Email:</strong> ${email}<br><strong>Phone:</strong> ${phone}</p>`
+                    buildBrandedEmailHtml({
+                        badgeText: "NEW REGISTRATION",
+                        heading: "New Publisher Account Created",
+                        recipientName: "Admin",
+                        bodyHtml: `<p style="margin:0;">A new partner has registered on the AffiliateWealthHub portal.</p>`,
+                        rows: [
+                            { label: "Partner Name", value: name },
+                            { label: "Publisher ID", value: `#${pubIdStr}` },
+                            { label: "Email", value: email },
+                            { label: "Mobile", value: phone }
+                        ]
+                    })
                 );
 
                 localStorage.setItem("awh_user", JSON.stringify({
