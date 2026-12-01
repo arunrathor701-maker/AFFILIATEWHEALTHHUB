@@ -671,6 +671,66 @@ window.approveLeadStep = async (clickDocId, publisherId, eventId, eventName, ste
             if (!uSnap.empty) {
                 const pubDoc = uSnap.docs[0];
                 const pubData = pubDoc.data();
+                
+                await updateDoc(doc(db, "users", pubDoc.id), { 
+                    balance: increment(stepPayout),
+                    lifetimeEarnings: increment(stepPayout) 
+                });
+
+                const uplinePubId = pubData.referredBy;
+                if (uplinePubId) {
+                    const refCommission = Math.round(stepPayout * 0.10);
+                    if (refCommission > 0) {
+                        let upQuery = query(collection(db, "users"), where("publisherId", "==", Number(uplinePubId)));
+                        let upSnap = await getDocs(upQuery);
+                        if (upSnap.empty) {
+                            upQuery = query(collection(db, "users"), where("publisherId", "==", String(pubId)));
+                            upSnap = await getDocs(upQuery);
+                        }
+                        if (!upSnap.empty) {
+                            await updateDoc(doc(db, "users", upSnap.docs[0].id), {
+                                balance: increment(refCommission),
+                                referralEarnings: increment(refCommission),
+                                lifetimeEarnings: increment(refCommission)
+                            });
+                            toastMsg += ` + ₹${refCommission} (10% Ref)`;
+                        }
+                    }
+                }
+            }
+        }
+
+        showToast(toastMsg);
+        window.loadAllData();
+    } catch (err) {
+        showToast("Error: " + err.message, true);
+    }
+};
+
+        const updatedSteps = [...existingSteps, eventId];
+        const newStatus = isFinalStep ? "approved" : `step_${updatedSteps.length}_done`;
+
+        await updateDoc(clickRef, {
+            status: newStatus,
+            approvedSteps: updatedSteps,
+            lastApprovedStep: eventName,
+            payoutCredited: increment(stepPayout),
+            approvedAt: new Date().toISOString()
+        });
+
+        let toastMsg = `${eventName} Approved! ₹${stepPayout} credited to #${publisherId}`;
+
+        if (publisherId && stepPayout > 0) {
+            let uQuery = query(collection(db, "users"), where("publisherId", "==", Number(publisherId)));
+            let uSnap = await getDocs(uQuery);
+            if (uSnap.empty) {
+                uQuery = query(collection(db, "users"), where("publisherId", "==", String(publisherId)));
+                uSnap = await getDocs(uQuery);
+            }
+
+            if (!uSnap.empty) {
+                const pubDoc = uSnap.docs[0];
+                const pubData = pubDoc.data();
                 await updateDoc(doc(db, "users", pubDoc.id), { balance: increment(stepPayout) });
 
                 const uplinePubId = pubData.referredBy;
