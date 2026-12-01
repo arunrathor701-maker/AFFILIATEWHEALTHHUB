@@ -80,7 +80,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import {getFirestore,doc,getDoc,getDocs,collection,query,where,limit,runTransaction,serverTimestamp,orderBy} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-const firebaseConfig={apiKey:"AIzaSyDO06SrF0Y15icFnXEwJIy8bGFeSTuxosw",authDomain:"affiliatewealthhub-542e0.firebaseapp.com",projectId:"affiliatewealthhub-542e0",storageBucket:"affiliatewealthhub-542e0.firebasestorage.app",messagingSenderId:"1088047960863",appId:"1:1088047960863:web:bd7fe0e8e0404fdf9bb562a"};
+const firebaseConfig={apiKey:"AIzaSyDO65F0rF0YI5ifcFnXEwJIy8bGFeSTuxosw",authDomain:"affiliatewealthhub-542e0.firebaseapp.com",projectId:"affiliatewealthhub-542e0",storageBucket:"affiliatewealthhub-542e0.firebasestorage.app",messagingSenderId:"1088047960863",appId:"1:1088047960863:web:bd7fe0e8d404fdf9bb562a",measurementId:"G-PXS9WJXRT6"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 let admin=null,cache={users:[],clicks:[],leads:[],payouts:[],offers:[],ledger:[],audit:[]};
 const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
