@@ -1,640 +1,132 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>Super Admin Dashboard | AffiliateWealthHub</title>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <style>
-    body {
-      font-family: Inter, system-ui, sans-serif;
-      background: #f3f6fb;
-    }
-    .glass {
-      background: white;
-      border: 1px solid #e8edf5;
-      border-radius: 14px;
-      box-shadow: 0 3px 15px rgba(15,23,42,.04);
-    }
-    .btn { transition: .2s ease; }
-    .btn:hover { transform: translateY(-1px); }
-    .loader {
-      width: 18px;
-      height: 18px;
-      border: 3px solid #dbeafe;
-      border-top-color: #2563eb;
-      border-radius: 50%;
-      animation: spin .7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AffiliateWealthHub | Admin Console</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{color-scheme:light}body{font-family:Inter,ui-sans-serif,system-ui;background:#f4f7fb;color:#172033}
+.navbtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:12px;color:#b9c5dc;font-size:13px;font-weight:700;text-align:left}
+.navbtn.active,.navbtn:hover{background:#173b59;color:white}.panel{background:white;border:1px solid #e5eaf2;border-radius:18px;box-shadow:0 5px 24px #17203308}
+.btn{border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800}.primary{background:#087e79;color:white}.dark{background:#172b45;color:white}.good{background:#e7f7ef;color:#087b4e}.bad{background:#fff0f0;color:#b42318}.warn{background:#fff7e7;color:#9a6100}
+input,select,textarea{border:1px solid #dbe2ec;border-radius:10px;padding:10px 12px;background:white;width:100%;font-size:13px}
+th{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#718096;background:#f7f9fc;text-align:left;padding:12px}
+td{font-size:12px;padding:12px;border-top:1px solid #edf0f5;vertical-align:top}
+table{width:100%;border-collapse:collapse;min-width:760px}.tablewrap{overflow:auto}
+.small{font-size:11px;color:#758198}.metric{font-size:27px;font-weight:900;letter-spacing:-1px}
+.hidden{display:none!important}
+@media(max-width:760px){#sidebar{position:fixed;z-index:40;left:-290px;top:0;bottom:0;width:270px;transition:left .2s}#sidebar.open{left:0}#mobileShade.show{display:block}main{padding:14px!important}.metric{font-size:23px}}
+</style>
 </head>
-
-<body class="min-h-screen text-slate-800">
-
-<header class="bg-slate-950 text-white shadow-lg">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-
-    <div class="flex items-center gap-3">
-      <img src="../dashboard/logo.jpg"
-           alt="AffiliateWealthHub Logo"
-           class="w-12 h-12 rounded-xl object-contain bg-white p-1"
-           onerror="this.style.display='none'">
-
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold">Super Admin Dashboard</h1>
-        <p class="text-xs text-slate-400">AffiliateWealthHub Management System</p>
-      </div>
-    </div>
-
-    <button id="refreshBtn"
-            onclick="window.loadDashboard()"
-            class="btn bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-lg font-semibold text-sm">
-      ↻ Refresh
-    </button>
-
-  </div>
-</header>
-
-<main class="max-w-7xl mx-auto px-4 sm:px-6 py-7">
-
-  <section class="mb-7">
-    <h2 class="text-2xl font-bold text-slate-900">Dashboard Overview</h2>
-    <p class="text-sm text-slate-500 mt-1">Monitor leads, publishers and approvals.</p>
+<body>
+<div id="loginGate" class="min-h-screen flex items-center justify-center p-5">
+ <div class="panel w-full max-w-md p-7">
+  <div class="text-xs font-black tracking-widest text-teal-700">AFFILIATEWEALTHHUB</div>
+  <h1 class="text-2xl font-black mt-2">Admin Console</h1>
+  <p class="small mt-2">Sign in with your existing Firebase administrator account.</p>
+  <form id="loginForm" class="space-y-3 mt-6">
+   <input id="loginEmail" type="email" placeholder="Admin email" required>
+   <input id="loginPassword" type="password" placeholder="Password" required>
+   <button class="btn primary w-full py-3">Sign in securely</button>
+  </form>
+  <p id="loginMsg" class="text-xs text-red-600 mt-3"></p>
+ </div>
+</div>
+<div id="app" class="hidden min-h-screen">
+ <div id="mobileShade" class="hidden fixed inset-0 bg-slate-950/50 z-30" onclick="toggleMenu()"></div>
+ <aside id="sidebar" class="w-[260px] bg-[#0c1d32] min-h-screen fixed left-0 top-0 bottom-0 p-4 flex flex-col">
+  <div class="px-3 py-4 border-b border-white/10 mb-4"><div class="text-[10px] tracking-[.2em] text-teal-300 font-black">AWH • ADMIN</div><div class="text-white font-black text-lg mt-1">AffiliateWealthHub</div><div id="adminEmail" class="text-[10px] text-slate-400 mt-1"></div></div>
+  <nav class="space-y-1">
+   <button class="navbtn active" data-page="dashboard">▦ Dashboard</button>
+   <button class="navbtn" data-page="publishers">♙ Publishers</button>
+   <button class="navbtn" data-page="clicks">⌁ Clicks & conversions</button>
+   <button class="navbtn" data-page="leads">▤ Lead proof review</button>
+   <button class="navbtn" data-page="payouts">₹ Withdrawals</button>
+   <button class="navbtn" data-page="ledger">▥ Wallet ledger</button>
+   <button class="navbtn" data-page="offers">◇ Offers</button>
+   <button class="navbtn" data-page="mis">⇧ Advertiser MIS</button>
+   <button class="navbtn" data-page="audit">◷ Audit logs</button>
+  </nav>
+  <div class="mt-auto p-3 rounded-xl bg-white/5 text-[10px] text-slate-400">Connected project<br><b class="text-teal-200">affiliatewealthhub-542e0</b></div>
+  <button id="logoutBtn" class="btn bg-rose-500/15 text-rose-200 mt-3">Sign out</button>
+ </aside>
+ <main class="ml-[260px] p-7 max-w-[1700px]">
+  <header class="flex items-center gap-3 mb-7"><button class="btn dark md:hidden" onclick="toggleMenu()">☰</button><div><div class="text-xs text-slate-500">AffiliateWealthHub / Admin</div><h1 id="pageTitle" class="text-2xl font-black mt-1">Overview</h1></div><div class="ml-auto text-right"><div class="text-xs font-bold" id="today"></div><div class="small">Live Firestore data</div></div></header>
+  <div id="notice" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold"></div>
+  <section id="page-dashboard" class="space-y-5">
+   <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="panel p-5"><div class="small font-bold">TOTAL PUBLISHERS</div><div id="mUsers" class="metric mt-2">—</div></div>
+    <div class="panel p-5"><div class="small font-bold">TRACKED CLICKS</div><div id="mClicks" class="metric mt-2">—</div></div>
+    <div class="panel p-5"><div class="small font-bold">LEAD SUBMISSIONS</div><div id="mLeads" class="metric mt-2">—</div></div>
+    <div class="panel p-5"><div class="small font-bold">PENDING WITHDRAWALS</div><div id="mPayouts" class="metric mt-2">—</div></div>
+   </div>
+   <div class="grid xl:grid-cols-3 gap-4">
+    <div class="panel p-5 xl:col-span-2"><h2 class="font-extrabold">Operations queue</h2><p class="small mt-1">Items requiring admin review</p><div class="grid sm:grid-cols-3 gap-3 mt-5"><div class="bg-amber-50 rounded-xl p-4"><div class="small">Pending lead proofs</div><b id="qLeads" class="text-2xl">—</b></div><div class="bg-blue-50 rounded-xl p-4"><div class="small">Pending withdrawals</div><b id="qPayouts" class="text-2xl">—</b></div><div class="bg-teal-50 rounded-xl p-4"><div class="small">Unreviewed clicks</div><b id="qClicks" class="text-2xl">—</b></div></div></div>
+    <div class="panel p-5"><h2 class="font-extrabold">Admin safety</h2><p class="small mt-2">Wallet actions use Firestore transactions and immutable operation IDs to prevent repeat credits/refunds. Secure Firestore Rules are still required.</p><div class="mt-4 text-xs font-bold text-teal-700">No existing collection is deleted.</div></div>
+   </div>
   </section>
-
-  <div id="loadingMessage" class="glass p-5 mb-6 flex items-center gap-3">
-    <div class="loader"></div>
-    <span class="text-sm text-slate-600">Connecting to Firebase...</span>
-  </div>
-
-  <div id="errorMessage"
-       class="hidden bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-6 text-sm"></div>
-
-  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-
-    <div class="glass p-5">
-      <p class="text-sm text-slate-500">Total Leads</p>
-      <h3 id="totalLeads" class="text-3xl font-bold mt-2">0</h3>
-    </div>
-
-    <div class="glass p-5">
-      <p class="text-sm text-slate-500">Pending Leads</p>
-      <h3 id="pendingLeads" class="text-3xl font-bold text-amber-500 mt-2">0</h3>
-    </div>
-
-    <div class="glass p-5">
-      <p class="text-sm text-slate-500">Approved Leads</p>
-      <h3 id="approvedLeads" class="text-3xl font-bold text-emerald-600 mt-2">0</h3>
-    </div>
-
-    <div class="glass p-5">
-      <p class="text-sm text-slate-500">Total Lead Earnings</p>
-      <h3 id="totalEarnings" class="text-3xl font-bold text-blue-600 mt-2">₹0.00</h3>
-    </div>
-
-  </section>
-
-  <section class="glass overflow-hidden">
-
-    <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
-      <div>
-        <h2 class="text-lg font-bold">Latest Leads</h2>
-        <p class="text-xs text-slate-500 mt-1">Newest submissions appear first.</p>
-      </div>
-
-      <select id="statusFilter"
-              onchange="window.renderLeads()"
-              class="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white">
-        <option value="all">All Leads</option>
-        <option value="pending">Pending</option>
-        <option value="approved">Approved</option>
-        <option value="rejected">Rejected</option>
-      </select>
-    </div>
-
-    <div id="leadsContainer" class="divide-y divide-slate-100">
-      <div class="p-8 text-center text-slate-400">Loading leads...</div>
-    </div>
-
-    <div id="emptyMessage" class="hidden p-12 text-center">
-      <div class="text-4xl mb-3">📋</div>
-      <h3 class="font-semibold text-slate-700">No leads found</h3>
-      <p class="text-sm text-slate-400 mt-1">New submissions will appear here.</p>
-    </div>
-
-  </section>
-
-  <footer class="text-center text-xs text-slate-400 py-8">
-    AffiliateWealthHub © 2026. Super Admin Panel.
-  </footer>
-
-</main>
-
-<div id="toast"
-     class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl shadow-xl px-5 py-4 text-sm font-medium text-white"
-     role="status"
-     aria-live="polite"></div>
-
+  <section id="page-publishers" class="hidden panel p-5"><div class="flex flex-wrap gap-3 items-center justify-between mb-4"><div><h2 class="font-extrabold">Publisher management</h2><p class="small">Existing users collection</p></div><input id="userSearch" class="max-w-xs" placeholder="Search name, email, publisher ID"></div><div class="tablewrap"><table><thead><tr><th>Publisher</th><th>Publisher ID</th><th>Phone</th><th>Balance</th><th>Role / Status</th><th>Action</th></tr></thead><tbody id="usersRows"></tbody></table></div></section>
+  <section id="page-clicks" class="hidden panel p-5"><div class="flex flex-wrap justify-between gap-3 mb-4"><div><h2 class="font-extrabold">Clicks & conversions</h2><p class="small">Existing clicks collection. Review and credit approved conversions.</p></div><input id="clickSearch" class="max-w-xs" placeholder="Search click ID / publisher / offer"></div><div class="tablewrap"><table><thead><tr><th>Click ID</th><th>Publisher</th><th>Offer</th><th>Sub IDs</th><th>Status</th><th>Credited</th><th>Action</th></tr></thead><tbody id="clickRows"></tbody></table></div></section>
+  <section id="page-leads" class="hidden panel p-5"><div class="mb-4"><h2 class="font-extrabold">Lead proof verification</h2><p class="small">Review uploaded proof and update the existing leadSubmissions document.</p></div><div class="tablewrap"><table><thead><tr><th>Submission</th><th>Publisher</th><th>Campaign / Customer</th><th>Click ID</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead><tbody id="leadRows"></tbody></table></div></section>
+  <section id="page-payouts" class="hidden panel p-5"><div class="mb-4"><h2 class="font-extrabold">Withdrawal management</h2><p class="small">Existing payouts schema. Rejection refunds the already-deducted balance once.</p></div><div class="tablewrap"><table><thead><tr><th>Publisher</th><th>Amount</th><th>Payment details</th><th>Requested</th><th>Status</th><th>UTR / proof URL</th><th>Action</th></tr></thead><tbody id="payoutRows"></tbody></table></div></section>
+  <section id="page-ledger" class="hidden panel p-5"><h2 class="font-extrabold">Wallet ledger</h2><p class="small mb-4">New additive collection: walletLedger. Existing documents remain untouched.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Publisher UID</th><th>Type</th><th>Reference</th><th>Amount</th><th>Balance after</th><th>Admin</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></section>
+  <section id="page-offers" class="hidden panel p-5"><h2 class="font-extrabold">Existing offers</h2><p class="small mb-4">Read-only view; offer documents are not modified.</p><div class="tablewrap"><table><thead><tr><th>Offer ID</th><th>Name</th><th>Category</th><th>Payout</th><th>Target URL</th></tr></thead><tbody id="offerRows"></tbody></table></div></section>
+  <section id="page-mis" class="hidden panel p-5"><h2 class="font-extrabold">Advertiser MIS upload & matching</h2><p class="small mt-1">Upload CSV with a column named clickId or click_id and optional status / payout columns. This tool previews matches only; it does not auto-credit money.</p><div class="mt-5 max-w-xl space-y-3"><input id="misFile" type="file" accept=".csv,text/csv"><button id="previewMis" class="btn primary">Preview CSV matches</button><div id="misSummary" class="text-xs"></div></div><div class="tablewrap mt-5"><table><thead><tr><th>CSV click ID</th><th>Matched click</th><th>CSV status</th><th>CSV payout</th></tr></thead><tbody id="misRows"></tbody></table></div></section>
+  <section id="page-audit" class="hidden panel p-5"><h2 class="font-extrabold">Admin audit logs</h2><p class="small mb-4">New additive collection: adminAuditLogs</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Admin UID</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="auditRows"></tbody></table></div></section>
+ </main>
+</div>
 <script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,getDocs,collection,query,where,limit,runTransaction,serverTimestamp,orderBy} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-
-import {
-  getFirestore,
-  collection,
-  getDocs,
-  doc,
-  runTransaction,
-  increment,
-  serverTimestamp
+const firebaseConfig={apiKey:"AIzaSyDO06SrF0Y15icFnXEwJIy8bGFeSTuxosw",authDomain:"affiliatewealthhub-542e0.firebaseapp.com",projectId:"affiliatewealthhub-542e0",storageBucket:"affiliatewealthhub-542e0.firebasestorage.app",messagingSenderId:"1088047960863",appId:"1:1088047960863:web:bd7fe0e8e0404fdf9bb562a"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let admin=null,cache={users:[],clicks:[],leads:[],payouts:[],offers:[],ledger:[],audit:[]};
+const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"₹"+Number(v||0).toLocaleString("en-IN");
+function notice(msg,bad=false){$("notice").textContent=msg;$("notice").className="mb-4 p-3 rounded-xl text-xs font-semibold "+(bad?"bg-rose-50 text-rose-700":"bg-teal-50 text-teal-800");}
+function ts(v){if(!v)return "—";let d=v?.toDate?v.toDate():new Date(v);return isNaN(d)? "—":d.toLocaleString("en-IN");}
+function toggleMenu(){$("sidebar").classList.toggle("open");$("mobileShade").classList.toggle("show");}
+window.toggleMenu=toggleMenu;
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$("page-"+b.dataset.page).classList.remove("hidden");$("pageTitle").textContent=b.textContent.trim();$("sidebar").classList.remove("open");$("mobileShade").classList.remove("show");});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMsg").textContent="";try{await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value)}catch(err){$("loginMsg").textContent=err.message}});
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{if(!user){$("app").classList.add("hidden");$("loginGate").classList.remove("hidden");return}
+ try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()||s.data().role!=="admin"){await signOut(auth);$("loginMsg").textContent="Access denied: this Firebase account is not marked role=admin.";return}
+ admin={uid:user.uid,email:user.email};$("adminEmail").textContent=user.email||user.uid;$("today").textContent=new Date().toLocaleDateString("en-IN");$("loginGate").classList.add("hidden");$("app").classList.remove("hidden");await loadAll();
+ }catch(e){console.error(e);notice("Admin verification failed: "+e.message,true)}});
+async function readCol(name,max=500){const s=await getDocs(query(collection(db,name),limit(max)));return s.docs.map(d=>({id:d.id,...d.data()}))}
+async function loadAll(){try{const [users,clicks,leads,payouts,offers,ledger,audit]=await Promise.all([readCol("users"),readCol("clicks"),readCol("leadSubmissions"),readCol("payouts"),readCol("offers"),readCol("walletLedger"),readCol("adminAuditLogs")]);cache={users,clicks,leads,payouts,offers,ledger,audit};renderAll()}catch(e){notice("Could not load data. Check Firestore Rules/indexes: "+e.message,true)}}
+function renderAll(){
+ const pendingP=cache.payouts.filter(x=>(x.status||"pending").toLowerCase()==="pending"),pendingL=cache.leads.filter(x=>["submitted","pending","proof_required"].includes((x.status||"submitted").toLowerCase())),pendingC=cache.clicks.filter(x=>["recorded","pending"].includes((x.status||"recorded").toLowerCase()));
+ $("mUsers").textContent=cache.users.filter(x=>x.role==="publisher").length;$("mClicks").textContent=cache.clicks.length;$("mLeads").textContent=cache.leads.length;$("mPayouts").textContent=pendingP.length;$("qLeads").textContent=pendingL.length;$("qPayouts").textContent=pendingP.length;$("qClicks").textContent=pendingC.length;
+ renderUsers();renderClicks();renderLeads();renderPayouts();renderLedger();renderOffers();renderAudit();
 }
-from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-// ========================================
-// 1. YOUR FIREBASE CONFIGURATION
-// ========================================
-
-const firebaseConfig = {
-  apiKey: "AIzaSyD0O6v-rFY15icFnXwj1yDB0GFsTuxuoow",
-  authDomain: "affiliatewealthhub-542r0.firebaseapp.com",
-  projectId: "affiliatewealthhub-542r0",
-  storageBucket: "affiliatewealthhub-542r0.appspot.com",
-  messagingSenderId: "1074811565985",
-  appId: "1:1074811565985:web:80c85e35e408d3e0988089"
-};
-
-// ========================================
-// 2. FIRESTORE SETTINGS
-// ========================================
-
-const CONFIG = {
-  clicksCollection: "clicks",
-  usersCollection: "users",
-
-  publisherFields: ["publisherId", "userId", "uid"],
-
-  rewardFields: ["amount", "reward", "commission", "earning", "payout"],
-
-  referralField: "referredBy",
-
-  balanceField: "balance",
-  lifetimeField: "lifetimeEarnings",
-  referralEarningsField: "referralEarnings",
-
-  referralRate: 0.10
-};
-
-let db = null;
-let allLeads = [];
-let toastTimer = null;
-
-const $ = id => document.getElementById(id);
-
-// ========================================
-// 3. TOAST AND ERROR HANDLING
-// ========================================
-
-function showToast(message, type = "success") {
-  const toast = $("toast");
-
-  toast.textContent = message;
-  toast.className =
-    "fixed bottom-5 right-5 z-50 max-w-sm rounded-xl shadow-xl px-5 py-4 text-sm font-medium text-white";
-
-  toast.classList.add(
-    type === "error" ? "bg-red-600" :
-    type === "warning" ? "bg-amber-600" :
-    "bg-emerald-600"
-  );
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    toast.classList.add("hidden");
-  }, 3500);
-}
-
-function showError(message) {
-  $("errorMessage").textContent = message;
-  $("errorMessage").classList.remove("hidden");
-}
-
-function hideError() {
-  $("errorMessage").classList.add("hidden");
-}
-
-function setLoading(value) {
-  $("loadingMessage").classList.toggle("hidden", !value);
-  $("refreshBtn").disabled = value;
-}
-
-// ========================================
-// 4. DATA HELPERS
-// ========================================
-
-function getPublisherId(data) {
-  for (const field of CONFIG.publisherFields) {
-    if (data[field]) return String(data[field]);
-  }
-  return "";
-}
-
-function getReward(data) {
-  for (const field of CONFIG.rewardFields) {
-    const value = Number(data[field]);
-
-    if (
-      data[field] !== undefined &&
-      data[field] !== null &&
-      Number.isFinite(value) &&
-      value >= 0
-    ) {
-      return value;
-    }
-  }
-  return 0;
-}
-
-function getDateValue(value) {
-  if (!value) return 0;
-
-  if (typeof value.toMillis === "function") {
-    return value.toMillis();
-  }
-
-  if (value instanceof Date) {
-    return value.getTime();
-  }
-
-  if (typeof value === "number") {
-    return value;
-  }
-
-  const parsed = Date.parse(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function getLeadDate(data) {
-  return (
-    getDateValue(data.createdAt) ||
-    getDateValue(data.timestamp) ||
-    getDateValue(data.date) ||
-    getDateValue(data.submittedAt)
-  );
-}
-
-function formatDate(data) {
-  const timestamp = getLeadDate(data);
-
-  if (!timestamp) return "Date unavailable";
-
-  return new Date(timestamp).toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short"
-  });
-}
-
-function formatMoney(value) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2
-  }).format(Number(value) || 0);
-}
-
-function getStatus(data) {
-  return String(data.status || "pending").toLowerCase();
-}
-
-// ========================================
-// 5. FETCH FIRESTORE LEADS
-// ========================================
-
-async function fetchLeads() {
-  try {
-    setLoading(true);
-    hideError();
-
-    const snapshot = await getDocs(
-      collection(db, CONFIG.clicksCollection)
-    );
-
-    allLeads = snapshot.docs.map(document => ({
-      id: document.id,
-      ...document.data()
-    }));
-
-    allLeads.sort((a, b) => getLeadDate(b) - getLeadDate(a));
-
-    updateStatistics();
-    renderLeads();
-
-  } catch (error) {
-    console.error("Fetch error:", error);
-
-    showError(
-      "Unable to load leads. Check Firebase configuration and Firestore permissions. " +
-      error.message
-    );
-
-    $("leadsContainer").innerHTML = "";
-    $("emptyMessage").classList.remove("hidden");
-
-    showToast("Failed to load dashboard.", "error");
-
-  } finally {
-    setLoading(false);
-  }
-}
-
-// ========================================
-// 6. DASHBOARD STATISTICS
-// ========================================
-
-function updateStatistics() {
-  const total = allLeads.length;
-
-  const pending = allLeads.filter(
-    lead => getStatus(lead) === "pending"
-  ).length;
-
-  const approved = allLeads.filter(
-    lead => getStatus(lead) === "approved"
-  ).length;
-
-  const earnings = allLeads.reduce((sum, lead) => {
-    return getStatus(lead) === "approved"
-      ? sum + getReward(lead)
-      : sum;
-  }, 0);
-
-  $("totalLeads").textContent = total;
-  $("pendingLeads").textContent = pending;
-  $("approvedLeads").textContent = approved;
-  $("totalEarnings").textContent = formatMoney(earnings);
-}
-
-// ========================================
-// 7. RENDER LEADS
-// ========================================
-
-function renderLeads() {
-  const container = $("leadsContainer");
-  const empty = $("emptyMessage");
-  const filter = $("statusFilter").value;
-
-  container.innerHTML = "";
-
-  const filtered = allLeads.filter(lead =>
-    filter === "all" || getStatus(lead) === filter
-  );
-
-  if (!filtered.length) {
-    empty.classList.remove("hidden");
-    return;
-  }
-
-  empty.classList.add("hidden");
-
-  filtered.forEach(lead => {
-    const status = getStatus(lead);
-    const publisherId = getPublisherId(lead);
-    const reward = getReward(lead);
-
-    const colors = {
-      pending: "bg-amber-100 text-amber-700",
-      approved: "bg-emerald-100 text-emerald-700",
-      rejected: "bg-red-100 text-red-700"
-    };
-
-    const row = document.createElement("div");
-    row.className =
-      "p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50";
-
-    const details = document.createElement("div");
-    details.className = "min-w-0 flex-1";
-
-    const heading = document.createElement("h3");
-    heading.className = "font-bold text-slate-800 break-all";
-    heading.textContent =
-      lead.name || lead.leadName || lead.customerName || "Lead #" + lead.id;
-
-    const publisher = document.createElement("p");
-    publisher.className = "text-xs text-slate-500 mt-2 break-all";
-    publisher.textContent = "Publisher: " + (publisherId || "Not specified");
-
-    const date = document.createElement("p");
-    date.className = "text-xs text-slate-400 mt-1";
-    date.textContent = "Submitted: " + formatDate(lead);
-
-    const amount = document.createElement("p");
-    amount.className = "text-sm font-semibold text-blue-600 mt-2";
-    amount.textContent = "Reward: " + formatMoney(reward);
-
-    details.append(heading, publisher, date, amount);
-
-    const actions = document.createElement("div");
-    actions.className = "flex flex-wrap items-center gap-3";
-
-    const badge = document.createElement("span");
-    badge.className =
-      "text-xs font-bold px-3 py-1.5 rounded-full " +
-      (colors[status] || "bg-slate-100 text-slate-600");
-
-    badge.textContent = status.toUpperCase();
-    actions.appendChild(badge);
-
-    if (status !== "approved" && status !== "rejected") {
-      const button = document.createElement("button");
-
-      button.className =
-        "btn bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold";
-
-      button.textContent = "✓ Approve";
-
-      button.addEventListener("click", () => {
-        window.approveLeadStep(lead.id);
-      });
-
-      actions.appendChild(button);
-    }
-
-    row.append(details, actions);
-    container.appendChild(row);
-  });
-}
-
-// ========================================
-// 8. APPROVE LEAD + UPDATE WALLET
-// ========================================
-
-window.approveLeadStep = async function(leadId) {
-  try {
-    if (!db) throw new Error("Firebase not initialized.");
-
-    const confirmed = window.confirm(
-      "Approve this lead and credit publisher/referral wallets?"
-    );
-
-    if (!confirmed) return;
-
-    const leadRef = doc(db, CONFIG.clicksCollection, leadId);
-
-    await runTransaction(db, async transaction => {
-
-      // Read lead.
-      const leadSnapshot = await transaction.get(leadRef);
-
-      if (!leadSnapshot.exists()) {
-        throw new Error("Lead document does not exist.");
-      }
-
-      const leadData = leadSnapshot.data();
-      const status = getStatus(leadData);
-
-      if (status === "approved") {
-        throw new Error("This lead is already approved.");
-      }
-
-      if (status === "rejected") {
-        throw new Error("Rejected lead cannot be approved.");
-      }
-
-      const publisherId = getPublisherId(leadData);
-
-      if (!publisherId) {
-        throw new Error("Publisher UID missing in lead document.");
-      }
-
-      const reward = getReward(leadData);
-
-      if (!Number.isFinite(reward) || reward <= 0) {
-        throw new Error("Invalid or missing lead reward.");
-      }
-
-      // Read publisher.
-      const publisherRef = doc(db, CONFIG.usersCollection, publisherId);
-      const publisherSnapshot = await transaction.get(publisherRef);
-
-      if (!publisherSnapshot.exists()) {
-        throw new Error("Publisher document not found in users collection.");
-      }
-
-      const publisherData = publisherSnapshot.data();
-
-      const referredBy =
-        publisherData[CONFIG.referralField] ||
-        leadData[CONFIG.referralField] ||
-        "";
-
-      const referralAmount = referredBy
-        ? Math.round(reward * CONFIG.referralRate * 100) / 100
-        : 0;
-
-      let referrerRef = null;
-      let referrerSnapshot = null;
-
-      if (referredBy && String(referredBy) !== publisherId) {
-        referrerRef = doc(
-          db,
-          CONFIG.usersCollection,
-          String(referredBy)
-        );
-
-        referrerSnapshot = await transaction.get(referrerRef);
-
-        if (!referrerSnapshot.exists()) {
-          throw new Error("Referrer not found. Approval cancelled.");
-        }
-      }
-
-      // Publisher wallet credit.
-      transaction.update(publisherRef, {
-        [CONFIG.balanceField]: increment(reward),
-        [CONFIG.lifetimeField]: increment(reward)
-      });
-
-      // Referral wallet credit.
-      if (
-        referredBy &&
-        String(referredBy) !== publisherId &&
-        referrerSnapshot &&
-        referralAmount > 0
-      ) {
-        transaction.update(referrerRef, {
-          [CONFIG.balanceField]: increment(referralAmount),
-          [CONFIG.referralEarningsField]: increment(referralAmount),
-          [CONFIG.lifetimeField]: increment(referralAmount)
-        });
-      }
-
-      // Lead approval.
-      transaction.update(leadRef, {
-        status: "approved",
-        stepStatus: "approved",
-        approvedAt: serverTimestamp(),
-        publisherReward: reward,
-        referralCommission: referralAmount,
-        approvedBy: "admin"
-      });
-
-    });
-
-    showToast("Lead approved and wallet updated successfully!");
-
-    await fetchLeads();
-
-  } catch (error) {
-    console.error("Approval error:", error);
-    showToast(error.message || "Lead approval failed.", "error");
-  }
-};
-
-// ========================================
-// 9. REFRESH DASHBOARD
-// ========================================
-
-window.loadDashboard = async function() {
-  await fetchLeads();
-};
-
-// ========================================
-// 10. INITIALIZE FIREBASE
-// ========================================
-
-async function initializeDashboard() {
-  try {
-    setLoading(true);
-    hideError();
-
-    const app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-
-    await fetchLeads();
-
-  } catch (error) {
-    console.error("Initialization error:", error);
-
-    setLoading(false);
-
-    showError("Firebase initialization failed: " + error.message);
-
-    $("leadsContainer").innerHTML = "";
-    $("emptyMessage").classList.remove("hidden");
-
-    showToast("Firebase connection failed.", "error");
-  }
-}
-
-initializeDashboard();
-
+function renderUsers(){const q=($("userSearch").value||"").toLowerCase();$("usersRows").innerHTML=cache.users.filter(u=>u.role==="publisher").filter(u=>[u.name,u.email,u.publisherId,u.phone].join(" ").toLowerCase().includes(q)).map(u=>`<tr><td><b>${esc(u.name)}</b><div class="small">${esc(u.email)}</div><div class="small">${esc(u.uid||u.id)}</div></td><td>${esc(u.publisherId)}</td><td>${esc(u.phone)}</td><td><b>${money(u.balance)}</b></td><td>${esc(u.role)}<div class="small">${esc(u.accountStatus||"active")}</div></td><td><button class="btn ${u.accountStatus==="suspended"?"good":"bad"}" data-user="${esc(u.id)}" data-status="${u.accountStatus==="suspended"?"active":"suspended"}">${u.accountStatus==="suspended"?"Reactivate":"Suspend"}</button></td></tr>`).join("")||`<tr><td colspan="6">No publishers found.</td></tr>`;
+ document.querySelectorAll("[data-user]").forEach(b=>b.onclick=()=>setPublisherStatus(b.dataset.user,b.dataset.status));}
+function renderClicks(){$("clickRows").innerHTML=cache.clicks.slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).map(c=>`<tr><td><b>${esc(c.clickId||c.id)}</b><div class="small">${esc(ts(c.createdAt))}</div></td><td>${esc(c.publisherId)}<div class="small">${esc(c.publisherUid||"")}</div></td><td>${esc(c.offerId)}</td><td>${esc([c.sub1,c.sub2,c.sub3,c.sub4,c.sub5].filter(Boolean).join(" / "))}</td><td>${esc(c.status||"recorded")}</td><td>${money(c.payoutCredited)}</td><td><button class="btn good" data-credit="${esc(c.id)}">Approve & credit</button> <button class="btn bad" data-rejectclick="${esc(c.id)}">Reject</button></td></tr>`).join("")||`<tr><td colspan="7">No clicks found.</td></tr>`;
+ document.querySelectorAll("[data-credit]").forEach(b=>b.onclick=()=>approveClick(b.dataset.credit));document.querySelectorAll("[data-rejectclick]").forEach(b=>b.onclick=()=>rejectClick(b.dataset.rejectclick));}
+function renderLeads(){$("leadRows").innerHTML=cache.leads.map(l=>`<tr><td><b>${esc(l.submissionId||l.id)}</b><div class="small">${esc(ts(l.createdAt))}</div></td><td>${esc(l.publisherName)}<div class="small">#${esc(l.publisherId)} • ${esc(l.publisherUid)}</div></td><td>${esc(l.campaignName||l.offerId)}<div class="small">${esc(l.customerName)} • ${esc(l.customerPhone)}</div></td><td>${esc(l.clickId)}</td><td>${l.proofUrl?`<a class="text-teal-700 underline font-bold" target="_blank" rel="noopener" href="${esc(l.proofUrl)}">Open proof ↗</a>`:"—"}<div class="small">${esc(l.proofFileName)}</div></td><td>${esc(l.status||"submitted")}<div class="small">${esc(l.adminRemark)}</div></td><td><button class="btn good" data-leadapprove="${esc(l.id)}">Approve</button> <button class="btn warn" data-more="${esc(l.id)}">Need info</button> <button class="btn bad" data-leadreject="${esc(l.id)}">Reject</button></td></tr>`).join("")||`<tr><td colspan="7">No lead submissions found.</td></tr>`;
+ document.querySelectorAll("[data-leadapprove]").forEach(b=>b.onclick=()=>reviewLead(b.dataset.leadapprove,"approved"));document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>reviewLead(b.dataset.more,"proof_required"));document.querySelectorAll("[data-leadreject]").forEach(b=>b.onclick=()=>reviewLead(b.dataset.leadreject,"rejected"));}
+function renderPayouts(){$("payoutRows").innerHTML=cache.payouts.map(p=>`<tr><td><b>${esc(p.publisherName)}</b><div class="small">${esc(p.publisherId)} • ${esc(p.uid)}</div></td><td><b>${money(p.amount)}</b></td><td>${esc(p.method)}<div class="small">${esc(p.holderName)} • ${esc(p.upiId||p.accountNumber||"")}</div></td><td>${esc(ts(p.requestedAt))}</td><td>${esc(p.status||"pending")}<div class="small">${p.walletRefunded?"Refunded":p.walletDeducted?"Wallet reserved":"Legacy / unknown reserve"}</div></td><td>${esc(p.utrNumber||"—")}<div class="small">${p.paymentProofUrl?`<a class="text-teal-700 underline" target="_blank" href="${esc(p.paymentProofUrl)}">Receipt</a>`:""}</div></td><td><button class="btn good" data-paid="${esc(p.id)}">Mark paid</button> <button class="btn bad" data-payoutreject="${esc(p.id)}">Reject + refund</button></td></tr>`).join("")||`<tr><td colspan="7">No payout requests found.</td></tr>`;
+ document.querySelectorAll("[data-paid]").forEach(b=>b.onclick=()=>markPaid(b.dataset.paid));document.querySelectorAll("[data-payoutreject]").forEach(b=>b.onclick=()=>rejectPayout(b.dataset.payoutreject));}
+function renderLedger(){$("ledgerRows").innerHTML=cache.ledger.map(x=>`<tr><td>${esc(ts(x.createdAt))}</td><td>${esc(x.publisherUid)}</td><td>${esc(x.type)}</td><td>${esc(x.referenceId)}</td><td>${money(x.amount)}</td><td>${money(x.balanceAfter)}</td><td>${esc(x.adminEmail)}</td></tr>`).join("")||`<tr><td colspan="7">No wallet ledger entries yet.</td></tr>`}
+function renderOffers(){$("offerRows").innerHTML=cache.offers.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(o.payout)}</td><td class="max-w-xs truncate">${esc(o.targetUrl||o.url)}</td></tr>`).join("")||`<tr><td colspan="5">No offers found.</td></tr>`}
+function renderAudit(){$("auditRows").innerHTML=cache.audit.map(x=>`<tr><td>${esc(ts(x.createdAt))}</td><td>${esc(x.adminUid)}</td><td>${esc(x.action)}</td><td>${esc(x.targetId)}</td><td>${esc(x.details)}</td></tr>`).join("")||`<tr><td colspan="5">No admin actions logged yet.</td></tr>`}
+async function audit(action,targetId,details){const id=doc(collection(db,"adminAuditLogs")).id;await runTransaction(db,async tx=>{tx.set(doc(db,"adminAuditLogs",id),{adminUid:admin.uid,adminEmail:admin.email,action,targetId,details,createdAt:serverTimestamp()})})}
+async function setPublisherStatus(uid,status){if(!confirm(`${status} this publisher?`))return;try{await runTransaction(db,async tx=>{const r=doc(db,"users",uid),s=await tx.get(r);if(!s.exists())throw Error("Publisher not found");tx.update(r,{accountStatus:status,accountStatusUpdatedAt:serverTimestamp()})});await audit("publisher_"+status,uid,"Publisher account status changed");notice("Publisher status updated.");await loadAll()}catch(e){notice(e.message,true)}}
+async function findPublisherForClick(click){let uid=click.publisherUid||"";if(uid)return uid;const pid=String(click.publisherId??"");let s=await getDocs(query(collection(db,"users"),where("publisherId","==",pid),limit(2)));if(s.empty&&pid)s=await getDocs(query(collection(db,"users"),where("publisherId","==",Number(pid)),limit(2)));if(s.empty)throw Error("Publisher user document not found for publisherId "+pid);if(s.size>1)throw Error("Duplicate publisherId records found; cannot safely credit.");return s.docs[0].id}
+async function approveClick(clickDocId){const c=cache.clicks.find(x=>x.id===clickDocId);if(!c)return;const amount=Number(prompt("Enter verified conversion payout (₹). Check advertiser MIS first:",String(c.payoutCredited||cache.offers.find(o=>o.id===String(c.offerId))?.payout||0)));if(!Number.isFinite(amount)||amount<0){notice("Invalid payout amount.",true);return}try{const uid=await findPublisherForClick(c),clickRef=doc(db,"clicks",clickDocId),userRef=doc(db,"users",uid),ledgerRef=doc(db,"walletLedger","conversion_"+clickDocId);
+ await runTransaction(db,async tx=>{const [cs,us,ls]=await Promise.all([tx.get(clickRef),tx.get(userRef),tx.get(ledgerRef)]);if(!cs.exists()||!us.exists())throw Error("Click or publisher missing");if(ls.exists())throw Error("This conversion has already been credited (ledger record exists).");const cd=cs.data();if(String(cd.status||"").toLowerCase()==="approved"&&Number(cd.payoutCredited||0)>0)throw Error("Click already approved/credited. No duplicate credit.");const bal=Number(us.data().balance||0),next=bal+amount;tx.update(userRef,{balance:next});tx.update(clickRef,{status:"approved",payoutCredited:amount,lastApprovedStep:"Admin MIS Approved",approvedAt:serverTimestamp()});tx.set(ledgerRef,{publisherUid:uid,publisherId:String(us.data().publisherId??c.publisherId??""),type:"conversion_credit",referenceId:clickDocId,amount,balanceAfter:next,createdAt:serverTimestamp(),adminUid:admin.uid,adminEmail:admin.email});});
+ await audit("conversion_approved_and_credited",clickDocId,"Amount ₹"+amount);notice("Conversion approved and credited once.");await loadAll()
+ }catch(e){notice(e.message,true)}}
+async function rejectClick(id){const reason=prompt("Rejection reason:");if(!reason)return;try{await runTransaction(db,async tx=>{const r=doc(db,"clicks",id),s=await tx.get(r);if(!s.exists())throw Error("Click not found");if(Number(s.data().payoutCredited||0)>0)throw Error("Already credited conversion cannot be rejected here; reverse it through a separately audited adjustment.");tx.update(r,{status:"rejected",remark:reason,reviewedAt:serverTimestamp()})});await audit("click_rejected",id,reason);notice("Click rejected.");await loadAll()}catch(e){notice(e.message,true)}}
+async function reviewLead(id,status){const remark=prompt(status==="approved"?"Optional admin remark:":status==="rejected"?"Rejection reason:":"What information/proof is required?");if(status!=="approved"&&!remark)return;try{await runTransaction(db,async tx=>{const r=doc(db,"leadSubmissions",id),s=await tx.get(r);if(!s.exists())throw Error("Lead not found");const old=String(s.data().status||"submitted").toLowerCase();if(old==="approved"&&status!=="approved")throw Error("Approved lead needs a separate reversal workflow.");tx.update(r,{status,adminRemark:remark||"",updatedAt:serverTimestamp(),reviewedBy:admin.uid})});await audit("lead_"+status,id,remark||"");notice("Lead status updated. Note: lead approval does not credit wallet; approve its verified click/conversion separately.");await loadAll()}catch(e){notice(e.message,true)}}
+async function markPaid(id){const utr=prompt("Enter bank/UPI UTR or transaction reference:");if(!utr)return;const proof=prompt("Optional payment receipt URL (leave blank if none):")||"";try{await runTransaction(db,async tx=>{const r=doc(db,"payouts",id),s=await tx.get(r);if(!s.exists())throw Error("Payout not found");const p=s.data();if(String(p.status||"pending").toLowerCase()!=="pending")throw Error("Only pending payouts can be marked paid.");tx.update(r,{status:"paid",utrNumber:utr,paymentProofUrl:proof,processedAt:serverTimestamp(),processedBy:admin.uid})});await audit("payout_paid",id,"UTR "+utr);notice("Payout marked paid.");await loadAll()}catch(e){notice(e.message,true)}}
+async function rejectPayout(id){const reason=prompt("Withdrawal rejection reason:");if(!reason)return;try{await runTransaction(db,async tx=>{const pRef=doc(db,"payouts",id),ps=await tx.get(pRef);if(!ps.exists())throw Error("Payout not found");const p=ps.data();if(String(p.status||"pending").toLowerCase()!=="pending")throw Error("Only pending payouts can be rejected.");if(p.walletDeducted!==true)throw Error("This payout does not confirm walletDeducted=true. Manual reconciliation required; no automatic refund was made.");if(p.walletRefunded===true)throw Error("Refund already processed.");const uid=p.uid;if(!uid)throw Error("Payout has no uid; cannot safely refund.");const uRef=doc(db,"users",uid),ledgerRef=doc(db,"walletLedger","refund_"+id),us=await tx.get(uRef),ls=await tx.get(ledgerRef);if(!us.exists())throw Error("Publisher not found.");if(ls.exists())throw Error("Refund ledger already exists.");const amount=Number(p.amount||0);if(!(amount>0))throw Error("Invalid payout amount.");const next=Number(us.data().balance||0)+amount;tx.update(uRef,{balance:next});tx.update(pRef,{status:"rejected",rejectionReason:reason,walletRefunded:true,refundedAt:serverTimestamp(),processedBy:admin.uid});tx.set(ledgerRef,{publisherUid:uid,publisherId:String(p.publisherId||""),type:"withdrawal_refund",referenceId:id,amount,balanceAfter:next,createdAt:serverTimestamp(),adminUid:admin.uid,adminEmail:admin.email});});await audit("payout_rejected_refunded",id,reason);notice("Payout rejected and reserved balance refunded exactly once.");await loadAll()}catch(e){notice(e.message,true)}}
+$("userSearch").oninput=renderUsers;$("clickSearch").oninput=()=>{const q=$("clickSearch").value.toLowerCase();document.querySelectorAll("#clickRows tr").forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?"":"none")};
+function parseCSV(text){const rows=[];let row=[],v="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){v+='"';i++}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){row.push(v);v=""}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v=""}else v+=c}row.push(v);if(row.some(x=>x.trim()))rows.push(row);return rows}
+$("previewMis").onclick=async()=>{const f=$("misFile").files[0];if(!f){notice("Choose a CSV file first.",true);return}try{const rows=parseCSV(await f.text()),head=rows.shift().map(x=>x.trim().toLowerCase()),idx=head.indexOf("clickid")>=0?head.indexOf("clickid"):head.indexOf("click_id");if(idx<0)throw Error("CSV needs clickId or click_id column.");const map=new Map(cache.clicks.map(c=>[String(c.clickId||c.id),c]));let matched=0;$("misRows").innerHTML=rows.map(r=>{const id=r[idx]||"",c=map.get(id);if(c)matched++;const si=head.indexOf("status"),pi=head.indexOf("payout");return `<tr><td>${esc(id)}</td><td>${c?esc(c.id):"Not matched"}</td><td>${esc(si>=0?r[si]:"—")}</td><td>${esc(pi>=0?r[pi]:"—")}</td></tr>`}).join("");$("misSummary").textContent=`${rows.length} rows • ${matched} matched • ${rows.length-matched} unmatched. Preview only; no records or balances changed.`}catch(e){notice(e.message,true)}};
 </script>
-
-</body>
-</html>
+</body></html>
