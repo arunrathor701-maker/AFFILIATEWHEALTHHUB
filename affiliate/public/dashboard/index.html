@@ -44,7 +44,16 @@
   }
 }
 </script>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+    }
+  }
+}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -786,15 +795,16 @@ window.copyReferralLink = () => {
 
 async function loadOffers() {
     const tbody = document.getElementById('offersTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400 text-xs">Loading active campaigns...</td></tr>`;
+    const mOffersEl = document.getElementById('mobileOffersCards');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400 text-xs">Loading active campaigns...</td></tr>`;
+    if (mOffersEl) mOffersEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">Loading active campaigns...</div>`;
     
     try {
         const snap = await getDocs(collection(db, "offers"));
-        tbody.innerHTML = "";
-        const mOffersEl = document.getElementById('mobileOffersCards');
+        if (tbody) tbody.innerHTML = "";
         if (mOffersEl) mOffersEl.innerHTML = "";
         allOffersMap = {};
+        safeSetText('liveOffersCountPill', `${snap.size} Active Offers`);
 
         const leadOfferSelect = document.getElementById("leadOfferId");
         if (leadOfferSelect) {
@@ -802,7 +812,8 @@ async function loadOffers() {
         }
 
         if (snap.empty) {
-            tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400 text-xs">No active offers available right now.</td></tr>`;
+            if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400 text-xs">No active offers available right now.</td></tr>`;
+            if (mOffersEl) mOffersEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">No active offers available right now.</div>`;
             return;
         }
 
@@ -818,72 +829,90 @@ async function loadOffers() {
             }
 
             const logoHtml = o.logoUrl 
-                ? `<img src="${escapeAttr(o.logoUrl)}" alt="${escapeAttr(o.name)}" class="w-10 h-10 rounded-xl object-contain border border-gray-200 bg-white p-1 shadow-sm">`
-                : `<div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center font-extrabold text-xs uppercase">${escapeHtml((o.name || 'OF').substring(0, 2))}</div>`;
+                ? `<img src="${escapeAttr(o.logoUrl)}" alt="${escapeAttr(o.name)}" class="w-12 h-12 rounded-2xl object-contain border border-slate-200 bg-white p-1.5 shadow-sm shrink-0">`
+                : `<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-900 to-teal-800 text-white flex items-center justify-center font-black text-sm uppercase shadow-sm shrink-0">${escapeHtml((o.name || 'OF').substring(0, 2))}</div>`;
 
             const offerType = (o.visibility || o.type || 'public').toLowerCase();
             const isApproved = (o.offerStatus || 'approved').toLowerCase() === 'approved';
             const catText = (o.category || 'Financial / CPA').toLowerCase();
             const trafficSources = o.trafficSources || 'WhatsApp • Social • Ads';
+            const epcVal = (Number(o.payout || 200) * 0.085).toFixed(2);
 
-            tbody.innerHTML += `
-                <tr class="border-b border-gray-100 hover:bg-teal-50/30 transition offer-row" data-name="${escapeAttr((o.name + ' ' + oid + ' ' + catText).toLowerCase())}" data-category="${escapeAttr(catText)}" data-visibility="${escapeAttr(offerType)}">
-                    <td class="p-4 font-mono text-xs font-bold text-gray-500">#${escapeHtml(oid)}</td>
-                    <td class="p-4">${logoHtml}</td>
-                    <td class="p-4">
-                        <div class="font-bold text-gray-900 text-xs sm:text-sm">${escapeHtml(o.name || 'Campaign')}</div>
-                        <div class="text-[11px] text-gray-500 font-medium mt-0.5">${escapeHtml(o.category || 'Financial / CPA')}</div>
-                        <div class="text-[10px] font-semibold text-teal-700 mt-1">Traffic: ${escapeHtml(trafficSources)}</div>
-                    </td>
-                    <td class="p-4 text-xs text-gray-600 capitalize font-semibold">${escapeHtml(offerType)}</td>
-                    <td class="p-4 text-xs font-mono">
-                        <span class="font-extrabold text-indigo-600">₹${(Number(o.payout || 200) * 0.085).toFixed(2)}</span>
-                        <span class="block text-[10px] text-gray-400">~8.5% CR</span>
-                    </td>
-                    <td class="p-4 font-extrabold text-sm text-green-600">₹${o.payout || 0}</td>
-                    <td class="p-4">
-                        <span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide ${isApproved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">
-                            ${isApproved ? 'Live • MIS' : 'Request'}
-                        </span>
-                    </td>
-                    <td class="p-4 text-right">
-                        <button type="button" onclick="openOfferDetails('${oid}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-sm transition cursor-pointer">
-                            Get Link
-                        </button>
-                    </td>
-                </tr>
-            `;
+            if (tbody) {
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100 hover:bg-teal-50/30 transition offer-row" data-name="${escapeAttr((o.name + ' ' + oid + ' ' + catText).toLowerCase())}" data-category="${escapeAttr(catText)}" data-visibility="${escapeAttr(offerType)}">
+                        <td class="p-4 font-mono text-xs font-extrabold text-slate-500">#${escapeHtml(oid)}</td>
+                        <td class="p-4">${logoHtml}</td>
+                        <td class="p-4">
+                            <div class="font-extrabold text-slate-900 text-xs sm:text-sm">${escapeHtml(o.name || 'Campaign')}</div>
+                            <div class="text-[11px] text-slate-500 font-semibold mt-0.5">${escapeHtml(o.category || 'Financial / CPA')}</div>
+                            <div class="text-[10px] font-bold text-teal-700 mt-1">Traffic: ${escapeHtml(trafficSources)}</div>
+                        </td>
+                        <td class="p-4 text-xs text-slate-600 capitalize font-semibold">${escapeHtml(offerType)}</td>
+                        <td class="p-4 text-xs font-mono">
+                            <span class="font-extrabold text-indigo-600">₹${epcVal}</span>
+                            <span class="block text-[10px] text-slate-400">~8.5% CR</span>
+                        </td>
+                        <td class="p-4 font-black text-base text-emerald-600">₹${o.payout || 0}</td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide ${isApproved ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                                ${isApproved ? '● Live • MIS' : '⏳ Request'}
+                            </span>
+                        </td>
+                        <td class="p-4 text-right">
+                            <button type="button" onclick="openOfferDetails('${oid}')" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm transition cursor-pointer">
+                                Get Link →
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
 
-            const mobileOffersContainer = document.getElementById('mobileOffersCards');
-            if (mobileOffersContainer) {
-                mobileOffersContainer.innerHTML += `
-                    <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3 offer-card-item" data-name="${escapeAttr((o.name + ' ' + oid + ' ' + catText).toLowerCase())}" data-category="${escapeAttr(catText)}" data-visibility="${escapeAttr(offerType)}">
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                ${logoHtml}
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="text-[10px] font-mono font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">#${escapeHtml(oid)}</span>
-                                        <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${isApproved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">${isApproved ? 'Live' : 'Request'}</span>
+            if (mOffersEl) {
+                mOffersEl.innerHTML += `
+                    <div class="bg-white rounded-2xl border border-slate-200/90 hover:border-teal-600/60 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 offer-card-item" data-name="${escapeAttr((o.name + ' ' + oid + ' ' + catText).toLowerCase())}" data-category="${escapeAttr(catText)}" data-visibility="${escapeAttr(offerType)}">
+                        <div class="space-y-3.5">
+                            <!-- Top Row: Logo + ID/Status Badges + Payout Pill -->
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    ${logoHtml}
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="text-[10px] font-mono font-extrabold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">#${escapeHtml(oid)}</span>
+                                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${isApproved ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${isApproved ? '● Live MIS' : '⏳ Request'}</span>
+                                        </div>
+                                        <h4 class="font-extrabold text-sm text-slate-900 leading-snug mt-1.5 line-clamp-2">${escapeHtml(o.name || 'Campaign')}</h4>
                                     </div>
-                                    <h4 class="font-extrabold text-sm text-gray-900 truncate mt-1">${escapeHtml(o.name || 'Campaign')}</h4>
-                                    <p class="text-[11px] text-gray-400 truncate">${escapeHtml(o.category || 'Financial / CPA')}</p>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);" class="text-right shrink-0 px-3.5 py-2 rounded-xl border border-amber-400/40 shadow-sm">
+                                    <span class="block text-[9px] font-bold text-amber-300 uppercase tracking-wider">Payout</span>
+                                    <span class="text-lg font-black text-white leading-tight">₹${o.payout || 0}</span>
                                 </div>
                             </div>
-                            <div class="text-right shrink-0 bg-green-50 border border-green-100 px-3 py-1.5 rounded-xl">
-                                <span class="block text-[9px] font-bold text-green-700 uppercase">Payout</span>
-                                <span class="text-base font-black text-green-600">₹${o.payout || 0}</span>
+
+                            <!-- Category + EPC/CR + Traffic Strip -->
+                            <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 flex items-center justify-between text-[11px]">
+                                <div class="min-w-0">
+                                    <span class="font-bold text-slate-700 block truncate">${escapeHtml(o.category || 'Financial / CPA')}</span>
+                                    <span class="text-[10px] font-semibold text-teal-700 block truncate mt-0.5">Traffic: ${escapeHtml(trafficSources)}</span>
+                                </div>
+                                <div class="text-right shrink-0 pl-2 border-l border-slate-200">
+                                    <span class="font-extrabold text-indigo-600 font-mono block">EPC ₹${epcVal}</span>
+                                    <span class="text-[10px] text-slate-400 font-semibold">~8.5% CR</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 pt-1">
-                            <button type="button" onclick="quickCopyOfferLink('${oid}')" class="bg-gray-100 hover:bg-gray-200 text-gray-800 py-2.5 rounded-xl text-[11px] font-bold cursor-pointer">
-                                📋 Copy Link
+
+                        <!-- Bottom Action Buttons -->
+                        <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100">
+                            <button type="button" onclick="quickCopyOfferLink('${oid}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer">
+                                📋 Copy
                             </button>
-                            <button type="button" onclick="quickShareWhatsApp('${oid}')" class="bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-xl text-[11px] font-bold shadow-sm cursor-pointer">
-                                📲 WhatsApp
+                            <button type="button" onclick="quickShareWhatsApp('${oid}')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-[11px] font-extrabold shadow-sm transition cursor-pointer">
+                                📲 Share
                             </button>
-                            <button type="button" onclick="openOfferDetails('${oid}')" class="bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-[11px] font-bold shadow-sm cursor-pointer">
-                                ⚙️ Sub-IDs
+                            <button type="button" onclick="openOfferDetails('${oid}')" class="bg-slate-900 hover:bg-teal-800 text-white py-2.5 rounded-xl text-[11px] font-extrabold shadow-sm transition cursor-pointer">
+                                Get Link →
                             </button>
                         </div>
                     </div>
@@ -891,9 +920,41 @@ async function loadOffers() {
             }
         });
     } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-500 text-xs">Error loading offers: ${escapeHtml(e.message)}</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-red-500 text-xs">Error loading offers: ${escapeHtml(e.message)}</td></tr>`;
     }
 }
+
+window.setOffersViewMode = function(mode) {
+    const cardsEl = document.getElementById('mobileOffersCards');
+    const tableWrap = document.getElementById('desktopOffersTableWrap');
+    const btnCards = document.getElementById('btnViewCards');
+    const btnTable = document.getElementById('btnViewTable');
+    if (!cardsEl || !tableWrap) return;
+
+    if (mode === 'table') {
+        cardsEl.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+        if (btnTable) btnTable.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer";
+        if (btnCards) btnCards.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+    } else {
+        tableWrap.classList.add('hidden');
+        cardsEl.classList.remove('hidden');
+        if (btnCards) btnCards.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer";
+        if (btnTable) btnTable.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+    }
+};
+
+window.selectOfferCatPill = function(catKey, btnEl) {
+    document.querySelectorAll('.offer-cat-pill').forEach(p => {
+        p.className = "offer-cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-teal-600 shrink-0 cursor-pointer";
+    });
+    if (btnEl) {
+        btnEl.className = "offer-cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white shadow-sm shrink-0 cursor-pointer";
+    }
+    const sel = document.getElementById('offerCategoryFilter');
+    if (sel) sel.value = catKey;
+    window.filterOffersTable();
+};
 
 window.filterOffersTable = function() {
     const searchVal = (document.getElementById('offerSearchInput')?.value || '').toLowerCase();
@@ -1519,12 +1580,17 @@ function refreshDashboardAndNotifications() {
     if (ledgerBody) {
         ledgerItems.sort((a, b) => b.ts - a.ts);
         ledgerBody.innerHTML = ledgerItems.map(item => `
-            <tr class="border-b border-slate-100 hover:bg-slate-50 text-xs">
-                <td class="p-3.5 text-slate-500 whitespace-nowrap">${escapeHtml(item.date)}</td>
-                <td class="p-3.5 font-bold ${item.isCredit ? 'text-teal-700' : 'text-amber-700'}">${escapeHtml(item.type)}</td>
-                <td class="p-3.5 text-slate-700">${escapeHtml(item.desc)}</td>
-                <td class="p-3.5 font-black ${item.isCredit ? 'text-emerald-600' : 'text-slate-900'}">${escapeHtml(item.amount)}</td>
-                <td class="p-3.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${item.isCredit ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'}">${escapeHtml(item.status)}</span></td>
+            <tr class="border-b border-slate-100 hover:bg-slate-50/90 text-xs transition">
+                <td class="p-4 text-slate-500 whitespace-nowrap font-medium">${escapeHtml(item.date)}</td>
+                <td class="p-4 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 font-bold ${item.isCredit ? 'text-teal-800' : 'text-amber-800'}">
+                    <span class="w-2 h-2 rounded-full ${item.isCredit ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                    ${escapeHtml(item.type)}
+                  </span>
+                </td>
+                <td class="p-4 text-slate-700 font-medium">${escapeHtml(item.desc)}</td>
+                <td class="p-4 font-black text-sm whitespace-nowrap ${item.isCredit ? 'text-emerald-600' : 'text-slate-900'}">${escapeHtml(item.amount)}</td>
+                <td class="p-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide ${item.isCredit ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${escapeHtml(item.status)}</span></td>
             </tr>
         `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400 text-xs">No wallet transactions yet.</td></tr>`;
     }
@@ -1807,7 +1873,7 @@ document.addEventListener('DOMContentLoaded', initDashboard);
     </button>
 
     <span class="hidden md:inline-flex items-center gap-1.5 bg-amber-50 border border-amber-300/80 text-amber-900 px-3 py-1.5 rounded-xl text-[11px] font-extrabold">
-      <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Verified Partner
+      <span class="w-2 h-2 rounded-full bg-green-600"></span> Verified Partner
     </span>
 
     <div class="text-right bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl shrink-0">
@@ -1934,34 +2000,53 @@ document.addEventListener('DOMContentLoaded', initDashboard);
 </div>
 </div>
 
-<!-- 2. OFFERS -->
+<!-- 2. OFFERS (Modern Fintech Campaign Marketplace) -->
 <div id="tab-offers" class="tab-content hidden space-y-5">
-    <div id="offersListView" class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div id="offersListView" class="space-y-5">
+        <!-- Header & Quick Stats Pill -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-                <h2 class="font-extrabold text-lg text-gray-900">Live Campaigns</h2>
-                <p class="text-xs text-gray-500">Select any campaign to generate your custom Sub-ID tracking link and view KPIs.</p>
+                <div class="flex items-center gap-2">
+                    <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">Live Campaigns Marketplace</h2>
+                    <span id="liveOffersCountPill" class="bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">Active Offers</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">High-converting Banking, Demat, Credit Card &amp; Finance CPA campaigns with instant Sub-ID link builder.</p>
+            </div>
+            <!-- Desktop View Switcher: Modern Cards vs Compact Table -->
+            <div class="hidden md:inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm self-start">
+                <button type="button" id="btnViewCards" onclick="setOffersViewMode('cards')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer">⊞ Card Grid</button>
+                <button type="button" id="btnViewTable" onclick="setOffersViewMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">☰ Table View</button>
             </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Category Quick Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button type="button" onclick="selectOfferCatPill('all', this)" class="offer-cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white shadow-sm shrink-0 cursor-pointer">All Offers</button>
+            <button type="button" onclick="selectOfferCatPill('demat', this)" class="offer-cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-teal-600 shrink-0 cursor-pointer">📈 Demat &amp; Trading</button>
+            <button type="button" onclick="selectOfferCatPill('card', this)" class="offer-cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-teal-600 shrink-0 cursor-pointer">💳 Credit &amp; EMI Cards</button>
+            <button type="button" onclick="selectOfferCatPill('bank', this)" class="offer-cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-teal-600 shrink-0 cursor-pointer">🏦 Savings &amp; Banking</button>
+            <button type="button" onclick="selectOfferCatPill('mutual', this)" class="offer-cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-teal-600 shrink-0 cursor-pointer">💰 Mutual Funds &amp; Loans</button>
+        </div>
+
+        <!-- Search & Dropdown Filter Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Search Campaign</label>
-                <input type="text" id="offerSearchInput" onkeyup="filterOffersTable()" placeholder="Search campaign, ID or brand..." class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-600">
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Search Campaign</label>
+                <input type="text" id="offerSearchInput" onkeyup="filterOffersTable()" placeholder="Search campaign name, ID or brand..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-600">
             </div>
             <div>
-                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Vertical / Category</label>
-                <select id="offerCategoryFilter" onchange="filterOffersTable()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-teal-600 bg-white">
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Vertical / Category</label>
+                <select id="offerCategoryFilter" onchange="filterOffersTable()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-teal-600 bg-white">
                     <option value="all">All Categories</option>
                     <option value="demat">Demat &amp; Trading</option>
                     <option value="card">Credit &amp; EMI Cards</option>
                     <option value="bank">Savings &amp; Banking</option>
-                    <option value="loan">Loans &amp; Finance</option>
+                    <option value="mutual">Mutual Funds &amp; Finance</option>
                 </select>
             </div>
             <div>
-                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Access Type</label>
-                <select id="offerVisibilityFilter" onchange="filterOffersTable()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-teal-600 bg-white">
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Access Type</label>
+                <select id="offerVisibilityFilter" onchange="filterOffersTable()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-teal-600 bg-white">
                     <option value="all">All Visibility</option>
                     <option value="public">Public</option>
                     <option value="private">Private</option>
@@ -1969,14 +2054,14 @@ document.addEventListener('DOMContentLoaded', initDashboard);
             </div>
         </div>
 
-        <!-- Mobile Card View for Offers -->
-        <div id="mobileOffersCards" class="md:hidden space-y-3"></div>
+        <!-- Modern Responsive Card Grid (Default on BOTH Mobile & Desktop!) -->
+        <div id="mobileOffersCards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
 
-        <!-- Desktop Table View for Offers -->
-        <div class="hidden md:block bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
+        <!-- Optional Desktop Table View -->
+        <div id="desktopOffersTableWrap" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 text-[10px] font-extrabold uppercase tracking-wider">
+                    <tr class="border-b border-slate-200 bg-slate-50 text-slate-500 text-[10px] font-extrabold uppercase tracking-wider">
                         <th class="p-4">Offer ID</th>
                         <th class="p-4">Brand</th>
                         <th class="p-4">Campaign Name</th>
@@ -1987,7 +2072,7 @@ document.addEventListener('DOMContentLoaded', initDashboard);
                         <th class="p-4 text-right">Action</th>
                     </tr>
                 </thead>
-                <tbody id="offersTableBody" class="divide-y divide-gray-100"></tbody>
+                <tbody id="offersTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
         </div>
     </div>
@@ -2265,10 +2350,10 @@ Export CSV
 <!-- 4. WALLET & EARNINGS (Module 4) -->
 <div id="tab-earnings" class="tab-content hidden space-y-6">
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-  <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-md border border-amber-400/30">
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);" class="text-white p-5 rounded-2xl shadow-lg border border-amber-400/40 relative overflow-hidden">
     <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider block">Available Balance</span>
     <div id="totalEarnings" class="text-3xl font-black text-white mt-1">₹0</div>
-    <button type="button" onclick="openPayoutModal()" class="mt-3 bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-1.5 rounded-lg text-[11px] font-extrabold transition cursor-pointer">
+    <button type="button" onclick="openPayoutModal()" class="mt-3 bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-1.5 rounded-lg text-[11px] font-extrabold shadow-sm transition cursor-pointer">
       Withdraw Now →
     </button>
   </div>
