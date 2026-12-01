@@ -664,6 +664,91 @@
         let funnelChartInstance = null;
 
         const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec";
+        const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
+        const LOGO_URL = "https://affiliatewealthhub.online/logo.jpg";
+
+        function buildBrandedEmailHtml({ badgeText = "NETWORK UPDATE", heading = "", recipientName = "Partner", bodyHtml = "", rows = [] }) {
+            const safeBadge = esc(badgeText);
+            const safeHeading = esc(heading);
+            const safeName = esc(recipientName || "Partner");
+            const rowsHtml = Array.isArray(rows) && rows.length
+                ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;border-collapse:collapse;">
+                    ${rows.map((r, idx) => `
+                        <tr style="background:${idx % 2 === 1 ? "#f8fafc" : "#ffffff"};border-bottom:${idx < rows.length - 1 ? "1px solid #e2e8f0" : "none"};">
+                            <td style="padding:11px 14px;font-size:12px;color:#64748b;font-weight:600;width:38%;">${esc(r.label)}</td>
+                            <td style="padding:11px 14px;font-size:12px;color:#0f172a;font-weight:700;">${r.htmlValue !== undefined ? r.htmlValue : esc(r.value)}</td>
+                        </tr>
+                    `).join("")}
+                   </table>`
+                : "";
+
+            return `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:24px;background-color:#eef2f6;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1e293b;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
+    <tr>
+      <td style="background:#081229;padding:18px 24px;border-bottom:3px solid #0284c7;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="vertical-align:middle;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="vertical-align:middle;padding-right:12px;">
+                    <img src="${LOGO_URL}" alt="AffiliateWealthHub" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;background:#ffffff;">
+                  </td>
+                  <td style="vertical-align:middle;">
+                    <div style="font-size:17px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.15;">AffiliateWealthHub</div>
+                    <div style="font-size:9px;font-weight:700;color:#94a3b8;letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;">PERFORMANCE MARKETING NETWORK</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align:middle;text-align:right;">
+              <span style="display:inline-block;background:#0284c7;color:#ffffff;font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;padding:6px 12px;border-radius:6px;">${safeBadge}</span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 28px 18px 28px;">
+        <h1 style="margin:0 0 16px 0;font-size:20px;font-weight:800;color:#0f172a;line-height:1.3;">${safeHeading}</h1>
+        <p style="margin:0 0 12px 0;font-size:14px;color:#334155;">Dear <strong>${safeName}</strong>,</p>
+        <div style="font-size:14px;line-height:1.6;color:#334155;">${bodyHtml}</div>
+        ${rowsHtml}
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:0 28px;">
+        <div style="border-top:1px solid #e2e8f0;"></div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:20px 28px 26px 28px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="width:54px;vertical-align:top;padding-right:14px;">
+              <img src="${LOGO_URL}" alt="Arun Rathore" width="46" height="46" style="display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;background:#ffffff;">
+            </td>
+            <td style="vertical-align:top;border-left:3px solid #1d4ed8;padding-left:14px;">
+              <div style="font-size:14px;font-weight:800;color:#0f172a;line-height:1.25;">Arun Rathore</div>
+              <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-top:2px;">Founder &amp; Director • AffiliateWealthHub</div>
+              <div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.55;">
+                <div><strong style="color:#334155;">Sent By:</strong> Partner Operations &amp; Compliance Desk</div>
+                <div><strong style="color:#334155;">Official Email:</strong> <a href="mailto:arunrathore@affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:none;">arunrathore@affiliatewealthhub.online</a></div>
+                <div><strong style="color:#334155;">Portal:</strong> <a href="https://www.affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:underline;">www.affiliatewealthhub.online</a></div>
+                <div><strong style="color:#334155;">Headquarters:</strong> Gwalior, Madhya Pradesh – 474004, India</div>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+        }
 
         async function sendNetworkEmail(toEmail, toName, subject, htmlBody) {
             if (!toEmail || !EMAIL_WEBHOOK_URL || !EMAIL_WEBHOOK_URL.startsWith("http")) return;
@@ -1186,8 +1271,18 @@
                                     await sendNetworkEmail(
                                         upData.email,
                                         upData.name,
-                                        `Referral Bonus Credited • ₹${refCommission}`,
-                                        `<p>Hi ${esc(upData.name || "Partner")},</p><p>You earned <strong>₹${refCommission}</strong> (10% referral commission) from your referred partner <strong>#${esc(publisherId)}</strong>.</p>`
+                                        `Referral Bonus Credited • ₹${refCommission} | AffiliateWealthHub`,
+                                        buildBrandedEmailHtml({
+                                            badgeText: "REFERRAL CREDIT",
+                                            heading: "10% Referral Override Credited",
+                                            recipientName: upData.name || "Partner",
+                                            bodyHtml: `<p style="margin:0;">A 10% referral commission has been added to your <strong>AffiliateWealthHub</strong> wallet from your downline partner activity.</p>`,
+                                            rows: [
+                                                { label: "Referred Partner ID", value: `#${publisherId}` },
+                                                { label: "Bonus Credited", htmlValue: `<span style="color:#047857;font-weight:800;">₹${refCommission}</span>` },
+                                                { label: "Status", value: "Credited to Available Wallet" }
+                                            ]
+                                        })
                                     );
                                 }
                             }
@@ -1200,7 +1295,18 @@
                             pubData.email,
                             pubData.name,
                             `Lead Approved • ₹${payoutNum} Credited (${offerTitle})`,
-                            `<p>Hi ${esc(pubData.name || "Partner")},</p><p>Your conversion for <strong>${esc(offerTitle)}</strong> (Click ID: <code>${esc(clickData.clickId || clickDocId)}</code>) has been approved.</p><p>Credited Amount: <strong>₹${payoutNum}</strong></p>`
+                            buildBrandedEmailHtml({
+                                badgeText: "CONVERSION APPROVED",
+                                heading: "Lead Approved & Payout Credited",
+                                recipientName: pubData.name || "Partner",
+                                bodyHtml: `<p style="margin:0;">Your conversion has been validated against MIS records and credited to your <strong>AffiliateWealthHub</strong> partner wallet.</p>`,
+                                rows: [
+                                    { label: "Campaign", value: `${offerTitle} (#${clickData.offerId || "1"})` },
+                                    { label: "Click ID", htmlValue: `<code style="font-family:monospace;">${esc(clickData.clickId || clickDocId)}</code>` },
+                                    { label: "Milestone", value: eventName },
+                                    { label: "Credited Payout", htmlValue: `<span style="color:#047857;font-weight:800;">₹${payoutNum}</span>` }
+                                ]
+                            })
                         );
                     }
                 }
@@ -1262,7 +1368,17 @@
                         pubObj.email,
                         pubObj.name,
                         `Lead Status Update • Rejected (${cObj.clickId || clickDocId})`,
-                        `<p>Hi ${esc(pubObj.name || "Partner")},</p><p>Your lead (Click ID: <code>${esc(cObj.clickId || clickDocId)}</code>) was marked as <strong>Rejected</strong>.</p><p>Remark: ${esc(remark.trim() || "Did not meet KPI")}</p>`
+                        buildBrandedEmailHtml({
+                            badgeText: "MIS STATUS UPDATE",
+                            heading: "Conversion Marked as Rejected",
+                            recipientName: pubObj.name || "Partner",
+                            bodyHtml: `<p style="margin:0;">This lead did not qualify under the advertiser's validation criteria during MIS reconciliation.</p>`,
+                            rows: [
+                                { label: "Click ID", htmlValue: `<code style="font-family:monospace;">${esc(cObj.clickId || clickDocId)}</code>` },
+                                { label: "Status", htmlValue: `<span style="color:#dc2626;font-weight:800;">Rejected</span>` },
+                                { label: "Advertiser Remark", value: remark.trim() || "Did not meet KPI" }
+                            ]
+                        })
                     );
                 }
                 toast("Lead rejected.");
@@ -1327,7 +1443,18 @@
                         pubObj.email,
                         pubObj.name,
                         `Lead Proof Update • ${status.toUpperCase()} (${prObj.submissionId || id})`,
-                        `<p>Hi ${esc(pubObj.name || "Partner")},</p><p>Your submitted proof for <strong>${esc(prObj.campaignName || "Campaign")}</strong> is now <strong>${esc(status.toUpperCase())}</strong>.</p>${remark.trim() ? `<p>Admin Remark: ${esc(remark.trim())}</p>` : ""}`
+                        buildBrandedEmailHtml({
+                            badgeText: "PROOF VERIFICATION",
+                            heading: "Lead Proof Status Updated",
+                            recipientName: pubObj.name || "Partner",
+                            bodyHtml: `<p style="margin:0;">Your submitted conversion proof has been reviewed by our Partner Operations team.</p>`,
+                            rows: [
+                                { label: "Submission ID", value: prObj.submissionId || id },
+                                { label: "Campaign", value: prObj.campaignName || "Campaign" },
+                                { label: "Current Status", value: status.toUpperCase() },
+                                { label: "Operations Remark", value: remark.trim() || "Updated by Admin" }
+                            ]
+                        })
                     );
                 }
                 toast(`Proof updated to ${status}`);
@@ -1472,7 +1599,18 @@
                         pubObj.email,
                         pubObj.name,
                         `Payment Sent • ₹${Number(pObj.amount || 0)} (UTR: ${cleanUtr})`,
-                        `<p>Hi ${esc(pubObj.name || "Partner")},</p><p>Your payout request of <strong>₹${Number(pObj.amount || 0)}</strong> has been settled and transferred.</p><p><strong>UTR Reference:</strong> ${esc(cleanUtr)}</p>${receipt.trim() ? `<p><a href="${esc(receipt.trim())}">View Payment Receipt</a></p>` : ""}`
+                        buildBrandedEmailHtml({
+                            badgeText: "PAYOUT SETTLED",
+                            heading: "Withdrawal Payment Settled",
+                            recipientName: pubObj.name || "Partner",
+                            bodyHtml: `<p style="margin:0;">Your payout settlement has been processed and transferred to your registered payment destination.</p>`,
+                            rows: [
+                                { label: "Settled Amount", htmlValue: `<span style="color:#047857;font-weight:800;">₹${Number(pObj.amount || 0).toLocaleString("en-IN")}</span>` },
+                                { label: "Bank / UPI UTR", htmlValue: `<code style="font-family:monospace;">${esc(cleanUtr)}</code>` },
+                                { label: "Payment Status", value: "Paid & Settled" },
+                                ...(receipt.trim() ? [{ label: "Payment Receipt", htmlValue: `<a href="${esc(receipt.trim())}" style="color:#1d4ed8;text-decoration:underline;">View Receipt</a>` }] : [])
+                            ]
+                        })
                     );
                 }
                 toast("Payout settled & email sent!");
@@ -1508,7 +1646,17 @@
                         pubObj.email,
                         pubObj.name,
                         `Payout Request Rejected & Refunded • ₹${Number(pObj.amount || 0)}`,
-                        `<p>Hi ${esc(pubObj.name || "Partner")},</p><p>Your withdrawal request of <strong>₹${Number(pObj.amount || 0)}</strong> was rejected and refunded back to your wallet.</p><p>Reason: ${esc(reason.trim() || "Invalid payment details")}</p>`
+                        buildBrandedEmailHtml({
+                            badgeText: "WALLET REFUND",
+                            heading: "Withdrawal Rejected & Refunded to Wallet",
+                            recipientName: pubObj.name || "Partner",
+                            bodyHtml: `<p style="margin:0;">Your withdrawal request could not be completed and the full amount has been refunded to your available wallet balance.</p>`,
+                            rows: [
+                                { label: "Refunded Amount", htmlValue: `<span style="color:#047857;font-weight:800;">₹${Number(pObj.amount || 0).toLocaleString("en-IN")}</span>` },
+                                { label: "Reason", value: reason.trim() || "Invalid payment details" },
+                                { label: "Wallet Status", value: "Balance Restored" }
+                            ]
+                        })
                     );
                 }
                 toast("Rejected & refunded!");
