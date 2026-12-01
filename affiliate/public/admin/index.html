@@ -1,132 +1,827 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AffiliateWealthHub | Admin Console</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
-:root{color-scheme:light}body{font-family:Inter,ui-sans-serif,system-ui;background:#f4f7fb;color:#172033}
-.navbtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:12px;color:#b9c5dc;font-size:13px;font-weight:700;text-align:left}
-.navbtn.active,.navbtn:hover{background:#173b59;color:white}.panel{background:white;border:1px solid #e5eaf2;border-radius:18px;box-shadow:0 5px 24px #17203308}
-.btn{border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800}.primary{background:#087e79;color:white}.dark{background:#172b45;color:white}.good{background:#e7f7ef;color:#087b4e}.bad{background:#fff0f0;color:#b42318}.warn{background:#fff7e7;color:#9a6100}
-input,select,textarea{border:1px solid #dbe2ec;border-radius:10px;padding:10px 12px;background:white;width:100%;font-size:13px}
-th{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#718096;background:#f7f9fc;text-align:left;padding:12px}
-td{font-size:12px;padding:12px;border-top:1px solid #edf0f5;vertical-align:top}
-table{width:100%;border-collapse:collapse;min-width:760px}.tablewrap{overflow:auto}
-.small{font-size:11px;color:#758198}.metric{font-size:27px;font-weight:900;letter-spacing:-1px}
-.hidden{display:none!important}
-@media(max-width:760px){#sidebar{position:fixed;z-index:40;left:-290px;top:0;bottom:0;width:270px;transition:left .2s}#sidebar.open{left:0}#mobileShade.show{display:block}main{padding:14px!important}.metric{font-size:23px}}
-</style>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
+    <link rel="icon" type="image/jpeg" href="/logo.jpg" sizes="512x512">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Panel | AffiliateWealthHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
 </head>
-<body>
-<div id="loginGate" class="min-h-screen flex items-center justify-center p-5">
- <div class="panel w-full max-w-md p-7">
-  <div class="text-xs font-black tracking-widest text-teal-700">AFFILIATEWEALTHHUB</div>
-  <h1 class="text-2xl font-black mt-2">Admin Console</h1>
-  <p class="small mt-2">Sign in with your existing Firebase administrator account.</p>
-  <form id="loginForm" class="space-y-3 mt-6">
-   <input id="loginEmail" type="email" placeholder="Admin email" required>
-   <input id="loginPassword" type="password" placeholder="Password" required>
-   <button class="btn primary w-full py-3">Sign in securely</button>
-  </form>
-  <p id="loginMsg" class="text-xs text-red-600 mt-3"></p>
- </div>
-</div>
-<div id="app" class="hidden min-h-screen">
- <div id="mobileShade" class="hidden fixed inset-0 bg-slate-950/50 z-30" onclick="toggleMenu()"></div>
- <aside id="sidebar" class="w-[260px] bg-[#0c1d32] min-h-screen fixed left-0 top-0 bottom-0 p-4 flex flex-col">
-  <div class="px-3 py-4 border-b border-white/10 mb-4"><div class="text-[10px] tracking-[.2em] text-teal-300 font-black">AWH • ADMIN</div><div class="text-white font-black text-lg mt-1">AffiliateWealthHub</div><div id="adminEmail" class="text-[10px] text-slate-400 mt-1"></div></div>
-  <nav class="space-y-1">
-   <button class="navbtn active" data-page="dashboard">▦ Dashboard</button>
-   <button class="navbtn" data-page="publishers">♙ Publishers</button>
-   <button class="navbtn" data-page="clicks">⌁ Clicks & conversions</button>
-   <button class="navbtn" data-page="leads">▤ Lead proof review</button>
-   <button class="navbtn" data-page="payouts">₹ Withdrawals</button>
-   <button class="navbtn" data-page="ledger">▥ Wallet ledger</button>
-   <button class="navbtn" data-page="offers">◇ Offers</button>
-   <button class="navbtn" data-page="mis">⇧ Advertiser MIS</button>
-   <button class="navbtn" data-page="audit">◷ Audit logs</button>
-  </nav>
-  <div class="mt-auto p-3 rounded-xl bg-white/5 text-[10px] text-slate-400">Connected project<br><b class="text-teal-200">affiliatewealthhub-542e0</b></div>
-  <button id="logoutBtn" class="btn bg-rose-500/15 text-rose-200 mt-3">Sign out</button>
- </aside>
- <main class="ml-[260px] p-7 max-w-[1700px]">
-  <header class="flex items-center gap-3 mb-7"><button class="btn dark md:hidden" onclick="toggleMenu()">☰</button><div><div class="text-xs text-slate-500">AffiliateWealthHub / Admin</div><h1 id="pageTitle" class="text-2xl font-black mt-1">Overview</h1></div><div class="ml-auto text-right"><div class="text-xs font-bold" id="today"></div><div class="small">Live Firestore data</div></div></header>
-  <div id="notice" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold"></div>
-  <section id="page-dashboard" class="space-y-5">
-   <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
-    <div class="panel p-5"><div class="small font-bold">TOTAL PUBLISHERS</div><div id="mUsers" class="metric mt-2">—</div></div>
-    <div class="panel p-5"><div class="small font-bold">TRACKED CLICKS</div><div id="mClicks" class="metric mt-2">—</div></div>
-    <div class="panel p-5"><div class="small font-bold">LEAD SUBMISSIONS</div><div id="mLeads" class="metric mt-2">—</div></div>
-    <div class="panel p-5"><div class="small font-bold">PENDING WITHDRAWALS</div><div id="mPayouts" class="metric mt-2">—</div></div>
-   </div>
-   <div class="grid xl:grid-cols-3 gap-4">
-    <div class="panel p-5 xl:col-span-2"><h2 class="font-extrabold">Operations queue</h2><p class="small mt-1">Items requiring admin review</p><div class="grid sm:grid-cols-3 gap-3 mt-5"><div class="bg-amber-50 rounded-xl p-4"><div class="small">Pending lead proofs</div><b id="qLeads" class="text-2xl">—</b></div><div class="bg-blue-50 rounded-xl p-4"><div class="small">Pending withdrawals</div><b id="qPayouts" class="text-2xl">—</b></div><div class="bg-teal-50 rounded-xl p-4"><div class="small">Unreviewed clicks</div><b id="qClicks" class="text-2xl">—</b></div></div></div>
-    <div class="panel p-5"><h2 class="font-extrabold">Admin safety</h2><p class="small mt-2">Wallet actions use Firestore transactions and immutable operation IDs to prevent repeat credits/refunds. Secure Firestore Rules are still required.</p><div class="mt-4 text-xs font-bold text-teal-700">No existing collection is deleted.</div></div>
-   </div>
-  </section>
-  <section id="page-publishers" class="hidden panel p-5"><div class="flex flex-wrap gap-3 items-center justify-between mb-4"><div><h2 class="font-extrabold">Publisher management</h2><p class="small">Existing users collection</p></div><input id="userSearch" class="max-w-xs" placeholder="Search name, email, publisher ID"></div><div class="tablewrap"><table><thead><tr><th>Publisher</th><th>Publisher ID</th><th>Phone</th><th>Balance</th><th>Role / Status</th><th>Action</th></tr></thead><tbody id="usersRows"></tbody></table></div></section>
-  <section id="page-clicks" class="hidden panel p-5"><div class="flex flex-wrap justify-between gap-3 mb-4"><div><h2 class="font-extrabold">Clicks & conversions</h2><p class="small">Existing clicks collection. Review and credit approved conversions.</p></div><input id="clickSearch" class="max-w-xs" placeholder="Search click ID / publisher / offer"></div><div class="tablewrap"><table><thead><tr><th>Click ID</th><th>Publisher</th><th>Offer</th><th>Sub IDs</th><th>Status</th><th>Credited</th><th>Action</th></tr></thead><tbody id="clickRows"></tbody></table></div></section>
-  <section id="page-leads" class="hidden panel p-5"><div class="mb-4"><h2 class="font-extrabold">Lead proof verification</h2><p class="small">Review uploaded proof and update the existing leadSubmissions document.</p></div><div class="tablewrap"><table><thead><tr><th>Submission</th><th>Publisher</th><th>Campaign / Customer</th><th>Click ID</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead><tbody id="leadRows"></tbody></table></div></section>
-  <section id="page-payouts" class="hidden panel p-5"><div class="mb-4"><h2 class="font-extrabold">Withdrawal management</h2><p class="small">Existing payouts schema. Rejection refunds the already-deducted balance once.</p></div><div class="tablewrap"><table><thead><tr><th>Publisher</th><th>Amount</th><th>Payment details</th><th>Requested</th><th>Status</th><th>UTR / proof URL</th><th>Action</th></tr></thead><tbody id="payoutRows"></tbody></table></div></section>
-  <section id="page-ledger" class="hidden panel p-5"><h2 class="font-extrabold">Wallet ledger</h2><p class="small mb-4">New additive collection: walletLedger. Existing documents remain untouched.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Publisher UID</th><th>Type</th><th>Reference</th><th>Amount</th><th>Balance after</th><th>Admin</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></section>
-  <section id="page-offers" class="hidden panel p-5"><h2 class="font-extrabold">Existing offers</h2><p class="small mb-4">Read-only view; offer documents are not modified.</p><div class="tablewrap"><table><thead><tr><th>Offer ID</th><th>Name</th><th>Category</th><th>Payout</th><th>Target URL</th></tr></thead><tbody id="offerRows"></tbody></table></div></section>
-  <section id="page-mis" class="hidden panel p-5"><h2 class="font-extrabold">Advertiser MIS upload & matching</h2><p class="small mt-1">Upload CSV with a column named clickId or click_id and optional status / payout columns. This tool previews matches only; it does not auto-credit money.</p><div class="mt-5 max-w-xl space-y-3"><input id="misFile" type="file" accept=".csv,text/csv"><button id="previewMis" class="btn primary">Preview CSV matches</button><div id="misSummary" class="text-xs"></div></div><div class="tablewrap mt-5"><table><thead><tr><th>CSV click ID</th><th>Matched click</th><th>CSV status</th><th>CSV payout</th></tr></thead><tbody id="misRows"></tbody></table></div></section>
-  <section id="page-audit" class="hidden panel p-5"><h2 class="font-extrabold">Admin audit logs</h2><p class="small mb-4">New additive collection: adminAuditLogs</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Admin UID</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="auditRows"></tbody></table></div></section>
- </main>
-</div>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,getDocs,collection,query,where,limit,runTransaction,serverTimestamp,orderBy} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+<body class="min-h-screen bg-slate-50 text-slate-800 pb-12">
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-bold text-white transition-all"></div>
 
-const firebaseConfig={apiKey:"AIzaSyDO65F0rF0YI5ifcFnXEwJIy8bGFeSTuxosw",authDomain:"affiliatewealthhub-542e0.firebaseapp.com",projectId:"affiliatewealthhub-542e0",storageBucket:"affiliatewealthhub-542e0.firebasestorage.app",messagingSenderId:"1088047960863",appId:"1:1088047960863:web:bd7fe0e8d404fdf9bb562a",measurementId:"G-PXS9WJXRT6"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let admin=null,cache={users:[],clicks:[],leads:[],payouts:[],offers:[],ledger:[],audit:[]};
-const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=v=>"₹"+Number(v||0).toLocaleString("en-IN");
-function notice(msg,bad=false){$("notice").textContent=msg;$("notice").className="mb-4 p-3 rounded-xl text-xs font-semibold "+(bad?"bg-rose-50 text-rose-700":"bg-teal-50 text-teal-800");}
-function ts(v){if(!v)return "—";let d=v?.toDate?v.toDate():new Date(v);return isNaN(d)? "—":d.toLocaleString("en-IN");}
-function toggleMenu(){$("sidebar").classList.toggle("open");$("mobileShade").classList.toggle("show");}
-window.toggleMenu=toggleMenu;
-document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$("page-"+b.dataset.page).classList.remove("hidden");$("pageTitle").textContent=b.textContent.trim();$("sidebar").classList.remove("open");$("mobileShade").classList.remove("show");});
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMsg").textContent="";try{await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value)}catch(err){$("loginMsg").textContent=err.message}});
-$("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async user=>{if(!user){$("app").classList.add("hidden");$("loginGate").classList.remove("hidden");return}
- try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()||s.data().role!=="admin"){await signOut(auth);$("loginMsg").textContent="Access denied: this Firebase account is not marked role=admin.";return}
- admin={uid:user.uid,email:user.email};$("adminEmail").textContent=user.email||user.uid;$("today").textContent=new Date().toLocaleDateString("en-IN");$("loginGate").classList.add("hidden");$("app").classList.remove("hidden");await loadAll();
- }catch(e){console.error(e);notice("Admin verification failed: "+e.message,true)}});
-async function readCol(name,max=500){const s=await getDocs(query(collection(db,name),limit(max)));return s.docs.map(d=>({id:d.id,...d.data()}))}
-async function loadAll(){try{const [users,clicks,leads,payouts,offers,ledger,audit]=await Promise.all([readCol("users"),readCol("clicks"),readCol("leadSubmissions"),readCol("payouts"),readCol("offers"),readCol("walletLedger"),readCol("adminAuditLogs")]);cache={users,clicks,leads,payouts,offers,ledger,audit};renderAll()}catch(e){notice("Could not load data. Check Firestore Rules/indexes: "+e.message,true)}}
-function renderAll(){
- const pendingP=cache.payouts.filter(x=>(x.status||"pending").toLowerCase()==="pending"),pendingL=cache.leads.filter(x=>["submitted","pending","proof_required"].includes((x.status||"submitted").toLowerCase())),pendingC=cache.clicks.filter(x=>["recorded","pending"].includes((x.status||"recorded").toLowerCase()));
- $("mUsers").textContent=cache.users.filter(x=>x.role==="publisher").length;$("mClicks").textContent=cache.clicks.length;$("mLeads").textContent=cache.leads.length;$("mPayouts").textContent=pendingP.length;$("qLeads").textContent=pendingL.length;$("qPayouts").textContent=pendingP.length;$("qClicks").textContent=pendingC.length;
- renderUsers();renderClicks();renderLeads();renderPayouts();renderLedger();renderOffers();renderAudit();
-}
-function renderUsers(){const q=($("userSearch").value||"").toLowerCase();$("usersRows").innerHTML=cache.users.filter(u=>u.role==="publisher").filter(u=>[u.name,u.email,u.publisherId,u.phone].join(" ").toLowerCase().includes(q)).map(u=>`<tr><td><b>${esc(u.name)}</b><div class="small">${esc(u.email)}</div><div class="small">${esc(u.uid||u.id)}</div></td><td>${esc(u.publisherId)}</td><td>${esc(u.phone)}</td><td><b>${money(u.balance)}</b></td><td>${esc(u.role)}<div class="small">${esc(u.accountStatus||"active")}</div></td><td><button class="btn ${u.accountStatus==="suspended"?"good":"bad"}" data-user="${esc(u.id)}" data-status="${u.accountStatus==="suspended"?"active":"suspended"}">${u.accountStatus==="suspended"?"Reactivate":"Suspend"}</button></td></tr>`).join("")||`<tr><td colspan="6">No publishers found.</td></tr>`;
- document.querySelectorAll("[data-user]").forEach(b=>b.onclick=()=>setPublisherStatus(b.dataset.user,b.dataset.status));}
-function renderClicks(){$("clickRows").innerHTML=cache.clicks.slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).map(c=>`<tr><td><b>${esc(c.clickId||c.id)}</b><div class="small">${esc(ts(c.createdAt))}</div></td><td>${esc(c.publisherId)}<div class="small">${esc(c.publisherUid||"")}</div></td><td>${esc(c.offerId)}</td><td>${esc([c.sub1,c.sub2,c.sub3,c.sub4,c.sub5].filter(Boolean).join(" / "))}</td><td>${esc(c.status||"recorded")}</td><td>${money(c.payoutCredited)}</td><td><button class="btn good" data-credit="${esc(c.id)}">Approve & credit</button> <button class="btn bad" data-rejectclick="${esc(c.id)}">Reject</button></td></tr>`).join("")||`<tr><td colspan="7">No clicks found.</td></tr>`;
- document.querySelectorAll("[data-credit]").forEach(b=>b.onclick=()=>approveClick(b.dataset.credit));document.querySelectorAll("[data-rejectclick]").forEach(b=>b.onclick=()=>rejectClick(b.dataset.rejectclick));}
-function renderLeads(){$("leadRows").innerHTML=cache.leads.map(l=>`<tr><td><b>${esc(l.submissionId||l.id)}</b><div class="small">${esc(ts(l.createdAt))}</div></td><td>${esc(l.publisherName)}<div class="small">#${esc(l.publisherId)} • ${esc(l.publisherUid)}</div></td><td>${esc(l.campaignName||l.offerId)}<div class="small">${esc(l.customerName)} • ${esc(l.customerPhone)}</div></td><td>${esc(l.clickId)}</td><td>${l.proofUrl?`<a class="text-teal-700 underline font-bold" target="_blank" rel="noopener" href="${esc(l.proofUrl)}">Open proof ↗</a>`:"—"}<div class="small">${esc(l.proofFileName)}</div></td><td>${esc(l.status||"submitted")}<div class="small">${esc(l.adminRemark)}</div></td><td><button class="btn good" data-leadapprove="${esc(l.id)}">Approve</button> <button class="btn warn" data-more="${esc(l.id)}">Need info</button> <button class="btn bad" data-leadreject="${esc(l.id)}">Reject</button></td></tr>`).join("")||`<tr><td colspan="7">No lead submissions found.</td></tr>`;
- document.querySelectorAll("[data-leadapprove]").forEach(b=>b.onclick=()=>reviewLead(b.dataset.leadapprove,"approved"));document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>reviewLead(b.dataset.more,"proof_required"));document.querySelectorAll("[data-leadreject]").forEach(b=>b.onclick=()=>reviewLead(b.dataset.leadreject,"rejected"));}
-function renderPayouts(){$("payoutRows").innerHTML=cache.payouts.map(p=>`<tr><td><b>${esc(p.publisherName)}</b><div class="small">${esc(p.publisherId)} • ${esc(p.uid)}</div></td><td><b>${money(p.amount)}</b></td><td>${esc(p.method)}<div class="small">${esc(p.holderName)} • ${esc(p.upiId||p.accountNumber||"")}</div></td><td>${esc(ts(p.requestedAt))}</td><td>${esc(p.status||"pending")}<div class="small">${p.walletRefunded?"Refunded":p.walletDeducted?"Wallet reserved":"Legacy / unknown reserve"}</div></td><td>${esc(p.utrNumber||"—")}<div class="small">${p.paymentProofUrl?`<a class="text-teal-700 underline" target="_blank" href="${esc(p.paymentProofUrl)}">Receipt</a>`:""}</div></td><td><button class="btn good" data-paid="${esc(p.id)}">Mark paid</button> <button class="btn bad" data-payoutreject="${esc(p.id)}">Reject + refund</button></td></tr>`).join("")||`<tr><td colspan="7">No payout requests found.</td></tr>`;
- document.querySelectorAll("[data-paid]").forEach(b=>b.onclick=()=>markPaid(b.dataset.paid));document.querySelectorAll("[data-payoutreject]").forEach(b=>b.onclick=()=>rejectPayout(b.dataset.payoutreject));}
-function renderLedger(){$("ledgerRows").innerHTML=cache.ledger.map(x=>`<tr><td>${esc(ts(x.createdAt))}</td><td>${esc(x.publisherUid)}</td><td>${esc(x.type)}</td><td>${esc(x.referenceId)}</td><td>${money(x.amount)}</td><td>${money(x.balanceAfter)}</td><td>${esc(x.adminEmail)}</td></tr>`).join("")||`<tr><td colspan="7">No wallet ledger entries yet.</td></tr>`}
-function renderOffers(){$("offerRows").innerHTML=cache.offers.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(o.payout)}</td><td class="max-w-xs truncate">${esc(o.targetUrl||o.url)}</td></tr>`).join("")||`<tr><td colspan="5">No offers found.</td></tr>`}
-function renderAudit(){$("auditRows").innerHTML=cache.audit.map(x=>`<tr><td>${esc(ts(x.createdAt))}</td><td>${esc(x.adminUid)}</td><td>${esc(x.action)}</td><td>${esc(x.targetId)}</td><td>${esc(x.details)}</td></tr>`).join("")||`<tr><td colspan="5">No admin actions logged yet.</td></tr>`}
-async function audit(action,targetId,details){const id=doc(collection(db,"adminAuditLogs")).id;await runTransaction(db,async tx=>{tx.set(doc(db,"adminAuditLogs",id),{adminUid:admin.uid,adminEmail:admin.email,action,targetId,details,createdAt:serverTimestamp()})})}
-async function setPublisherStatus(uid,status){if(!confirm(`${status} this publisher?`))return;try{await runTransaction(db,async tx=>{const r=doc(db,"users",uid),s=await tx.get(r);if(!s.exists())throw Error("Publisher not found");tx.update(r,{accountStatus:status,accountStatusUpdatedAt:serverTimestamp()})});await audit("publisher_"+status,uid,"Publisher account status changed");notice("Publisher status updated.");await loadAll()}catch(e){notice(e.message,true)}}
-async function findPublisherForClick(click){let uid=click.publisherUid||"";if(uid)return uid;const pid=String(click.publisherId??"");let s=await getDocs(query(collection(db,"users"),where("publisherId","==",pid),limit(2)));if(s.empty&&pid)s=await getDocs(query(collection(db,"users"),where("publisherId","==",Number(pid)),limit(2)));if(s.empty)throw Error("Publisher user document not found for publisherId "+pid);if(s.size>1)throw Error("Duplicate publisherId records found; cannot safely credit.");return s.docs[0].id}
-async function approveClick(clickDocId){const c=cache.clicks.find(x=>x.id===clickDocId);if(!c)return;const amount=Number(prompt("Enter verified conversion payout (₹). Check advertiser MIS first:",String(c.payoutCredited||cache.offers.find(o=>o.id===String(c.offerId))?.payout||0)));if(!Number.isFinite(amount)||amount<0){notice("Invalid payout amount.",true);return}try{const uid=await findPublisherForClick(c),clickRef=doc(db,"clicks",clickDocId),userRef=doc(db,"users",uid),ledgerRef=doc(db,"walletLedger","conversion_"+clickDocId);
- await runTransaction(db,async tx=>{const [cs,us,ls]=await Promise.all([tx.get(clickRef),tx.get(userRef),tx.get(ledgerRef)]);if(!cs.exists()||!us.exists())throw Error("Click or publisher missing");if(ls.exists())throw Error("This conversion has already been credited (ledger record exists).");const cd=cs.data();if(String(cd.status||"").toLowerCase()==="approved"&&Number(cd.payoutCredited||0)>0)throw Error("Click already approved/credited. No duplicate credit.");const bal=Number(us.data().balance||0),next=bal+amount;tx.update(userRef,{balance:next});tx.update(clickRef,{status:"approved",payoutCredited:amount,lastApprovedStep:"Admin MIS Approved",approvedAt:serverTimestamp()});tx.set(ledgerRef,{publisherUid:uid,publisherId:String(us.data().publisherId??c.publisherId??""),type:"conversion_credit",referenceId:clickDocId,amount,balanceAfter:next,createdAt:serverTimestamp(),adminUid:admin.uid,adminEmail:admin.email});});
- await audit("conversion_approved_and_credited",clickDocId,"Amount ₹"+amount);notice("Conversion approved and credited once.");await loadAll()
- }catch(e){notice(e.message,true)}}
-async function rejectClick(id){const reason=prompt("Rejection reason:");if(!reason)return;try{await runTransaction(db,async tx=>{const r=doc(db,"clicks",id),s=await tx.get(r);if(!s.exists())throw Error("Click not found");if(Number(s.data().payoutCredited||0)>0)throw Error("Already credited conversion cannot be rejected here; reverse it through a separately audited adjustment.");tx.update(r,{status:"rejected",remark:reason,reviewedAt:serverTimestamp()})});await audit("click_rejected",id,reason);notice("Click rejected.");await loadAll()}catch(e){notice(e.message,true)}}
-async function reviewLead(id,status){const remark=prompt(status==="approved"?"Optional admin remark:":status==="rejected"?"Rejection reason:":"What information/proof is required?");if(status!=="approved"&&!remark)return;try{await runTransaction(db,async tx=>{const r=doc(db,"leadSubmissions",id),s=await tx.get(r);if(!s.exists())throw Error("Lead not found");const old=String(s.data().status||"submitted").toLowerCase();if(old==="approved"&&status!=="approved")throw Error("Approved lead needs a separate reversal workflow.");tx.update(r,{status,adminRemark:remark||"",updatedAt:serverTimestamp(),reviewedBy:admin.uid})});await audit("lead_"+status,id,remark||"");notice("Lead status updated. Note: lead approval does not credit wallet; approve its verified click/conversion separately.");await loadAll()}catch(e){notice(e.message,true)}}
-async function markPaid(id){const utr=prompt("Enter bank/UPI UTR or transaction reference:");if(!utr)return;const proof=prompt("Optional payment receipt URL (leave blank if none):")||"";try{await runTransaction(db,async tx=>{const r=doc(db,"payouts",id),s=await tx.get(r);if(!s.exists())throw Error("Payout not found");const p=s.data();if(String(p.status||"pending").toLowerCase()!=="pending")throw Error("Only pending payouts can be marked paid.");tx.update(r,{status:"paid",utrNumber:utr,paymentProofUrl:proof,processedAt:serverTimestamp(),processedBy:admin.uid})});await audit("payout_paid",id,"UTR "+utr);notice("Payout marked paid.");await loadAll()}catch(e){notice(e.message,true)}}
-async function rejectPayout(id){const reason=prompt("Withdrawal rejection reason:");if(!reason)return;try{await runTransaction(db,async tx=>{const pRef=doc(db,"payouts",id),ps=await tx.get(pRef);if(!ps.exists())throw Error("Payout not found");const p=ps.data();if(String(p.status||"pending").toLowerCase()!=="pending")throw Error("Only pending payouts can be rejected.");if(p.walletDeducted!==true)throw Error("This payout does not confirm walletDeducted=true. Manual reconciliation required; no automatic refund was made.");if(p.walletRefunded===true)throw Error("Refund already processed.");const uid=p.uid;if(!uid)throw Error("Payout has no uid; cannot safely refund.");const uRef=doc(db,"users",uid),ledgerRef=doc(db,"walletLedger","refund_"+id),us=await tx.get(uRef),ls=await tx.get(ledgerRef);if(!us.exists())throw Error("Publisher not found.");if(ls.exists())throw Error("Refund ledger already exists.");const amount=Number(p.amount||0);if(!(amount>0))throw Error("Invalid payout amount.");const next=Number(us.data().balance||0)+amount;tx.update(uRef,{balance:next});tx.update(pRef,{status:"rejected",rejectionReason:reason,walletRefunded:true,refundedAt:serverTimestamp(),processedBy:admin.uid});tx.set(ledgerRef,{publisherUid:uid,publisherId:String(p.publisherId||""),type:"withdrawal_refund",referenceId:id,amount,balanceAfter:next,createdAt:serverTimestamp(),adminUid:admin.uid,adminEmail:admin.email});});await audit("payout_rejected_refunded",id,reason);notice("Payout rejected and reserved balance refunded exactly once.");await loadAll()}catch(e){notice(e.message,true)}}
-$("userSearch").oninput=renderUsers;$("clickSearch").oninput=()=>{const q=$("clickSearch").value.toLowerCase();document.querySelectorAll("#clickRows tr").forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?"":"none")};
-function parseCSV(text){const rows=[];let row=[],v="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){v+='"';i++}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){row.push(v);v=""}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v=""}else v+=c}row.push(v);if(row.some(x=>x.trim()))rows.push(row);return rows}
-$("previewMis").onclick=async()=>{const f=$("misFile").files[0];if(!f){notice("Choose a CSV file first.",true);return}try{const rows=parseCSV(await f.text()),head=rows.shift().map(x=>x.trim().toLowerCase()),idx=head.indexOf("clickid")>=0?head.indexOf("clickid"):head.indexOf("click_id");if(idx<0)throw Error("CSV needs clickId or click_id column.");const map=new Map(cache.clicks.map(c=>[String(c.clickId||c.id),c]));let matched=0;$("misRows").innerHTML=rows.map(r=>{const id=r[idx]||"",c=map.get(id);if(c)matched++;const si=head.indexOf("status"),pi=head.indexOf("payout");return `<tr><td>${esc(id)}</td><td>${c?esc(c.id):"Not matched"}</td><td>${esc(si>=0?r[si]:"—")}</td><td>${esc(pi>=0?r[pi]:"—")}</td></tr>`}).join("");$("misSummary").textContent=`${rows.length} rows • ${matched} matched • ${rows.length-matched} unmatched. Preview only; no records or balances changed.`}catch(e){notice(e.message,true)}};
-</script>
-</body></html>
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="../dashboard/logo.jpg" onerror="this.src='/logo.jpg'" alt="AffiliateWealthHub Logo" class="h-10 w-10 rounded-full object-cover border border-amber-400/50 bg-white shrink-0">
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">AffiliateWealthHub • Super Admin</h1>
+                    <p class="text-[11px] text-teal-300 truncate">Publisher Dashboard, Campaigns, Leads &amp; Payouts</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="window.refreshAdminData()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold transition cursor-pointer">
+                    ↻ Refresh
+                </button>
+                <a href="/affiliate/public/dashboard/index.html" class="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                    Publisher View ↗
+                </a>
+                <button type="button" onclick="window.adminLogout()" class="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold transition cursor-pointer">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total Publishers</span>
+                <div id="statPublishers" class="text-2xl font-black text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Live Campaigns</span>
+                <div id="statOffers" class="text-2xl font-black text-teal-700 mt-1">0</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Recorded Clicks</span>
+                <div id="statClicks" class="text-2xl font-black text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Lead Proofs</span>
+                <div id="statProofs" class="text-2xl font-black text-indigo-600 mt-1">0</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Pending Payouts</span>
+                <div id="statPendingPayouts" class="text-2xl font-black text-amber-600 mt-1">₹0</div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button type="button" data-admin-tab="publishers" onclick="switchAdminTab('publishers', this)" class="admin-nav px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-sm shrink-0 cursor-pointer">
+                Publishers &amp; Wallets
+            </button>
+            <button type="button" data-admin-tab="clicks" onclick="switchAdminTab('clicks', this)" class="admin-nav px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
+                Clicks &amp; Conversions
+            </button>
+            <button type="button" data-admin-tab="proofs" onclick="switchAdminTab('proofs', this)" class="admin-nav px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
+                Lead Proofs
+            </button>
+            <button type="button" data-admin-tab="payouts" onclick="switchAdminTab('payouts', this)" class="admin-nav px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
+                Payout Requests
+            </button>
+            <button type="button" data-admin-tab="offers" onclick="switchAdminTab('offers', this)" class="admin-nav px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer">
+                Manage Campaigns
+            </button>
+        </div>
+
+        <!-- 1. PUBLISHERS & WALLETS -->
+        <section id="admin-tab-publishers" class="admin-tab bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Publishers, KYC &amp; Wallet Controls</h2>
+                    <p class="text-xs text-slate-500">View publisher IDs, mobile/email, bank/UPI/PAN details, and adjust or set wallet balance.</p>
+                </div>
+                <input type="text" id="publisherSearchInput" onkeyup="renderPublishersTable()" placeholder="Search Publisher ID, name, mobile, email..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-full sm:w-72">
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                    <thead class="bg-slate-50 text-left text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="p-3.5">Pub ID</th>
+                            <th class="p-3.5">Publisher &amp; Contact</th>
+                            <th class="p-3.5">Referred By</th>
+                            <th class="p-3.5">Bank / UPI / PAN</th>
+                            <th class="p-3.5">Balance &amp; Earnings</th>
+                            <th class="p-3.5">Adjust Balance (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="publishersTableBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="6" class="p-6 text-center text-slate-400">Loading publishers...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. CLICKS & CONVERSIONS -->
+        <section id="admin-tab-clicks" class="admin-tab hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Clicks &amp; Conversions (Latest First)</h2>
+                    <p class="text-xs text-slate-500">Approve leads/steps to credit both balance and lifetimeEarnings (plus 10% referral bonus if referredBy exists), or reject with remark.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="number" id="customStepPayout" value="100" min="0" step="1" title="Default Payout (₹)" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold w-28" placeholder="Payout ₹">
+                    <input type="text" id="clickSearchInput" onkeyup="renderClicksTable()" placeholder="Search Click ID, Pub ID, Sub1..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-full sm:w-64">
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                    <thead class="bg-slate-50 text-left text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="p-3.5">Date &amp; Click ID</th>
+                            <th class="p-3.5">Pub ID &amp; Offer</th>
+                            <th class="p-3.5">Sub1 / UTM</th>
+                            <th class="p-3.5">Status</th>
+                            <th class="p-3.5">Approve / Reject</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminClicksTableBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="5" class="p-6 text-center text-slate-400">Loading clicks...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. SUBMITTED LEAD PROOFS -->
+        <section id="admin-tab-proofs" class="admin-tab hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Submitted Lead Proofs</h2>
+                    <p class="text-xs text-slate-500">Review proof links submitted from the publisher dashboard and update proof status or remarks.</p>
+                </div>
+                <input type="text" id="proofSearchInput" onkeyup="renderProofsTable()" placeholder="Search Submission ID, Pub ID, customer..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-full sm:w-72">
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                    <thead class="bg-slate-50 text-left text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="p-3.5">Submission &amp; Date</th>
+                            <th class="p-3.5">Publisher &amp; Campaign</th>
+                            <th class="p-3.5">Customer &amp; Click ID</th>
+                            <th class="p-3.5">Proof &amp; Status</th>
+                            <th class="p-3.5">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminProofsTableBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="5" class="p-6 text-center text-slate-400">Loading lead proofs...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. PAYOUT REQUESTS -->
+        <section id="admin-tab-payouts" class="admin-tab hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100">
+                <h2 class="text-base font-extrabold text-slate-900">Publisher Withdrawal Requests</h2>
+                <p class="text-xs text-slate-500">Mark requests as Paid with UTR number, or Reject to refund the reserved amount back to the publisher's wallet.</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                    <thead class="bg-slate-50 text-left text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="p-3.5">Date &amp; Pub ID</th>
+                            <th class="p-3.5">Amount</th>
+                            <th class="p-3.5">Payment Details</th>
+                            <th class="p-3.5">Status</th>
+                            <th class="p-3.5">Settle / Reject</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminPayoutsTableBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="5" class="p-6 text-center text-slate-400">Loading payout requests...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. MANAGE CAMPAIGNS -->
+        <section id="admin-tab-offers" class="admin-tab hidden space-y-5">
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h2 class="text-base font-extrabold text-slate-900 mb-1">Add / Update Campaign</h2>
+                <p class="text-xs text-slate-500 mb-4">Create a new offer or edit an existing one in the <code class="font-mono">offers</code> collection.</p>
+                <form onsubmit="saveAdminOffer(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Offer ID *</label>
+                        <input type="text" id="offerDocId" required placeholder="e.g. 1 or 101" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Campaign Name *</label>
+                        <input type="text" id="offerTitleInput" required placeholder="e.g. Demat Account Offer" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Payout (₹) *</label>
+                        <input type="number" id="offerPayoutInput" required min="0" placeholder="e.g. 250" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Category</label>
+                        <input type="text" id="offerCategoryInput" value="Demat & Trading" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-3">
+                        <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Target / Redirect URL *</label>
+                        <input type="url" id="offerTargetUrlInput" required placeholder="https://example.com/offer?sub1={sub1}&click_id={sys_click_id}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-2.5 px-4 rounded-xl transition cursor-pointer">
+                            Save Campaign
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                    <thead class="bg-slate-50 text-left text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="p-3.5">ID</th>
+                            <th class="p-3.5">Campaign</th>
+                            <th class="p-3.5">Payout</th>
+                            <th class="p-3.5">Target URL</th>
+                            <th class="p-3.5">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminOffersTableBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="5" class="p-6 text-center text-slate-400">Loading campaigns...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import {
+            getFirestore, doc, getDoc, getDocs, setDoc, updateDoc,
+            collection, query, where, orderBy, limit, increment, runTransaction, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
+            authDomain: "affiliatewealthhub-542e0.firebaseapp.com",
+            projectId: "affiliatewealthhub-542e0",
+            storageBucket: "affiliatewealthhub-542e0.firebasestorage.app",
+            messagingSenderId: "1088047960863",
+            appId: "1:1088047960863:web:bd7fe0e8e0404fdf9bb562a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let allUsers = [];
+        let allClicks = [];
+        let allProofs = [];
+        let allPayouts = [];
+        let allOffers = [];
+
+        function escapeHtml(val) {
+            return String(val ?? "").replace(/[&<>"']/g, ch => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[ch]));
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById("toast");
+            if (!t) return;
+            t.textContent = msg;
+            t.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-bold text-white transition-all ${isError ? "bg-red-600" : "bg-emerald-600"}`;
+            t.classList.remove("hidden");
+            clearTimeout(window.__adminToastTimer);
+            window.__adminToastTimer = setTimeout(() => t.classList.add("hidden"), 3500);
+        }
+
+        function getTimeMs(item) {
+            const raw = item.createdAt || item.createdAtIso || item.requestedAt || item.updatedAt || item.timestamp || 0;
+            if (typeof raw === "number") return raw;
+            if (raw && typeof raw.toMillis === "function") return raw.toMillis();
+            if (raw && typeof raw.seconds === "number") return raw.seconds * 1000;
+            const parsed = Date.parse(raw);
+            return Number.isNaN(parsed) ? 0 : parsed;
+        }
+
+        function formatDate(item) {
+            const ms = getTimeMs(item);
+            return ms ? new Date(ms).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "N/A";
+        }
+
+        window.switchAdminTab = function(tabName, btnEl) {
+            document.querySelectorAll(".admin-tab").forEach(el => el.classList.add("hidden"));
+            const target = document.getElementById("admin-tab-" + tabName);
+            if (target) target.classList.remove("hidden");
+
+            document.querySelectorAll(".admin-nav").forEach(btn => {
+                btn.className = "admin-nav px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shrink-0 cursor-pointer";
+            });
+            const activeBtn = btnEl || document.querySelector(`.admin-nav[data-admin-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.className = "admin-nav px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-sm shrink-0 cursor-pointer";
+            }
+        };
+
+        window.adminLogout = function() {
+            localStorage.removeItem("awh_user");
+            signOut(auth).finally(() => {
+                window.location.href = "/affiliate/public/login/index.html";
+            });
+        };
+
+        async function loadUsers() {
+            const snap = await getDocs(collection(db, "users"));
+            allUsers = [];
+            snap.forEach(d => allUsers.push({ id: d.id, ...d.data() }));
+            allUsers.sort((a, b) => Number(a.publisherId || 999999) - Number(b.publisherId || 999999));
+            document.getElementById("statPublishers").textContent = allUsers.length;
+            renderPublishersTable();
+        }
+
+        window.renderPublishersTable = function() {
+            const qText = (document.getElementById("publisherSearchInput")?.value || "").trim().toLowerCase();
+            const tbody = document.getElementById("publishersTableBody");
+            const filtered = allUsers.filter(u => {
+                const hay = `${u.publisherId || ""} ${u.name || ""} ${u.email || ""} ${u.phone || ""} ${u.referredBy || ""}`.toLowerCase();
+                return !qText || hay.includes(qText);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No publishers found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(u => {
+                const pay = u.paymentProfile || {};
+                const bal = Number(u.balance || 0);
+                const life = Number(u.lifetimeEarnings || 0);
+                const refEarn = Number(u.referralEarnings || 0);
+                const paySummary = [
+                    pay.upiId ? `UPI: ${pay.upiId}` : "",
+                    pay.accountNumber ? `A/C: ${pay.accountNumber} (${pay.ifscCode || ""})` : "",
+                    pay.panNumber ? `PAN: ${pay.panNumber}` : ""
+                ].filter(Boolean).join(" • ") || "Not updated";
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3.5 font-mono font-extrabold text-teal-800">#${escapeHtml(u.publisherId || "-")}</td>
+                        <td class="p-3.5">
+                            <div class="font-bold text-slate-900">${escapeHtml(u.name || "Partner")}</div>
+                            <div class="text-[11px] text-slate-500">${escapeHtml(u.phone || "-")} • ${escapeHtml(u.email || "-")}</div>
+                        </td>
+                        <td class="p-3.5 font-mono text-indigo-700 font-bold">${u.referredBy ? "#" + escapeHtml(u.referredBy) : "-"}</td>
+                        <td class="p-3.5 text-[11px] font-mono text-slate-600 max-w-xs">${escapeHtml(paySummary)}</td>
+                        <td class="p-3.5">
+                            <div class="font-black text-emerald-700">Bal: ₹${bal.toLocaleString("en-IN")}</div>
+                            <div class="text-[10px] text-slate-500">Life: ₹${life.toLocaleString("en-IN")} • Ref: ₹${refEarn.toLocaleString("en-IN")}</div>
+                        </td>
+                        <td class="p-3.5">
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="adj_${escapeHtml(u.id)}" placeholder="₹ Amt" class="border border-slate-300 rounded-lg px-2.5 py-1.5 w-24 font-mono text-xs">
+                                <button type="button" onclick="window.adjustPublisherBalance('${escapeHtml(u.id)}', 1)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">+Add</button>
+                                <button type="button" onclick="window.adjustPublisherBalance('${escapeHtml(u.id)}', -1)" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">-Deduct</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        };
+
+        window.adjustPublisherBalance = async function(userDocId, direction) {
+            const inp = document.getElementById("adj_" + userDocId);
+            const rawVal = Number(inp?.value || 0);
+            if (!Number.isFinite(rawVal) || rawVal <= 0) {
+                showToast("Valid positive amount dalein.", true);
+                return;
+            }
+            const delta = rawVal * direction;
+            const actionLabel = direction > 0 ? `Credit ₹${rawVal}` : `Deduct ₹${rawVal}`;
+            if (!confirm(`${actionLabel} for this publisher wallet?`)) return;
+
+            try {
+                const updates = { balance: increment(delta) };
+                if (direction > 0) updates.lifetimeEarnings = increment(rawVal);
+                await updateDoc(doc(db, "users", userDocId), updates);
+                inp.value = "";
+                showToast(`${actionLabel} updated!`);
+                await loadUsers();
+            } catch (err) {
+                showToast("Error: " + err.message, true);
+            }
+        };
+
+        async function loadClicks() {
+            let snap;
+            try {
+                snap = await getDocs(query(collection(db, "clicks"), orderBy("createdAt", "desc"), limit(150)));
+            } catch (_) {
+                snap = await getDocs(collection(db, "clicks"));
+            }
+            allClicks = [];
+            snap.forEach(d => allClicks.push({ id: d.id, ...d.data() }));
+            allClicks.sort((a, b) => getTimeMs(b) - getTimeMs(a));
+            document.getElementById("statClicks").textContent = allClicks.length;
+            renderClicksTable();
+        }
+
+        window.renderClicksTable = function() {
+            const qText = (document.getElementById("clickSearchInput")?.value || "").trim().toLowerCase();
+            const tbody = document.getElementById("adminClicksTableBody");
+            const filtered = allClicks.filter(c => {
+                const hay = `${c.clickId || c.id} ${c.publisherId || ""} ${c.offerId || ""} ${c.sub1 || ""} ${c.status || ""}`.toLowerCase();
+                return !qText || hay.includes(qText);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">No clicks found.</td></tr>`;
+                return;
+            }
+
+            const defaultPay = Number(document.getElementById("customStepPayout")?.value || 100);
+            tbody.innerHTML = filtered.map(c => {
+                const pubId = String(c.publisherId || "");
+                const st = String(c.status || "recorded").toLowerCase();
+                const badgeClass = st === "approved" ? "bg-emerald-100 text-emerald-800"
+                    : st === "rejected" ? "bg-red-100 text-red-800"
+                    : st.includes("step") ? "bg-blue-100 text-blue-800"
+                    : "bg-amber-100 text-amber-800";
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3.5">
+                            <div class="font-mono font-bold text-slate-900">${escapeHtml(c.clickId || c.id)}</div>
+                            <div class="text-[10px] text-slate-400">${escapeHtml(formatDate(c))}</div>
+                        </td>
+                        <td class="p-3.5">
+                            <div class="font-bold text-teal-800">Pub #${escapeHtml(pubId || "-")}</div>
+                            <div class="text-[11px] text-slate-600">Offer #${escapeHtml(c.offerId || "1")}</div>
+                        </td>
+                        <td class="p-3.5 font-mono text-[11px] text-slate-600">
+                            <div>sub1: <strong class="text-slate-800">${escapeHtml(c.sub1 || "Direct")}</strong></div>
+                            <div class="text-[10px] text-slate-400">${escapeHtml(c.utm_source || "")} ${escapeHtml(c.utm_campaign || "")}</div>
+                        </td>
+                        <td class="p-3.5">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${badgeClass}">${escapeHtml(c.status || "recorded")}</span>
+                            ${c.payoutCredited ? `<div class="text-[10px] font-bold text-emerald-700 mt-0.5">Credited: ₹${escapeHtml(c.payoutCredited)}</div>` : ""}
+                        </td>
+                        <td class="p-3.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="window.approveLeadStep('${escapeHtml(c.id)}', '${escapeHtml(pubId)}', 'step_1', 'Lead Approval', ${defaultPay}, true)" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">
+                                    Approve (₹${defaultPay})
+                                </button>
+                                <button type="button" onclick="window.rejectClickItem('${escapeHtml(c.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold cursor-pointer">
+                                    Reject
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        };
+
+        window.approveLeadStep = async function(clickDocId, publisherId, eventId, eventName, stepPayout, isFinalStep) {
+            const payoutNum = Number(stepPayout) || 0;
+            if (!confirm(`Approve "${eventName}" (₹${payoutNum}) for Publisher #${publisherId}?`)) return;
+
+            try {
+                const clickRef = doc(db, "clicks", clickDocId);
+                const clickSnap = await getDoc(clickRef);
+                const existingSteps = (clickSnap.exists() && Array.isArray(clickSnap.data().approvedSteps))
+                    ? clickSnap.data().approvedSteps
+                    : [];
+
+                if (existingSteps.includes(eventId)) {
+                    showToast("Yeh step pehle hi approve ho chuka hai!", true);
+                    return;
+                }
+
+                const updatedSteps = [...existingSteps, eventId];
+                const newStatus = isFinalStep ? "approved" : `step_${updatedSteps.length}_done`;
+
+                await updateDoc(clickRef, {
+                    status: newStatus,
+                    approvedSteps: updatedSteps,
+                    lastApprovedStep: eventName,
+                    payoutCredited: increment(payoutNum),
+                    approvedAt: new Date().toISOString()
+                });
+
+                let toastMsg = `${eventName} Approved! ₹${payoutNum} credited to #${publisherId}`;
+
+                if (publisherId && payoutNum > 0) {
+                    let uQuery = query(collection(db, "users"), where("publisherId", "==", Number(publisherId)));
+                    let uSnap = await getDocs(uQuery);
+                    if (uSnap.empty) {
+                        uQuery = query(collection(db, "users"), where("publisherId", "==", String(publisherId)));
+                        uSnap = await getDocs(uQuery);
+                    }
+
+                    if (!uSnap.empty) {
+                        const pubDoc = uSnap.docs[0];
+                        const pubData = pubDoc.data();
+
+                        await updateDoc(doc(db, "users", pubDoc.id), {
+                            balance: increment(payoutNum),
+                            lifetimeEarnings: increment(payoutNum)
+                        });
+
+                        const uplinePubId = pubData.referredBy;
+                        if (uplinePubId) {
+                            const refCommission = Math.round(payoutNum * 0.10);
+                            if (refCommission > 0) {
+                                let upQuery = query(collection(db, "users"), where("publisherId", "==", Number(uplinePubId)));
+                                let upSnap = await getDocs(upQuery);
+                                if (upSnap.empty) {
+                                    upQuery = query(collection(db, "users"), where("publisherId", "==", String(uplinePubId)));
+                                    upSnap = await getDocs(upQuery);
+                                }
+                                if (!upSnap.empty) {
+                                    await updateDoc(doc(db, "users", upSnap.docs[0].id), {
+                                        balance: increment(refCommission),
+                                        referralEarnings: increment(refCommission),
+                                        lifetimeEarnings: increment(refCommission)
+                                    });
+                                    toastMsg += ` + ₹${refCommission} (10% Ref)`;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                showToast(toastMsg);
+                await Promise.all([loadClicks(), loadUsers()]);
+            } catch (err) {
+                showToast("Error: " + err.message, true);
+            }
+        };
+
+        window.rejectClickItem = async function(clickDocId) {
+            const remark = prompt("Rejection reason (optional):", "Did not meet KPI") ?? "";
+            if (remark === null) return;
+            try {
+                await updateDoc(doc(db, "clicks", clickDocId), {
+                    status: "rejected",
+                    remark: remark.trim(),
+                    rejectedAt: new Date().toISOString()
+                });
+                showToast("Lead marked as rejected.");
+                await loadClicks();
+            } catch (err) {
+                showToast("Error: " + err.message, true);
+            }
+        };
+
+        async function loadProofs() {
+            const snap = await getDocs(collection(db, "leadSubmissions"));
+            allProofs = [];
+            snap.forEach(d => allProofs.push({ id: d.id, ...d.data() }));
+            allProofs.sort((a, b) => getTimeMs(b) - getTimeMs(a));
+            document.getElementById("statProofs").textContent = allProofs.length;
+            renderProofsTable();
+        }
+
+        window.renderProofsTable = function() {
+            const qText = (document.getElementById("proofSearchInput")?.value || "").trim().toLowerCase();
+            const tbody = document.getElementById("adminProofsTableBody");
+            const filtered = allProofs.filter(p => {
+                const hay = `${p.submissionId || p.id} ${p.publisherId || ""} ${p.campaignName || ""} ${p.customerName || ""} ${p.customerPhone || ""} ${p.clickId || ""}`.toLowerCase();
+                return !qText || hay.includes(qText);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">No lead proofs submitted yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                const code = p.submissionId || ("SUB_" + p.id.slice(0, 8).toUpperCase());
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3.5">
+                            <div class="font-mono font-bold text-slate-900">${escapeHtml(code)}</div>
+                            <div class="text-[10px] text-slate-400">${escapeHtml(formatDate(p))}</div>
+                        </td>
+                        <td class="p-3.5">
+                            <div class="font-bold text-teal-800">Pub #${escapeHtml(p.publisherId || "-")} (${escapeHtml(p.publisherName || "")})</div>
+                            <div class="text-[11px] text-slate-700">${escapeHtml(p.campaignName || p.offerId || "-")}</div>
+                        </td>
+                        <td class="p-3.5">
+                            <div class="font-semibold text-slate-800">${escapeHtml(p.customerName || "-")} (${escapeHtml(p.customerPhone || "-")})</div>
+                            <div class="font-mono text-[10px] text-slate-500">Click: ${escapeHtml(p.clickId || "-")}</div>
+                        </td>
+                        <td class="p-3.5">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-800">${escapeHtml(p.status || "submitted")}</span>
+                            ${p.proofUrl ? `<div class="mt-1"><a href="${escapeHtml(p.proofUrl)}" target="_blank" rel="noopener" class="text-teal-700 underline font-bold">View Proof ↗</a></div>` : ""}
+                            ${p.adminRemark ? `<div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(p.adminRemark)}</div>` : ""}
+                        </td>
+                        <td class="p-3.5">
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="window.updateProofStatus('${escapeHtml(p.id)}', 'approved')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Approve</button>
+                                <button type="button" onclick="window.updateProofStatus('${escapeHtml(p.id)}', 'proof_required')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold cursor-pointer">Re-proof</button>
+                                <button type="button" onclick="window.updateProofStatus('${escapeHtml(p.id)}', 'rejected')" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">Reject</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        };
+
+        window.updateProofStatus = async function(proofDocId, nextStatus) {
+            const remark = prompt(`Admin remark for "${nextStatus}" (optional):`, "") ?? "";
+            if (remark === null) return;
+            try {
+                await updateDoc(doc(db, "leadSubmissions", proofDocId), {
+                    status: nextStatus,
+                    adminRemark: remark.trim(),
+                    updatedAt: serverTimestamp()
+                });
+                showToast(`Proof status updated to ${nextStatus}`);
+                await loadProofs();
+            } catch (err) {
+                showToast("Error: " + err.message, true);
+            }
+        };
+
+        async function loadPayouts() {
+            const snap = await getDocs(collection(db, "payouts"));
+            allPayouts = [];
+            let pendingSum = 0;
+            snap.forEach(d => {
+                const item = { id: d.id, ...d.data() };
+                allPayouts.push(item);
+                if (String(item.status || "pending").toLowerCase() === "pending") {
+                    pendingSum += Number(item.amount || 0);
+                }
+            });
+            allPayouts.sort((a, b) => getTimeMs(b) - getTimeMs(a));
+            document.getElementById("statPendingPayouts").textContent = `₹${pendingSum.toLocaleString("en-IN")}`;
+            renderPayoutsTable();
+        }
+
+        function renderPayoutsTable() {
+            const tbody = document.getElementById("adminPayoutsTableBody");
+            if (allPayouts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">No payout requests found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = allPayouts.map(p => {
+                const st = String(p.status || "pending").toLowerCase();
+                const badge = st === "paid" ? "bg-emerald-100 text-emerald-800"
+                    : st === "rejected" ? "bg-red-100 text-red-800"
+                    : "bg-amber-100 text-amber-800";
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3.5">
+                            <div class="font-bold text-teal-800">Pub #${escapeHtml(p.publisherId || "-")}</div>
+                            <div class="text-[10px] text-slate-400">${escapeHtml(formatDate(p))}</div>
+                        </td>
+                        <td class="p-3.5 font-black text-slate-900">₹${Number(p.amount || 0).toLocaleString("en-IN")}</td>
+                        <td class="p-3.5 font-mono text-[11px] text-slate-600 max-w-xs">${escapeHtml(p.method || p.upiId || p.accountNumber || "-")}</td>
+                        <td class="p-3.5">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${badge}">${escapeHtml(p.status || "pending")}</span>
+                            ${p.utrNumber ? `<div class="text-[10px] font-mono text-emerald-700 mt-0.5">UTR: ${escapeHtml(p.utrNumber)}</div>` : ""}
+                        </td>
+                        <td class="p-3.5">
+                            ${st === "pending" ? `
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="window.markPayoutPaid('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Mark Paid</button>
+                                    <button type="button" onclick="window.rejectPayoutRequest('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">Reject &amp; Refund</button>
+                                </div>
+                            ` : `<span class="text-[11px] text-slate-400">Settled</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        window.markPayoutPaid = async function(payoutDocId) {
+            const utr = prompt("Enter Bank / UPI UTR Reference Number:", "");
+            if (utr === null) return;
+            try {
+                await updateDoc(doc(db, "payouts", payoutDocId), {
+                    status: "paid",
+                    utrNumber: utr.trim() || "SETTLED",
+                    paidAt: new Date().toISOString()
+                });
+                showToast("Payout marked as Paid!");
+                await loadPayouts();
+            } catch (err) {
+                showToast("Error: " + err.message, true);
+            }
+        };
+
+        window.rejectPayoutRequest = async function(payoutDocId) {
+            const reason = prompt("Rejection reason (amount will be refunded to wallet):", "Invalid payment details") ?? "";
+            if (reason === null) return;
+            try {
+                const pRef = doc(db, "payouts", payoutDocId);
+                await runTransaction(db, async (tx) => {
+                    const pSnap = await tx.get(pRef);
+                    if (!pSnap.exists()) throw new Error("Payout not found.");
+                    const pData = pSnap.data();
+                    if (String(pData.status || "").toLowerCase() !== "pending") {
+                        throw new Error("Only pending payouts can be rejected.");
+                    }
+                    const amt = Number(pData.amount || 0);
+                    let uDocRef = pData.uid ? doc(db, "users", pData.uid) : null;
+                    if (uDocRef && amt > 0) {
+                        const uSnap = await tx.get(uDocRef);
+                        if (uSnap.exists()) {
+                            tx.update(uDocRef, { balance: Number(uSnap.data().balance || 0) + amt });
+                        }
+                    }
+                    tx.update(pRef, {
+                        status: "rejected",
+                        rejectReason: reason.trim() || "Rejected",
+                        rejectedAt: new Date().toISOString()
+                    });
+                });
+                showToast("Payout rejected and balance refunded!");
+                await Promise.all([loadPayouts(), loadUsers()]);
+            } catch (err) {
+                showToast("Error: " + err.message, true);
+            }
+        };
+
+        async function loadOffers() {
+            const snap = await getDocs(collection(db, "offers"));
+            allOffers = [];
+            snap.forEach(d => allOffers.push({ id: d.id, ...d.data() }));
+            document.getElementById("statOffers").textContent = allOffers.length;
+            renderOffersTable();
+        }
+
+        function renderOffersTable() {
+            const tbody = document.getElementById("adminOffersTableBody");
+            if (allOffers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">No campaigns in "offers" collection.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = allOffers.map(o => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3.5 font-mono font-bold text-slate-600">#${escapeHtml(o.id)}</td>
+                    <td class="p-3.5 font-bold text-slate-900">${escapeHtml(o.name || "Campaign")}</td>
+                    <td class="p-3.5 font-black text-emerald-700">₹${escapeHtml(o.payout || 0)}</td>
+                    <td class="p-3.5 font-mono text-[11px] text-slate-500 max-w-xs truncate">${escapeHtml(o.targetUrl || o.url || "-")}</td>
+                    <td class="p-3.5">
+                        <button type="button" onclick="window.editOfferForm('${escapeHtml(o.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">Edit</button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        window.editOfferForm = function(offerId) {
+            const o = allOffers.find(x => String(x.id) === String(offerId));
+            if (!o) return;
+            document.getElementById("offerDocId").value = o.id;
+            document.getElementById("offerTitleInput").value = o.name || "";
+            document.getElementById("offerPayoutInput").value = o.payout || 0;
+            document.getElementById("offerCategoryInput").value = o.category || "Demat & Trading";
+            document.getElementById("offerTargetUrlInput").value = o.targetUrl || o.url || "";
+        };
+
+        window.saveAdminOffer = async function(e) {
+            e.preventDefault();
+            const oid = document.getElementById("offerDocId").value.trim();
+            const name = document.getElementById("offerTitleInput").value.trim();
+            const payout = Number(document.getElementById("offerPayoutInput").value || 0);
+            const category = document.getElementById("offerCategoryInput").value.trim() || "Financial / CPA";
+            const targetUrl = document.getElementById("offerTargetUrlInput").value.trim();
+
+            if (!oid || !name || !targetUrl) {
+                showToast("Offer ID, Name aur Target URL required hain.", true);
+                return;
+            }
+
+            try {
+                await setDoc(doc(db, "offers", oid), {
+                    name,
+                    payout,
+                    category,
+                    targetUrl,
+                    url: targetUrl,
+                    visibility: "public",
+                    offerStatus: "approved",
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                showToast(`Campaign #${oid} saved!`);
+                await loadOffers();
+            } catch (err) {
+                showToast("Error: " + err.message, true);
+            }
+        };
+
+        window.refreshAdminData = async function() {
+            try {
+                await Promise.all([loadUsers(), loadClicks(), loadProofs(), loadPayouts(), loadOffers()]);
+                showToast("Admin data refreshed!");
+            } catch (err) {
+                showToast("Load error: " + err.message, true);
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", window.refreshAdminData);
+    </script>
+</body>
+</html>
+```[cite: 6, 7, 8, 9]
+
+Ise paste karke GitHub mein **Commit changes** karein aur deployment ke baad page mein `Ctrl + Shift + R` se hard refresh kar lein[cite: 6, 9].
