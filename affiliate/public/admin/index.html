@@ -30,7 +30,16 @@ const firebaseConfig = {
 };
 
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybYbgB8mkWOOawgwfdEhigvB1iZXcigSLQsVKN1QjW0Mz3Q2yHoDAFFvY8zf_uFA1Jjg/exec";
+const AWH_MAILER_URL = "https://script.google.com/macros/s/AKfycbwPzse5Qs_5Qa7nX1itQUnoq3CTBRvf6VbwD_wpN8gOQGTalzXE4QkbVDmodKFtcxeJ/exec";
 
+function triggerEmail(payload) {
+    fetch(AWH_MAILER_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(payload)
+    }).catch(() => {});
+}
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -632,6 +641,19 @@ window.approveLeadStep = async (clickDocId, publisherId, eventId, eventName, ste
 window.rejectClick = async (clickDocId, publisherId) => {
     const remark = prompt(`Reject lead ${clickDocId} for Publisher #${publisherId}?\nEnter Rejection Remark / Reason (Optional):`);
     if (remark === null) return;
+    const clickObj = loadedClicksList.find(x => x.id === clickDocId) || {};
+        const pubObj = allUsersMap[String(publisherId)] || {};
+        const offerObj = allOffersMap[String(clickObj.offerId)] || {};
+        if (pubObj.email && !pubObj.email.endsWith("@awh.in")) {
+            triggerEmail({
+                type: "reject",
+                email: pubObj.email,
+                name: pubObj.name || "Partner",
+                offerName: offerObj.name || ("Offer #" + (clickObj.offerId || "")),
+                clickId: clickObj.clickId || clickDocId,
+                reason: remark.trim() || "Rejected by Admin"
+            });
+        }
 
     try {
         await updateDoc(doc(db, "clicks", clickDocId), {
@@ -722,6 +744,17 @@ window.reviewLeadSubmission = async (docId, newStatus, pubUid, pubId, defaultPay
             adminRemark: remark.trim() || "Proof rejected by Admin",
             updatedAt: serverTimestamp()
         });
+        const pubObj = allUsersMap[String(pubId)] || {};
+        if (pubObj.email && !pubObj.email.endsWith("@awh.in")) {
+            triggerEmail({
+                type: "reject",
+                email: pubObj.email,
+                name: pubObj.name || "Partner",
+                offerName: "Submitted Lead Proof (" + docId + ")",
+                clickId: docId,
+                reason: remark.trim() || "Proof rejected by Admin"
+            });
+        }
         showToast("Lead proof rejected", true);
     }
     loadLeadSubmissions();
