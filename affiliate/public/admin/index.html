@@ -29,7 +29,7 @@
                     <img src="../dashboard/logo.jpg" onerror="this.src='/logo.jpg'" alt="AffiliateWealthHub" class="h-10 w-10 rounded-full object-cover border border-amber-400/60 bg-white shrink-0">
                     <div class="min-w-0">
                         <div class="text-sm font-extrabold text-white tracking-tight truncate">AffiliateWealthHub</div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Network Admin </div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Network Admin • vComm Suite</div>
                     </div>
                 </div>
 
@@ -663,6 +663,27 @@
         let noticesList = [];
         let funnelChartInstance = null;
 
+        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec";
+
+        async function sendNetworkEmail(toEmail, toName, subject, htmlBody) {
+            if (!toEmail || !EMAIL_WEBHOOK_URL || !EMAIL_WEBHOOK_URL.startsWith("http")) return;
+            try {
+                await fetch(EMAIL_WEBHOOK_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain" },
+                    body: JSON.stringify({ toEmail, toName, subject, htmlBody })
+                });
+            } catch (err) {
+                console.error("Email webhook failed:", err);
+            }
+        }
+
+        function findUserByPubId(pubId) {
+            return usersList.find(u => String(u.publisherId) === String(pubId)) || null;
+        }
+
+
         const MODULE_HEADINGS = {
             dashboard: "Network Executive Dashboard",
             offers: "Campaigns & Offer Management",
@@ -1160,8 +1181,27 @@
                                     referralEarnings: increment(refCommission),
                                     lifetimeEarnings: increment(refCommission)
                                 });
+                                const upData = upSnap.docs[0].data();
+                                if (upData?.email) {
+                                    await sendNetworkEmail(
+                                        upData.email,
+                                        upData.name,
+                                        `Referral Bonus Credited • ₹${refCommission}`,
+                                        `<p>Hi ${esc(upData.name || "Partner")},</p><p>You earned <strong>₹${refCommission}</strong> (10% referral commission) from your referred partner <strong>#${esc(publisherId)}</strong>.</p>`
+                                    );
+                                }
                             }
                         }
+                    }
+
+                    if (pubData?.email) {
+                        const offerTitle = offersMap[String(clickData.offerId || "")]?.name || `Offer #${clickData.offerId || "1"}`;
+                        await sendNetworkEmail(
+                            pubData.email,
+                            pubData.name,
+                            `Lead Approved • ₹${payoutNum} Credited (${offerTitle})`,
+                            `<p>Hi ${esc(pubData.name || "Partner")},</p><p>Your conversion for <strong>${esc(offerTitle)}</strong> (Click ID: <code>${esc(clickData.clickId || clickDocId)}</code>) has been approved.</p><p>Credited Amount: <strong>₹${payoutNum}</strong></p>`
+                        );
                     }
                 }
             }
@@ -1210,11 +1250,21 @@
             const remark = prompt("Rejection remark:", "Did not meet advertiser KPI");
             if (remark === null) return;
             try {
+                const cObj = clicksList.find(x => x.id === clickDocId) || {};
                 await updateDoc(doc(db, "clicks", clickDocId), {
                     status: "rejected",
                     remark: remark.trim(),
                     rejectedAt: new Date().toISOString()
                 });
+                const pubObj = findUserByPubId(cObj.publisherId);
+                if (pubObj?.email) {
+                    await sendNetworkEmail(
+                        pubObj.email,
+                        pubObj.name,
+                        `Lead Status Update • Rejected (${cObj.clickId || clickDocId})`,
+                        `<p>Hi ${esc(pubObj.name || "Partner")},</p><p>Your lead (Click ID: <code>${esc(cObj.clickId || clickDocId)}</code>) was marked as <strong>Rejected</strong>.</p><p>Remark: ${esc(remark.trim() || "Did not meet KPI")}</p>`
+                    );
+                }
                 toast("Lead rejected.");
                 await loadClicks();
                 refreshDashboardAndReports();
@@ -1269,7 +1319,17 @@
             const remark = prompt(`Remark for "${status}":`, "");
             if (remark === null) return;
             try {
+                const prObj = proofsList.find(x => x.id === id) || {};
                 await updateDoc(doc(db, "leadSubmissions", id), { status, adminRemark: remark.trim(), updatedAt: serverTimestamp() });
+                const pubObj = findUserByPubId(prObj.publisherId);
+                if (pubObj?.email) {
+                    await sendNetworkEmail(
+                        pubObj.email,
+                        pubObj.name,
+                        `Lead Proof Update • ${status.toUpperCase()} (${prObj.submissionId || id})`,
+                        `<p>Hi ${esc(pubObj.name || "Partner")},</p><p>Your submitted proof for <strong>${esc(prObj.campaignName || "Campaign")}</strong> is now <strong>${esc(status.toUpperCase())}</strong>.</p>${remark.trim() ? `<p>Admin Remark: ${esc(remark.trim())}</p>` : ""}`
+                    );
+                }
                 toast(`Proof updated to ${status}`);
                 await loadProofs();
                 refreshDashboardAndReports();
@@ -1397,14 +1457,25 @@
             const utr = prompt("Enter Bank / UPI UTR Number:", "");
             if (utr === null) return;
             const receipt = prompt("Receipt URL (optional):", "") ?? "";
+            const cleanUtr = utr.trim() || "SETTLED";
             try {
+                const pObj = payoutsList.find(x => x.id === pid) || {};
                 await updateDoc(doc(db, "payouts", pid), {
                     status: "paid",
-                    utrNumber: utr.trim() || "SETTLED",
+                    utrNumber: cleanUtr,
                     paymentProofUrl: receipt.trim(),
                     paidAt: new Date().toISOString()
                 });
-                toast("Payout settled!");
+                const pubObj = findUserByPubId(pObj.publisherId);
+                if (pubObj?.email) {
+                    await sendNetworkEmail(
+                        pubObj.email,
+                        pubObj.name,
+                        `Payment Sent • ₹${Number(pObj.amount || 0)} (UTR: ${cleanUtr})`,
+                        `<p>Hi ${esc(pubObj.name || "Partner")},</p><p>Your payout request of <strong>₹${Number(pObj.amount || 0)}</strong> has been settled and transferred.</p><p><strong>UTR Reference:</strong> ${esc(cleanUtr)}</p>${receipt.trim() ? `<p><a href="${esc(receipt.trim())}">View Payment Receipt</a></p>` : ""}`
+                    );
+                }
+                toast("Payout settled & email sent!");
                 await loadPayouts();
                 refreshDashboardAndReports();
             } catch (err) {
@@ -1430,6 +1501,16 @@
                     }
                     tx.update(pRef, { status: "rejected", rejectReason: reason.trim(), rejectedAt: new Date().toISOString() });
                 });
+                const pObj = payoutsList.find(x => x.id === pid) || {};
+                const pubObj = findUserByPubId(pObj.publisherId);
+                if (pubObj?.email) {
+                    await sendNetworkEmail(
+                        pubObj.email,
+                        pubObj.name,
+                        `Payout Request Rejected & Refunded • ₹${Number(pObj.amount || 0)}`,
+                        `<p>Hi ${esc(pubObj.name || "Partner")},</p><p>Your withdrawal request of <strong>₹${Number(pObj.amount || 0)}</strong> was rejected and refunded back to your wallet.</p><p>Reason: ${esc(reason.trim() || "Invalid payment details")}</p>`
+                    );
+                }
                 toast("Rejected & refunded!");
                 await Promise.all([loadPayouts(), loadUsers()]);
                 refreshDashboardAndReports();
