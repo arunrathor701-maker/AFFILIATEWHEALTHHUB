@@ -148,7 +148,7 @@ footer{border-color:var(--awh-line)!important;color:#8490a5!important;padding-bo
   .awh-mobile-backdrop{display:block;position:fixed;inset:0;z-index:70;background:rgba(10,19,43,.48);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
   .awh-mobile-backdrop.awh-visible{opacity:1;visibility:visible}
   .flex-1.flex.flex-col.overflow-y-auto{width:100%;min-width:0;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
-  header{min-height:68px!important;padding:11px 14px!important;gap:10px}
+  header{min-height:62px!important;padding:10px 12px!important;gap:8px;overflow:visible!important}
   header h1{font-size:14px!important}
   header p{font-size:10px!important}
   header .text-right.bg-gray-50{padding:6px 8px!important}
@@ -1369,9 +1369,26 @@ let cachedNotifications = [];
 let totalPaidOutCache = 0;
 let lifetimeApprovedCache = 0;
 
-window.toggleNotificationsPanel = function() {
+window.toggleNotificationsPanel = function(e) {
+    if (e) e.stopPropagation();
     const panel = document.getElementById('notifDropdownPanel');
-    if (panel) panel.classList.toggle('hidden');
+    const backdrop = document.getElementById('notifBackdrop');
+    if (!panel) return;
+    const isHidden = panel.classList.contains('hidden');
+    if (isHidden) {
+        panel.classList.remove('hidden');
+        if (backdrop) backdrop.classList.remove('hidden');
+    } else {
+        panel.classList.add('hidden');
+        if (backdrop) backdrop.classList.add('hidden');
+    }
+};
+
+window.closeNotificationsPanel = function() {
+    const panel = document.getElementById('notifDropdownPanel');
+    const backdrop = document.getElementById('notifBackdrop');
+    if (panel) panel.classList.add('hidden');
+    if (backdrop) backdrop.classList.add('hidden');
 };
 
 window.markAllNotificationsRead = function() {
@@ -1380,14 +1397,6 @@ window.markAllNotificationsRead = function() {
     if (badge) badge.classList.add('hidden');
     showToast("All notifications marked as read");
 };
-
-document.addEventListener('click', (e) => {
-    const wrapper = document.getElementById('awhNotifWrapper');
-    const panel = document.getElementById('notifDropdownPanel');
-    if (wrapper && panel && !wrapper.contains(e.target)) {
-        panel.classList.add('hidden');
-    }
-});
 
 function refreshDashboardAndNotifications() {
     let pendingCount = 0;
@@ -1781,44 +1790,50 @@ document.addEventListener('DOMContentLoaded', initDashboard);
 
 <!-- Main Content -->
 <div class="flex-1 flex flex-col overflow-y-auto">
-<header class="bg-white border-b border-gray-200 px-6 md:px-8 py-4 flex items-center justify-between sticky top-0 z-10">
-<button type="button" class="awh-menu-btn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" onclick="window.awhToggleMenu()">☰</button>
-<div class="min-w-0">
-<h1 class="text-base sm:text-lg font-extrabold text-gray-900 tracking-tight">Partner Dashboard</h1>
-<p class="text-xs text-gray-500">Welcome back, <span class="pubNameDisplay font-bold text-gray-800">Arun Rathore</span></p>
-</div>
-<div class="flex items-center gap-2.5 sm:gap-3">
-  <!-- Module 6: Interactive Notifications Bell Center -->
-  <div class="relative" id="awhNotifWrapper">
-    <button type="button" onclick="toggleNotificationsPanel()" aria-label="Notifications" class="relative w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-      <span id="notifUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] flex items-center justify-center shadow">0</span>
-    </button>
-    <!-- Dropdown Panel -->
-    <div id="notifDropdownPanel" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 overflow-hidden">
-      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
-        <div>
-          <h4 class="text-xs font-extrabold tracking-wide">Notifications &amp; Updates</h4>
-          <p class="text-[10px] text-slate-300">Lead status, payouts &amp; live campaigns</p>
-        </div>
-        <button type="button" onclick="markAllNotificationsRead()" class="text-[10px] font-bold text-amber-400 hover:underline cursor-pointer">Mark all read</button>
-      </div>
-      <div id="notifListBody" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
-        <div class="p-6 text-center text-slate-400 text-xs">Loading live updates...</div>
-      </div>
+<header class="bg-white border-b border-gray-200 px-3.5 sm:px-6 md:px-8 py-3 flex items-center justify-between gap-2 sticky top-0 z-30">
+  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+    <button type="button" class="awh-menu-btn shrink-0" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" onclick="window.awhToggleMenu()">☰</button>
+    <div class="min-w-0">
+      <h1 class="text-sm sm:text-lg font-extrabold text-gray-900 tracking-tight truncate leading-tight">Partner Dashboard</h1>
+      <p class="text-[11px] text-gray-500 truncate mt-0.5">Hi, <span class="pubNameDisplay font-bold text-gray-800">Arun Rathore</span></p>
     </div>
   </div>
 
-  <span class="hidden sm:inline-flex items-center gap-1.5 bg-amber-50 border border-amber-300/80 text-amber-900 px-3 py-1.5 rounded-xl text-[11px] font-extrabold">
-    <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Verified Partner
-  </span>
+  <div class="flex items-center gap-2 shrink-0">
+    <!-- Module 6: Interactive Notifications Bell Button -->
+    <button type="button" id="awhNotifBellBtn" onclick="toggleNotificationsPanel(event)" aria-label="Notifications" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer shrink-0">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      <span id="notifUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-amber-500 text-slate-950 font-black text-[9px] flex items-center justify-center shadow">0</span>
+    </button>
 
-  <div class="text-right bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
-    <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Publisher ID</span>
-    <span id="pubIdDisplay" class="font-extrabold text-teal-800 font-mono text-xs sm:text-sm">#662</span>
+    <span class="hidden md:inline-flex items-center gap-1.5 bg-amber-50 border border-amber-300/80 text-amber-900 px-3 py-1.5 rounded-xl text-[11px] font-extrabold">
+      <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Verified Partner
+    </span>
+
+    <div class="text-right bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl shrink-0">
+      <span class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider leading-none">PUB ID</span>
+      <span id="pubIdDisplay" class="font-extrabold text-teal-800 font-mono text-xs sm:text-sm leading-tight block mt-0.5">#662</span>
+    </div>
+  </div>
+</header>
+
+<!-- Floating Notifications Drawer (Outside header stacking context so it NEVER clips or hides behind cards!) -->
+<div id="notifBackdrop" onclick="closeNotificationsPanel()" class="hidden fixed inset-0 bg-slate-900/30 z-[85]"></div>
+<div id="notifDropdownPanel" class="hidden fixed top-16 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-2xl z-[90] overflow-hidden">
+  <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+    <div>
+      <h4 class="text-xs font-extrabold tracking-wide">Notifications &amp; Updates</h4>
+      <p class="text-[10px] text-slate-300">Lead updates, payouts &amp; announcements</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="markAllNotificationsRead()" class="text-[10px] font-bold text-amber-400 hover:underline cursor-pointer">Mark read</button>
+      <button type="button" onclick="closeNotificationsPanel()" class="text-slate-300 hover:text-white font-bold text-base leading-none cursor-pointer">&times;</button>
+    </div>
+  </div>
+  <div id="notifListBody" class="max-h-[65vh] overflow-y-auto divide-y divide-slate-100 text-xs">
+    <div class="p-6 text-center text-slate-400 text-xs">Loading live updates...</div>
   </div>
 </div>
-</header>
 
 <main class="p-4 md:p-8 space-y-6 max-w-7xl mx-auto w-full flex-1">
 <div class="md:hidden flex items-center justify-between bg-white p-4 rounded-xl border border-gray-200 shadow-sm mb-4">
