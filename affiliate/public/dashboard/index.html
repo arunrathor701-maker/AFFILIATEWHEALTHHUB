@@ -198,6 +198,9 @@ try {
 }
 
 let currentBalance = 0;
+let savedPaymentProfile = {};
+let savedPostbackUrl = "";
+let rawClicksList = [];
 let cachedClicks = [];
 let cachedPayouts = [];
 let allOffersMap = {};
@@ -308,10 +311,26 @@ function setupRealtimeListeners() {
             const data = docSnap.data();
             currentBalance = Number(data.balance || 0);
             const refEarned = Number(data.referralEarnings || 0);
+            savedPaymentProfile = data.paymentProfile || {};
+            savedPostbackUrl = data.postbackUrl || "";
+
             safeSetText('walletBalance', `₹${currentBalance.toLocaleString('en-IN')}`);
             safeSetText('totalEarnings', `₹${currentBalance.toLocaleString('en-IN')}`);
             safeSetText('modalAvailBal', `₹${currentBalance.toLocaleString('en-IN')}`);
             safeSetText('refTotalEarnings', `₹${refEarned.toLocaleString('en-IN')}`);
+
+            // Populate Saved Bank/UPI fields in Profile tab
+            if (document.getElementById('profHolderName')) document.getElementById('profHolderName').value = savedPaymentProfile.holderName || data.name || '';
+            if (document.getElementById('profMobile')) document.getElementById('profMobile').value = savedPaymentProfile.mobile || (data.phone || '').replace('+91', '');
+            if (document.getElementById('profAccNo')) document.getElementById('profAccNo').value = savedPaymentProfile.accountNumber || '';
+            if (document.getElementById('profIfsc')) document.getElementById('profIfsc').value = savedPaymentProfile.ifscCode || '';
+            if (document.getElementById('profUpi')) document.getElementById('profUpi').value = savedPaymentProfile.upiId || '';
+            if (document.getElementById('profPan')) document.getElementById('profPan').value = savedPaymentProfile.panNumber || '';
+
+            // Populate S2S Postback input
+            if (document.getElementById('publisherPostbackInput')) {
+                document.getElementById('publisherPostbackInput').value = savedPostbackUrl;
+            }
         }
     });
 
@@ -397,16 +416,13 @@ function setupRealtimeListeners() {
             `);
         });
 
+        rawClicksList = rawDocs;
         const crRate = totalClicks > 0 ? ((approvedCount / totalClicks) * 100).toFixed(1) : "0.0";
         safeSetText('totalClicksDisplay', totalClicks);
         safeSetText('totalConvDisplay', approvedCount);
         safeSetText('conversionRateDisplay', `${crRate}%`);
 
-        const clicksBody = document.getElementById('clicksTableBody');
-        if (clicksBody) {
-            clicksBody.innerHTML = clicksListHtml.join('') || `<tr><td colspan="11" class="p-8 text-center text-gray-400 text-xs">No clicks or conversions recorded yet.</td></tr>`;
-        }
-
+        window.renderFilteredReports();
         updateChart(totalClicks, approvedCount);
     });
 
@@ -473,11 +489,121 @@ function setupRealtimeListeners() {
     });
 }
 
-window.filterPartnerReports = function(term) {
-    const q = term.toLowerCase();
-    document.querySelectorAll('.report-row').forEach(row => {
-        row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+window.renderFilteredReports = function() {
+    const dateRange = document.getElementById('reportDateFilter')?.value || 'all';
+    const searchQ = (document.getElementById('reportSearchInput')?.value || '').toLowerCase();
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const sevenDaysAgo = startOfToday - (6 * 24 * 60 * 60 * 1000);
+    const thirtyDaysAgo = startOfToday - (29 * 24 * 60 * 60 * 1000);
+
+    const sub1Stats = {};
+    const filteredRows = [];
+    cachedClicks = [];
+
+    rawClicksList.forEach((data) => {
+        const ts = data.createdAt ? (data.createdAt.seconds ? data.createdAt.seconds * 1000 : new Date(data.createdAt).getTime()) : 0;
+        if (dateRange === 'today' && ts < startOfToday) return;
+        if (dateRange === '7d' && ts < sevenDaysAgo) return;
+        if (dateRange === '30d' && ts < thirtyDaysAgo) return;
+
+        const status = (data.status || "recorded").toLowerCase();
+        const isApproved = status === "approved";
+        const isPartial = status.includes("step") || status.includes("partial");
+        const isRejected = status === "rejected";
+
+        const dateStr = ts ? new Date(ts).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'N/A';
+        const sysClickId = data.clickId || data.id;
+        const custClickId = data.customClickId || data.click_id || '-';
+        const s1 = data.sub1 || 'Direct';
+        const s2 = data.sub2 || '-';
+        const s3 = data.sub3 || '-';
+        const payoutVal = Number(data.payoutCredited || 0);
+
+        const rowSearchStr = `${dateStr} ${sysClickId} ${custClickId} offer #${data.offerId} ${s1} ${s2} ${s3} ${data.customerName || ''} ${data.customerPhone || ''} ${data.customerPan || ''} ${status}`.toLowerCase();
+        if (searchQ && !rowSearchStr.includes(searchQ)) return;
+
+        // Aggregate Sub-1 Stats
+        if (!sub1Stats[s1]) sub1Stats[s1] = { clicks: 0, approved: 0, rejected: 0, earnings: 0 };
+        sub1Stats[s1].clicks++;
+        if (isApproved || isPartial) {
+            sub1Stats[s1].approved++;
+            sub1Stats[s1].earnings += payoutVal;
+        } else if (isRejected) {
+            sub1Stats[s1].rejected++;
+        }
+
+        let badgeClass = 'bg-yellow-100 text-yellow-800';
+        if (isApproved) badgeClass = 'bg-green-600 text-white';
+        else if (isPartial) badgeClass = 'bg-blue-600 text-white';
+        if (isRejected) badgeClass = 'bg-red-600 text-white';
+
+        cachedClicks.push({
+            Date: dateStr,
+            SystemClickID: sysClickId,
+            CustomClickID: custClickId,
+            Offer: `Offer #${data.offerId || '1'}`,
+            Sub1: s1,
+            Sub2: s2,
+            Sub3: s3,
+            CustomerName: data.customerName || '-',
+            Mobile: data.customerPhone || '-',
+            PAN: data.customerPan || '-',
+            Status: data.status || 'Recorded',
+            PayoutCredited: payoutVal,
+            Remark: data.remark || '-'
+        });
+
+        const remarkHtml = (isRejected && data.remark)
+            ? `<div class="text-[10px] text-red-600 font-semibold mt-0.5 max-w-[140px] truncate" title="${escapeAttr(data.remark)}">${escapeHtml(data.remark)}</div>`
+            : ((isApproved || isPartial) && data.lastApprovedStep ? `<div class="text-[10px] text-green-700 font-semibold mt-0.5">✓ ${escapeHtml(data.lastApprovedStep)} (₹${payoutVal})</div>` : '');
+
+        filteredRows.push(`
+            <tr class="border-b border-gray-100 hover:bg-gray-50 whitespace-nowrap report-row transition">
+                <td class="p-3.5 text-xs text-gray-600">${dateStr}</td>
+                <td class="p-3.5 text-xs font-mono text-gray-500">${escapeHtml(sysClickId)}</td>
+                <td class="p-3.5 text-xs font-mono text-indigo-600 font-semibold">${escapeHtml(custClickId)}</td>
+                <td class="p-3.5 text-xs font-bold text-gray-900">Offer #${escapeHtml(data.offerId || '1')}</td>
+                <td class="p-3.5 text-xs font-mono font-bold text-blue-600">${escapeHtml(s1)}</td>
+                <td class="p-3.5 text-xs font-mono text-gray-700">${escapeHtml(s2)}</td>
+                <td class="p-3.5 text-xs font-mono text-gray-700">${escapeHtml(s3)}</td>
+                <td class="p-3.5 text-xs font-semibold text-gray-800">${escapeHtml(data.customerName || '-')}</td>
+                <td class="p-3.5 text-xs font-mono text-gray-600">${escapeHtml(data.customerPhone || '-')}</td>
+                <td class="p-3.5 text-xs font-mono uppercase text-indigo-600">${escapeHtml(data.customerPan || '-')}</td>
+                <td class="p-3.5 text-xs">
+                    <span class="px-2.5 py-1 ${badgeClass} rounded-md text-[10px] font-bold uppercase tracking-wide">${escapeHtml(data.status || 'Recorded')}</span>
+                    ${remarkHtml}
+                </td>
+            </tr>
+        `);
     });
+
+    const clicksBody = document.getElementById('clicksTableBody');
+    if (clicksBody) {
+        clicksBody.innerHTML = filteredRows.join('') || `<tr><td colspan="11" class="p-8 text-center text-gray-400 text-xs">No clicks or conversions found for selected filter.</td></tr>`;
+    }
+
+    const sub1Body = document.getElementById('sub1SummaryTableBody');
+    if (sub1Body) {
+        const subEntries = Object.entries(sub1Stats).sort((a, b) => b[1].clicks - a[1].clicks);
+        sub1Body.innerHTML = subEntries.map(([tag, st]) => {
+            const cr = st.clicks > 0 ? ((st.approved / st.clicks) * 100).toFixed(1) : '0.0';
+            return `
+                <tr class="border-b border-gray-100 hover:bg-gray-50 text-xs">
+                    <td class="p-3.5 font-mono font-bold text-blue-600">${escapeHtml(tag)}</td>
+                    <td class="p-3.5 font-bold text-gray-800">${st.clicks}</td>
+                    <td class="p-3.5 font-bold text-green-600">${st.approved}</td>
+                    <td class="p-3.5 font-semibold text-red-500">${st.rejected}</td>
+                    <td class="p-3.5 font-semibold text-indigo-600">${cr}%</td>
+                    <td class="p-3.5 font-extrabold text-green-700">₹${st.earnings.toLocaleString('en-IN')}</td>
+                </tr>
+            `;
+        }).join('') || `<tr><td colspan="6" class="p-6 text-center text-gray-400 text-xs">No Sub-ID traffic recorded yet.</td></tr>`;
+    }
+};
+
+window.filterPartnerReports = function() {
+    window.renderFilteredReports();
 };
 
 function loadMyReferrals() {
@@ -667,6 +793,25 @@ window.updateGeneratedTrackingLink = function() {
 
     const urlBox = document.getElementById('detTrackingUrl');
     if (urlBox) urlBox.value = url;
+
+    const o = allOffersMap[activeOfferId] || {};
+    const pitchBox = document.getElementById('detMarketingPitch');
+    if (pitchBox) {
+        const cleanDesc = (o.rawDesc || o.description || 'Complete fast online KYC and activation in 5 minutes.').split('\n')[0];
+        pitchBox.value = `🔥 *${o.name || 'Special Financial Offer'}* 🔥\n\n✅ ${cleanDesc}\n✅ 100% Digital & Paperless Process\n✅ Instant Approval & Zero Hidden Charges\n\n👇 *Apply Now via Official Link:*\n${url}\n\n_(Complete full KYC immediately after clicking for instant verification)_`;
+    }
+};
+
+window.copyMarketingPitch = function() {
+    const pitchBox = document.getElementById('detMarketingPitch');
+    if (!pitchBox || !pitchBox.value) return;
+    navigator.clipboard.writeText(pitchBox.value).then(() => {
+        showToast("WhatsApp promotional pitch & link copied!");
+    }).catch(() => {
+        pitchBox.select();
+        document.execCommand("copy");
+        showToast("WhatsApp promotional pitch & link copied!");
+    });
 };
 
 window.copyDetailTrackingUrl = function() {
@@ -709,8 +854,11 @@ window.openPayoutModal = () => {
         return;
     }
     document.getElementById('withdrawAmount').value = currentBalance;
-    if (currentUser.name) document.getElementById('withdrawHolderName').value = currentUser.name;
-    if (currentUser.phone) document.getElementById('withdrawMobile').value = currentUser.phone.replace('+91', '');
+    document.getElementById('withdrawHolderName').value = savedPaymentProfile.holderName || currentUser.name || '';
+    document.getElementById('withdrawMobile').value = savedPaymentProfile.mobile || (currentUser.phone || '').replace('+91', '');
+    document.getElementById('withdrawAccNo').value = savedPaymentProfile.accountNumber || '';
+    document.getElementById('withdrawIfsc').value = savedPaymentProfile.ifscCode || '';
+    document.getElementById('withdrawUpi').value = savedPaymentProfile.upiId || '';
     document.getElementById('payoutModal').classList.remove('hidden');
 };
 
@@ -908,6 +1056,47 @@ window.saveProfile = async (e) => {
     }
 };
 
+window.savePaymentDetails = async (e) => {
+    e.preventDefault();
+    if (!currentUser?.uid) return;
+    const profileObj = {
+        holderName: document.getElementById('profHolderName')?.value.trim() || '',
+        mobile: document.getElementById('profMobile')?.value.trim() || '',
+        accountNumber: document.getElementById('profAccNo')?.value.trim() || '',
+        ifscCode: document.getElementById('profIfsc')?.value.trim().toUpperCase() || '',
+        upiId: document.getElementById('profUpi')?.value.trim() || '',
+        panNumber: document.getElementById('profPan')?.value.trim().toUpperCase() || '',
+        updatedAt: new Date().toISOString()
+    };
+    try {
+        await updateDoc(doc(db, "users", currentUser.uid), { paymentProfile: profileObj });
+        savedPaymentProfile = profileObj;
+        showToast("Bank & UPI details saved! They will auto-fill on withdrawal.");
+    } catch (err) {
+        showToast("Error saving payment profile: " + err.message, true);
+    }
+};
+
+window.savePostbackSettings = async (e) => {
+    e.preventDefault();
+    if (!currentUser?.uid) return;
+    const urlVal = document.getElementById('publisherPostbackInput')?.value.trim() || '';
+    if (urlVal && !urlVal.startsWith('http://') && !urlVal.startsWith('https://')) {
+        showToast("Please enter a valid http:// or https:// Postback URL.", true);
+        return;
+    }
+    try {
+        await updateDoc(doc(db, "users", currentUser.uid), {
+            postbackUrl: urlVal,
+            postbackUpdatedAt: new Date().toISOString()
+        });
+        savedPostbackUrl = urlVal;
+        showToast(urlVal ? "S2S Postback URL saved successfully!" : "S2S Postback URL cleared.");
+    } catch (err) {
+        showToast("Error saving postback URL: " + err.message, true);
+    }
+};
+
 window.logout = () => {
     localStorage.removeItem("awh_user");
     signOut(auth).then(() => window.location.href = "/affiliate/public/login/index.html");
@@ -1050,6 +1239,10 @@ document.addEventListener('DOMContentLoaded', initDashboard);
 <button type="button" onclick="switchTab('tab-referrals', this)" class="nav-link w-full flex items-center space-x-3 px-3.5 py-2.5 text-gray-600 hover:bg-gray-100 rounded-xl transition text-left cursor-pointer">
 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
 <span>Refer & Earn (10%)</span>
+</button>
+<button type="button" onclick="switchTab('tab-postback', this)" class="nav-link w-full flex items-center space-x-3 px-3.5 py-2.5 text-gray-600 hover:bg-gray-100 rounded-xl transition text-left cursor-pointer">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+<span>Postback &amp; API</span>
 </button>
 <button type="button" onclick="switchTab('tab-profile', this)" class="nav-link w-full flex items-center space-x-3 px-3.5 py-2.5 text-gray-600 hover:bg-gray-100 rounded-xl transition text-left cursor-pointer">
 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -1269,6 +1462,17 @@ document.addEventListener('DOMContentLoaded', initDashboard);
                 </div>
             </div>
 
+            <!-- Ready-Made Marketing Pitch & Creatives -->
+            <div class="space-y-2.5 border-t border-gray-100 pt-5">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-extrabold text-gray-700 uppercase">📢 Ready-Made WhatsApp / Telegram Promotional Pitch</label>
+                    <button type="button" onclick="copyMarketingPitch()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-1.5 rounded-lg text-[11px] font-bold shadow-sm transition cursor-pointer">
+                        Copy Pitch + Link
+                    </button>
+                </div>
+                <textarea id="detMarketingPitch" rows="5" readonly class="w-full bg-green-50/40 border border-green-200 rounded-xl p-3.5 text-xs text-gray-800 leading-relaxed outline-none"></textarea>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-gray-100 pt-5 text-xs">
                 <div>
                     <h4 class="font-extrabold text-gray-900 uppercase mb-1.5">Allowed Geo & Payout Terms</h4>
@@ -1304,15 +1508,42 @@ document.addEventListener('DOMContentLoaded', initDashboard);
 <div id="tab-clicks" class="tab-content hidden space-y-6">
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 <div>
-<h2 class="font-extrabold text-base text-gray-900">Conversion & Click Reports</h2>
+<h2 class="font-extrabold text-base text-gray-900">Conversion &amp; Click Reports</h2>
 <p class="text-xs text-gray-500">Track System Click ID, Sub-IDs, Customer Details, and step-wise approval status.</p>
 </div>
-<div class="flex items-center gap-2">
-<input type="text" onkeyup="filterPartnerReports(this.value)" placeholder="Filter Sub1, Sub2, Click ID, Name..." class="border border-gray-300 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500 bg-white w-48 sm:w-64">
+<div class="flex flex-wrap items-center gap-2">
+<select id="reportDateFilter" onchange="renderFilteredReports()" class="border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-blue-500">
+    <option value="all">All Time</option>
+    <option value="today">Today</option>
+    <option value="7d">Last 7 Days</option>
+    <option value="30d">Last 30 Days</option>
+</select>
+<input type="text" id="reportSearchInput" onkeyup="filterPartnerReports()" placeholder="Filter Sub1, Sub2, Click ID, Name..." class="border border-gray-300 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500 bg-white w-48 sm:w-60">
 <button type="button" onclick="exportCSV('clicks_report.csv', cachedClicks)" class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer whitespace-nowrap">
 Export CSV
 </button>
 </div>
+</div>
+
+<!-- Sub-1 Source Performance Breakdown -->
+<div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
+<div class="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+    <h3 class="font-extrabold text-xs text-gray-900 uppercase tracking-wider">📊 Sub-ID (sub1) Performance Breakdown</h3>
+    <span class="text-[11px] text-gray-400 font-semibold">Team &amp; Traffic Source Analytics</span>
+</div>
+<table class="w-full text-left text-xs">
+<thead>
+<tr class="border-b border-gray-200 bg-gray-50 text-gray-500 font-extrabold uppercase text-[10px]">
+<th class="p-3.5">Sub-ID 1 Tag</th>
+<th class="p-3.5">Clicks</th>
+<th class="p-3.5">Approved</th>
+<th class="p-3.5">Rejected</th>
+<th class="p-3.5">Approval %</th>
+<th class="p-3.5">Total Earned</th>
+</tr>
+</thead>
+<tbody id="sub1SummaryTableBody"></tbody>
+</table>
 </div>
 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
 <table class="w-full text-left text-xs">
@@ -1445,8 +1676,36 @@ Export CSV
     </div>
 </div>
 
-<!-- 7. PROFILE -->
-<div id="tab-profile" class="tab-content hidden max-w-xl">
+<!-- 6B. POSTBACK & API -->
+<div id="tab-postback" class="tab-content hidden max-w-2xl space-y-5">
+<div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+<div class="border-b border-gray-100 pb-3">
+    <h2 class="font-extrabold text-base text-gray-900">S2S Postback URL Integration</h2>
+    <p class="text-xs text-gray-500 mt-1">Configure your server-to-server postback URL to receive real-time conversion callbacks in your tracker (Trackier, Voluum, Binom, or Custom Webhook).</p>
+</div>
+<form onsubmit="savePostbackSettings(event)" class="space-y-4 text-xs">
+    <div>
+        <label class="block font-bold text-gray-600 mb-1.5 uppercase text-[11px]">Global Conversion Postback URL</label>
+        <input type="url" id="publisherPostbackInput" placeholder="https://your-tracker.com/postback?click_id={click_id}&payout={payout}&status={status}" class="w-full border border-gray-300 p-3 rounded-xl font-mono text-xs outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-1.5">
+        <p class="font-extrabold text-blue-900 text-[11px] uppercase">Supported Dynamic Macros:</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[11px] text-blue-800 pt-1">
+            <div><strong>{click_id}</strong> — Custom Click ID</div>
+            <div><strong>{sys_click_id}</strong> — System ID</div>
+            <div><strong>{payout}</strong> — Credited INR</div>
+            <div><strong>{offer_id}</strong> — Campaign ID</div>
+            <div><strong>{sub1}</strong> — Sub-Affiliate 1</div>
+            <div><strong>{status}</strong> — approved</div>
+        </div>
+    </div>
+    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Save Postback URL</button>
+</form>
+</div>
+</div>
+
+<!-- 7. PROFILE & SAVED BANK/UPI -->
+<div id="tab-profile" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
 <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
 <h2 class="font-extrabold text-base border-b border-gray-100 pb-3 text-gray-900">Publisher Profile Details</h2>
 <form onsubmit="saveProfile(event)" class="space-y-4 text-xs">
@@ -1462,7 +1721,47 @@ Export CSV
 <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Email Address</label>
 <input type="email" id="profileEmail" class="w-full border border-gray-200 p-3 rounded-xl bg-gray-100 text-gray-500 cursor-not-allowed" readonly>
 </div>
-<button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Save Changes</button>
+<button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Save Profile</button>
+</form>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+<div class="border-b border-gray-100 pb-3">
+    <h2 class="font-extrabold text-base text-gray-900">Saved Bank &amp; UPI Payout Profile</h2>
+    <p class="text-[11px] text-gray-500 mt-0.5">Save once to auto-fill details on every withdrawal request.</p>
+</div>
+<form onsubmit="savePaymentDetails(event)" class="space-y-3.5 text-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Account Holder Name *</label>
+            <input type="text" id="profHolderName" required placeholder="Name as per Bank" class="w-full border border-gray-300 p-2.5 rounded-xl font-semibold">
+        </div>
+        <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Mobile Number *</label>
+            <input type="tel" id="profMobile" maxlength="10" required placeholder="10-digit mobile" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono">
+        </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">Bank Account Number</label>
+            <input type="text" id="profAccNo" placeholder="e.g. 123456789012" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono">
+        </div>
+        <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">IFSC Code</label>
+            <input type="text" id="profIfsc" placeholder="e.g. SBIN0001234" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono uppercase">
+        </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">UPI ID (PhonePe / GPay)</label>
+            <input type="text" id="profUpi" placeholder="e.g. name@ybl" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono">
+        </div>
+        <div>
+            <label class="block font-bold text-gray-500 mb-1 uppercase text-[11px]">PAN Number (Optional)</label>
+            <input type="text" id="profPan" maxlength="10" placeholder="ABCDE1234F" class="w-full border border-gray-300 p-2.5 rounded-xl font-mono uppercase">
+        </div>
+    </div>
+    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-xl font-bold transition cursor-pointer shadow-sm">Save Payment Profile</button>
 </form>
 </div>
 </div>
