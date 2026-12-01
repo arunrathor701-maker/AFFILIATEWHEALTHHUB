@@ -174,6 +174,16 @@ const firebaseConfig = {
 };
 
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybYbgB8mkWOOawgwfdEhigvB1iZXcigSLQsVKN1QjW0Mz3Q2yHoDAFFvY8zf_uFA1Jjg/exec";
+const AWH_MAILER_URL = "https://script.google.com/macros/s/AKfycbypq7qAGYQkv_68GUh3DVc-d0Q4BccRNAe4zqkBXTU2U9lHe1kHhWOvbGwD6aONIpk4gQ/exec";
+
+function triggerEmail(payload) {
+    fetch(AWH_MAILER_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(payload)
+    }).catch(() => {});
+}
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -777,6 +787,14 @@ window.submitPayoutRequest = async (e) => {
                 requestedAt: new Date().toISOString(),
                 walletDeducted: true
             });
+        });
+
+        triggerEmail({
+            type: "payout_request_admin",
+            pubId: String(currentUser.publisherId || "662"),
+            name: currentUser.name || holderName || "Publisher",
+            amount: amount,
+            method: summaryText
         });
 
         closePayoutModal();
