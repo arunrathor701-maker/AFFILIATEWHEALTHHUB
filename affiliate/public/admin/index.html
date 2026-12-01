@@ -694,11 +694,7 @@ window.approveLeadStep = async (clickDocId, publisherId, eventId, eventName, ste
                                 lifetimeEarnings: increment(refCommission)
                             });
                             toastMsg += ` + ₹${refCommission} (10% Ref)`;
-                        }
-                    }
-                }
-            }
-        }
+                        
 
         showToast(toastMsg);
         window.loadAllData();
