@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#111d42">
 <meta name="description" content="AffiliateWealthHub partner portal for campaign tracking, conversion reports and publisher earnings.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AffiliateWealthHub">
+<link rel="apple-touch-icon" href="logo.jpg">
+<link id="awhManifestLink" rel="manifest">
 <title>AffiliateWealthHub - Partner Portal</title>
 <link rel="icon" href="logo.jpg" type="image/jpeg">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
@@ -156,6 +162,30 @@ footer{border-color:var(--awh-line)!important;color:#8490a5!important;padding-bo
   #tab-dashboard>.grid>div>div[id]{font-size:22px!important}
   #offerDetailView .grid.grid-cols-2{grid-template-columns:1fr!important}
 }
+.awh-bottom-nav{display:none}
+@media(max-width:767px){
+  main{padding-bottom:92px!important}
+  .awh-bottom-nav{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    position:fixed;
+    bottom:0;left:0;right:0;
+    z-index:60;
+    background:rgba(255,255,255,.97);
+    backdrop-filter:blur(16px);
+    border-top:1px solid #e2e8f0;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -8px 25px rgba(15,23,42,.08);
+  }
+  .awh-bnav-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:10px;font-weight:700;color:#64748b;padding:4px 2px;border-radius:10px;
+    background:transparent;border:0;cursor:pointer;transition:color .15s,background .15s;
+  }
+  .awh-bnav-btn.active{color:#2563eb;background:#eff6ff}
+  .awh-bnav-btn svg{width:19px;height:19px}
+  #fixedToast{bottom:calc(74px + env(safe-area-inset-bottom))!important}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 
@@ -267,6 +297,22 @@ window.switchTab = function(tabId, btnEl) {
         btnEl.classList.remove('text-gray-600', 'hover:bg-gray-100');
         btnEl.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
     }
+
+    // Sync Mobile Bottom Navigation Bar active state
+    document.querySelectorAll('.awh-bnav-btn').forEach(b => b.classList.remove('active'));
+    const bMap = {
+        'tab-dashboard': 'bnav-dashboard',
+        'tab-offers': 'bnav-offers',
+        'tab-clicks': 'bnav-clicks',
+        'tab-earnings': 'bnav-earnings',
+        'tab-payouts': 'bnav-earnings',
+        'tab-profile': 'bnav-profile',
+        'tab-referrals': 'bnav-profile',
+        'tab-postback': 'bnav-profile',
+        'tab-lead-submit': 'bnav-clicks'
+    };
+    const activeB = document.getElementById(bMap[tabId] || '');
+    if (activeB) activeB.classList.add('active');
 
     const sidebar = document.getElementById('sidebar');
     if (sidebar && window.innerWidth < 768) {
@@ -583,6 +629,51 @@ window.renderFilteredReports = function() {
         clicksBody.innerHTML = filteredRows.join('') || `<tr><td colspan="11" class="p-8 text-center text-gray-400 text-xs">No clicks or conversions found for selected filter.</td></tr>`;
     }
 
+    const mobileClicksCards = document.getElementById('mobileClicksCards');
+    if (mobileClicksCards) {
+        const mCards = [];
+        rawClicksList.forEach((data) => {
+            const ts = data.createdAt ? (data.createdAt.seconds ? data.createdAt.seconds * 1000 : new Date(data.createdAt).getTime()) : 0;
+            if (dateRange === 'today' && ts < startOfToday) return;
+            if (dateRange === '7d' && ts < sevenDaysAgo) return;
+            if (dateRange === '30d' && ts < thirtyDaysAgo) return;
+
+            const status = (data.status || "recorded").toLowerCase();
+            const isApproved = status === "approved";
+            const isPartial = status.includes("step") || status.includes("partial");
+            const isRejected = status === "rejected";
+            const dateStr = ts ? new Date(ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'N/A';
+            const sysClickId = data.clickId || data.id;
+            const s1 = data.sub1 || 'Direct';
+            const payoutVal = Number(data.payoutCredited || 0);
+
+            const rowSearchStr = `${dateStr} ${sysClickId} offer #${data.offerId} ${s1} ${data.customerName || ''} ${data.customerPhone || ''} ${status}`.toLowerCase();
+            if (searchQ && !rowSearchStr.includes(searchQ)) return;
+
+            let badgeClass = 'bg-yellow-100 text-yellow-800';
+            if (isApproved) badgeClass = 'bg-green-600 text-white';
+            else if (isPartial) badgeClass = 'bg-blue-600 text-white';
+            if (isRejected) badgeClass = 'bg-red-600 text-white';
+
+            mCards.push(`
+                <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-xs text-gray-900">Offer #${escapeHtml(data.offerId || '1')} • <span class="text-blue-600 font-mono">${escapeHtml(s1)}</span></span>
+                        <span class="px-2.5 py-0.5 ${badgeClass} rounded-md text-[10px] font-bold uppercase">${escapeHtml(data.status || 'Recorded')}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-gray-500">
+                        <span class="font-mono">${escapeHtml(sysClickId)}</span>
+                        <span>${dateStr}</span>
+                    </div>
+                    ${(data.customerName || data.customerPhone) ? `<div class="text-xs font-semibold text-gray-800 bg-gray-50 px-3 py-1.5 rounded-lg">👤 ${escapeHtml(data.customerName || '-')} ${data.customerPhone ? `(${escapeHtml(data.customerPhone)})` : ''}</div>` : ''}
+                    ${(isApproved || isPartial) ? `<div class="text-xs font-extrabold text-green-700">✓ Credited: ₹${payoutVal}</div>` : ''}
+                    ${(isRejected && data.remark) ? `<div class="text-[11px] font-semibold text-red-600">✕ ${escapeHtml(data.remark)}</div>` : ''}
+                </div>
+            `);
+        });
+        mobileClicksCards.innerHTML = mCards.join('') || `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-xs text-gray-400">No leads or clicks found.</div>`;
+    }
+
     const sub1Body = document.getElementById('sub1SummaryTableBody');
     if (sub1Body) {
         const subEntries = Object.entries(sub1Stats).sort((a, b) => b[1].clicks - a[1].clicks);
@@ -656,6 +747,8 @@ async function loadOffers() {
     try {
         const snap = await getDocs(collection(db, "offers"));
         tbody.innerHTML = "";
+        const mOffersEl = document.getElementById('mobileOffersCards');
+        if (mOffersEl) mOffersEl.innerHTML = "";
         allOffersMap = {};
 
         const leadOfferSelect = document.getElementById("leadOfferId");
@@ -708,6 +801,42 @@ async function loadOffers() {
                     </td>
                 </tr>
             `;
+
+            const mobileOffersContainer = document.getElementById('mobileOffersCards');
+            if (mobileOffersContainer) {
+                mobileOffersContainer.innerHTML += `
+                    <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3 offer-card-item" data-name="${escapeAttr((o.name || '').toLowerCase())}" data-visibility="${escapeAttr(offerType)}">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${logoHtml}
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[10px] font-mono font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">#${escapeHtml(oid)}</span>
+                                        <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${isApproved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">${isApproved ? 'Live' : 'Request'}</span>
+                                    </div>
+                                    <h4 class="font-extrabold text-sm text-gray-900 truncate mt-1">${escapeHtml(o.name || 'Campaign')}</h4>
+                                    <p class="text-[11px] text-gray-400 truncate">${escapeHtml(o.category || 'Financial / CPA')}</p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0 bg-green-50 border border-green-100 px-3 py-1.5 rounded-xl">
+                                <span class="block text-[9px] font-bold text-green-700 uppercase">Payout</span>
+                                <span class="text-base font-black text-green-600">₹${o.payout || 0}</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-1">
+                            <button type="button" onclick="quickCopyOfferLink('${oid}')" class="bg-gray-100 hover:bg-gray-200 text-gray-800 py-2.5 rounded-xl text-[11px] font-bold cursor-pointer">
+                                📋 Copy Link
+                            </button>
+                            <button type="button" onclick="quickShareWhatsApp('${oid}')" class="bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-xl text-[11px] font-bold shadow-sm cursor-pointer">
+                                📲 WhatsApp
+                            </button>
+                            <button type="button" onclick="openOfferDetails('${oid}')" class="bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-[11px] font-bold shadow-sm cursor-pointer">
+                                ⚙️ Sub-IDs
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
         });
     } catch (e) {
         tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-500 text-xs">Error loading offers: ${escapeHtml(e.message)}</td></tr>`;
@@ -722,6 +851,11 @@ window.filterOffersTable = function() {
         const nameMatch = row.dataset.name.includes(searchVal);
         const visMatch = visVal === 'all' || row.dataset.visibility === visVal;
         row.style.display = (nameMatch && visMatch) ? '' : 'none';
+    });
+    document.querySelectorAll('.offer-card-item').forEach(card => {
+        const nameMatch = card.dataset.name.includes(searchVal);
+        const visMatch = visVal === 'all' || card.dataset.visibility === visVal;
+        card.style.display = (nameMatch && visMatch) ? '' : 'none';
     });
 };
 
@@ -807,6 +941,41 @@ window.updateGeneratedTrackingLink = function() {
     if (pitchBox) {
         const cleanDesc = (o.rawDesc || o.description || 'Complete fast online KYC and activation in 5 minutes.').split('\n')[0];
         pitchBox.value = `🔥 *${o.name || 'Special Financial Offer'}* 🔥\n\n✅ ${cleanDesc}\n✅ 100% Digital & Paperless Process\n✅ Instant Approval & Zero Hidden Charges\n\n👇 *Apply Now via Official Link:*\n${url}\n\n_(Complete full KYC immediately after clicking for instant verification)_`;
+    }
+};
+
+window.quickCopyOfferLink = function(oid) {
+    const pubId = currentUser.publisherId || "662";
+    const url = `https://affiliatewealthhub.online/go?oid=${oid}&pid=${pubId}`;
+    navigator.clipboard.writeText(url).then(() => {
+        showToast("Tracking link copied!");
+    }).catch(() => {
+        showToast(url);
+    });
+};
+
+window.quickShareWhatsApp = function(oid) {
+    const o = allOffersMap[oid] || {};
+    const pubId = currentUser.publisherId || "662";
+    const url = `https://affiliatewealthhub.online/go?oid=${oid}&pid=${pubId}`;
+    const cleanDesc = (o.rawDesc || o.description || 'Complete fast 100% digital KYC in 5 minutes.').split('\n')[0];
+    const msg = `🔥 *${o.name || 'Special Financial Offer'}* 🔥\n\n✅ ${cleanDesc}\n✅ 100% Paperless & Instant Approval\n\n👇 *Apply Now:*\n${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+};
+
+window.shareDetailWhatsApp = function() {
+    const pitchBox = document.getElementById('detMarketingPitch');
+    const txt = pitchBox?.value || document.getElementById('detTrackingUrl')?.value || '';
+    if (!txt) return;
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+};
+
+window.applyQuickSub1 = function(tag) {
+    const inp = document.getElementById('paramSub1');
+    if (inp) {
+        inp.value = tag;
+        window.updateGeneratedTrackingLink();
+        showToast(`Sub-ID set to "${tag}"`);
     }
 };
 
@@ -1378,7 +1547,11 @@ document.addEventListener('DOMContentLoaded', initDashboard);
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
+        <!-- Mobile Card View for Offers -->
+        <div id="mobileOffersCards" class="md:hidden space-y-3"></div>
+
+        <!-- Desktop Table View for Offers -->
+        <div class="hidden md:block bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 text-[10px] font-extrabold uppercase tracking-wider">
@@ -1445,9 +1618,21 @@ document.addEventListener('DOMContentLoaded', initDashboard);
                 <label class="block text-xs font-extrabold text-gray-700 uppercase">Your Tracking URL</label>
                 <div class="flex flex-col sm:flex-row gap-2">
                     <input type="text" id="detTrackingUrl" readonly class="flex-1 bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs font-mono text-blue-700 font-semibold outline-none">
-                    <button type="button" onclick="copyDetailTrackingUrl()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow transition cursor-pointer whitespace-nowrap">
-                        Copy Tracking Link
-                    </button>
+                    <div class="grid grid-cols-2 sm:flex gap-2">
+                        <button type="button" onclick="copyDetailTrackingUrl()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow transition cursor-pointer whitespace-nowrap">
+                            📋 Copy Link
+                        </button>
+                        <button type="button" onclick="shareDetailWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow transition cursor-pointer whitespace-nowrap">
+                            📲 Share WhatsApp
+                        </button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase mr-1">Quick Sub-1:</span>
+                    <button type="button" onclick="applyQuickSub1('WhatsApp')" class="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-[10px] font-bold cursor-pointer">+ WhatsApp</button>
+                    <button type="button" onclick="applyQuickSub1('Instagram')" class="px-2.5 py-1 bg-pink-50 text-pink-700 border border-pink-200 rounded-lg text-[10px] font-bold cursor-pointer">+ Instagram</button>
+                    <button type="button" onclick="applyQuickSub1('Telegram')" class="px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200 rounded-lg text-[10px] font-bold cursor-pointer">+ Telegram</button>
+                    <button type="button" onclick="applyQuickSub1('Team1')" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-[10px] font-bold cursor-pointer">+ Team1</button>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-2">
@@ -1585,7 +1770,11 @@ Export CSV
 <tbody id="sub1SummaryTableBody"></tbody>
 </table>
 </div>
-<div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
+<!-- Mobile Card View for Conversion Reports -->
+<div id="mobileClicksCards" class="md:hidden space-y-3"></div>
+
+<!-- Desktop Table View for Conversion Reports -->
+<div class="hidden md:block bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
 <table class="w-full text-left text-xs">
 <thead>
 <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 font-extrabold uppercase text-[10px] whitespace-nowrap">
@@ -1896,5 +2085,52 @@ window.openPolicyModal = function(type) {
 })();
 </script>
 
+<!-- Mobile App Bottom Navigation Bar -->
+<nav class="awh-bottom-nav" aria-label="Mobile Bottom Navigation">
+  <button type="button" id="bnav-dashboard" onclick="switchTab('tab-dashboard')" class="awh-bnav-btn active">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    <span>Home</span>
+  </button>
+  <button type="button" id="bnav-offers" onclick="switchTab('tab-offers')" class="awh-bnav-btn">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+    <span>Offers</span>
+  </button>
+  <button type="button" id="bnav-clicks" onclick="switchTab('tab-clicks')" class="awh-bnav-btn">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+    <span>Reports</span>
+  </button>
+  <button type="button" id="bnav-earnings" onclick="switchTab('tab-earnings')" class="awh-bnav-btn">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <span>Wallet</span>
+  </button>
+  <button type="button" id="bnav-profile" onclick="switchTab('tab-profile')" class="awh-bnav-btn">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+    <span>Account</span>
+  </button>
+</nav>
+
+<script>
+// Dynamic PWA Web App Manifest for "Add to Home Screen / Install App" on Android & iOS
+(function(){
+  try {
+    const manifest = {
+      name: "AffiliateWealthHub Partner App",
+      short_name: "AWH Partner",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#111d42",
+      theme_color: "#111d42",
+      icons: [{
+        src: new URL("logo.jpg", window.location.href).href,
+        sizes: "192x192",
+        type: "image/jpeg"
+      }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    const link = document.getElementById("awhManifestLink");
+    if (link) link.href = URL.createObjectURL(blob);
+  } catch(e) {}
+})();
+</script>
 </body>
 </html>
