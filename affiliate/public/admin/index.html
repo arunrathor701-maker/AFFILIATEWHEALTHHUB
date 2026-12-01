@@ -2,43 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
-<link rel="icon" type="image/jpeg" href="/logo.jpg" sizes="512x512">
-<link rel="shortcut icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Super Admin Panel | AffiliateWealthHub</title>
-<meta property="og:site_name" content="AffiliateWealthHub">
-<meta property="og:title" content="AffiliateWealthHub | Fintech &amp; CPA Performance Network">
-<meta property="og:description" content="Udyam (MSME) Registered Performance Marketing &amp; CPA Affiliate Network specializing in Banking, Demat, Credit Cards &amp; Financial Customer Acquisition.">
-<meta property="og:image" content="https://affiliatewealthhub.online/logo.jpg">
-<meta property="og:url" content="https://affiliatewealthhub.online/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://affiliatewealthhub.online/logo.jpg">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "AffiliateWealthHub",
-  "alternateName": "GoldenTeam Performance Network",
-  "url": "https://affiliatewealthhub.online/",
-  "logo": "https://affiliatewealthhub.online/logo.jpg",
-  "founder": {
-    "@type": "Person",
-    "name": "Arun Rathore"
-  },
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Gwalior",
-    "addressRegion": "Madhya Pradesh",
-    "postalCode": "474004",
-    "addressCountry": "IN"
-  }
-}
-</script>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 body { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -54,7 +20,7 @@ import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/fi
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, limit, increment, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyDO06SrF0Y15lFcFhXwJIyDbGFsTuxoswY",
+    apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
     authDomain: "affiliatewealthhub-542e0.firebaseapp.com",
     projectId: "affiliatewealthhub-542e0",
     storageBucket: "affiliatewealthhub-542e0.firebasestorage.app",
@@ -64,16 +30,7 @@ const firebaseConfig = {
 };
 
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybYbgB8mkWOOawgwfdEhigvB1iZXcigSLQsVKN1QjW0Mz3Q2yHoDAFFvY8zf_uFA1Jjg/exec";
-const AWH_MAILER_URL = "https://script.google.com/macros/s/AKfycbypq7qAGYQkv_68GUh3DVc-d0Q4BccRNAe4zqkBXTU2U9lHe1kHhWOvbGwD6aONIpk4gQ/exec";
 
-function triggerEmail(payload) {
-    fetch(AWH_MAILER_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(payload)
-    }).catch(() => {});
-}
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -148,30 +105,16 @@ window.loadAllData = async function() {
     showToast("Dashboard synced with live database");
 };
 
-let adminBooted = false;
-onAuthStateChanged(auth, (user) => {
-    if (user && user.email === "arunrathor701@gmail.com") {
-        adminBooted = true;
-        const gate = document.getElementById('adminAuthGate');
-        if (gate) gate.classList.add('hidden');
-        document.getElementById('adminBody').classList.remove('hidden');
-        window.loadAllData();
-    } else {
-        setTimeout(() => {
-            if (!adminBooted && (!auth.currentUser || auth.currentUser.email !== "arunrathor701@gmail.com")) {
-                const gateText = document.getElementById('adminGateMsg');
-                if (gateText) {
-                    gateText.innerHTML = 'Admin session expired or API key updated. <a href="/affiliate/public/login/index.html" class="underline font-extrabold text-amber-400">Click here to Login as Admin →</a>';
-                }
-            }
-        }, 1800);
-    }
-}, (authErr) => {
-    const gateText = document.getElementById('adminGateMsg');
-    if (gateText) {
-        gateText.innerText = "Firebase Auth Error: " + (authErr.message || authErr.code);
-    }
-});
+const savedUser = JSON.parse(localStorage.getItem("awh_user") || "null");
+if (!savedUser) {
+    window.location.replace("/affiliate/public/login/index.html");
+} else if (savedUser.role !== "admin" && savedUser.email !== "arunrathor701@gmail.com") {
+    window.location.replace("/affiliate/public/dashboard/index.html");
+} else {
+    document.getElementById('adminBody').classList.remove('hidden');
+    window.loadAllData();
+}
+
 // 1. Add / Update Offer
 document.getElementById('offerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -224,18 +167,6 @@ document.getElementById('offerForm').addEventListener('submit', async (e) => {
             status: offerStatus === "approved" ? "active" : "paused",
             updatedAt: new Date().toISOString()
         }, { merge: true });
-
-        if (!document.getElementById('offerId').readOnly && offerStatus === "approved") {
-            const allEmails = Object.values(allUsersMap).map(u => u.email).filter(Boolean);
-            triggerEmail({
-                type: "new_campaign",
-                emails: allEmails,
-                offerId: oid,
-                offerName: name,
-                category: category || "DEMAT / FINANCE",
-                payout: totalPayout
-            });
-        }
 
         showToast(`Campaign #${oid} (${name}) saved with ₹${totalPayout} total payout`);
         window.resetOfferForm();
@@ -293,14 +224,6 @@ async function loadOffers() {
             </tr>
         `;
     });
-
-    const misSelect = document.getElementById('misOfferSelect');
-    if (misSelect) {
-        const prevVal = misSelect.value;
-        misSelect.innerHTML = `<option value="">-- Select Campaign --</option>` +
-            Object.values(allOffersMap).map(o => `<option value="${escapeHtml(o.offerId)}">#${escapeHtml(o.offerId)} — ${escapeHtml(o.name)} (₹${o.payout || 0})</option>`).join('');
-        if (prevVal && allOffersMap[prevVal]) misSelect.value = prevVal;
-    }
 
     if (snap.empty) {
         tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-xs text-slate-400">No campaigns created yet. Use the form above to add one.</td></tr>`;
@@ -499,17 +422,6 @@ window.submitSettlePayout = async (e) => {
             }
         }
 
-        const pubObjPaid = allUsersMap[String(pubId)] || {};
-        if (pubObjPaid.email && !pubObjPaid.email.endsWith("@awh.in")) {
-            triggerEmail({
-                type: "payout_paid",
-                email: pubObjPaid.email,
-                name: pubObjPaid.name || "Partner",
-                amount: amount,
-                utr: utrNumber
-            });
-        }
-
         document.getElementById('settlePayoutModal').classList.add('hidden');
         form.reset();
         showToast(`₹${amount} marked Paid & logged in Google Sheet (UTR: ${utrNumber})`);
@@ -542,17 +454,6 @@ window.rejectPayout = async (payoutDocId, uid, pubId, amount, walletDeducted) =>
             }
         }
 
-        const pubObjRej = allUsersMap[String(pubId)] || {};
-        if (pubObjRej.email && !pubObjRej.email.endsWith("@awh.in")) {
-            triggerEmail({
-                type: "payout_rejected",
-                email: pubObjRej.email,
-                name: pubObjRej.name || "Partner",
-                amount: amount,
-                reason: reason.trim() || "Rejected by Admin"
-            });
-        }
-
         showToast(`Withdrawal Rejected & ₹${amount} refunded to wallet`, true);
         window.loadAllData();
     } catch (err) {
@@ -564,22 +465,15 @@ window.rejectPayout = async (payoutDocId, uid, pubId, amount, walletDeducted) =>
 async function loadClicks() {
     const tbody = document.getElementById('clicksTable');
     tbody.innerHTML = `<tr><td colspan="11" class="p-8 text-center text-slate-400 text-xs">Loading tracking logs...</td></tr>`;
-    const q = query(collection(db, "clicks"), limit(250));
+    const q = query(collection(db, "clicks"), orderBy("createdAt", "desc"), limit(100));
     const snap = await getDocs(q);
     tbody.innerHTML = "";
     loadedClicksList = [];
     let pendingLeads = 0;
 
-    const sortedClickDocs = [];
-    snap.forEach((docSnap) => sortedClickDocs.push({ id: docSnap.id, ...docSnap.data() }));
-    sortedClickDocs.sort((a, b) => {
-        const tA = a.createdAt ? (a.createdAt.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt).getTime()) : (a.createdAtIso ? new Date(a.createdAtIso).getTime() : 0);
-        const tB = b.createdAt ? (b.createdAt.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt).getTime()) : (b.createdAtIso ? new Date(b.createdAtIso).getTime() : 0);
-        return tB - tA;
-    });
-    sortedClickDocs.forEach((c) => {
-        const docSnap = { id: c.id };
-        loadedClicksList.push(c);
+    snap.forEach((docSnap) => {
+        const c = docSnap.data();
+        loadedClicksList.push({ id: docSnap.id, ...c });
         const statusLower = (c.status || 'recorded').toLowerCase();
         const isApproved = statusLower === "approved";
         const isRejected = statusLower === "rejected";
@@ -707,44 +601,6 @@ window.approveLeadStep = async (clickDocId, publisherId, eventId, eventName, ste
                 const pubData = pubDoc.data();
                 await updateDoc(doc(db, "users", pubDoc.id), { balance: increment(stepPayout) });
 
-                if (pubData.email && !pubData.email.endsWith("@awh.in")) {
-                    const offerObj = allOffersMap[String(clickSnap.data().offerId)] || {};
-                    triggerEmail({
-                        type: "approve",
-                        email: pubData.email,
-                        name: pubData.name || "Partner",
-                        offerName: offerObj.name || ("Offer #" + (clickSnap.data().offerId || "")),
-                        stepName: eventName,
-                        clickId: clickDocId,
-                        payout: stepPayout
-                    });
-                }
-
-                // Fire Publisher S2S Postback with ALL dynamic macros
-                if (pubData.postbackUrl && pubData.postbackUrl.startsWith("http")) {
-                    const cData = clickSnap.data() || {};
-                    let pbUrl = pubData.postbackUrl
-                        .replace(/\{click_id\}/gi, encodeURIComponent(cData.customClickId || cData.click_id || cData.clickId || clickDocId))
-                        .replace(/\{sys_click_id\}/gi, encodeURIComponent(cData.clickId || clickDocId))
-                        .replace(/\{payout\}/gi, encodeURIComponent(stepPayout))
-                        .replace(/\{offer_id\}/gi, encodeURIComponent(cData.offerId || ''))
-                        .replace(/\{pub_id\}/gi, encodeURIComponent(publisherId || ''))
-                        .replace(/\{sub1\}/gi, encodeURIComponent(cData.sub1 || ''))
-                        .replace(/\{sub2\}/gi, encodeURIComponent(cData.sub2 || ''))
-                        .replace(/\{sub3\}/gi, encodeURIComponent(cData.sub3 || ''))
-                        .replace(/\{sub4\}/gi, encodeURIComponent(cData.sub4 || ''))
-                        .replace(/\{sub5\}/gi, encodeURIComponent(cData.sub5 || ''))
-                        .replace(/\{utm_source\}/gi, encodeURIComponent(cData.utm_source || ''))
-                        .replace(/\{utm_medium\}/gi, encodeURIComponent(cData.utm_medium || ''))
-                        .replace(/\{utm_campaign\}/gi, encodeURIComponent(cData.utm_campaign || ''))
-                        .replace(/\{utm_content\}/gi, encodeURIComponent(cData.utm_content || ''))
-                        .replace(/\{utm_term\}/gi, encodeURIComponent(cData.utm_term || ''))
-                        .replace(/\{ad_click_id\}/gi, encodeURIComponent(cData.ad_click_id || ''))
-                        .replace(/\{event_name\}/gi, encodeURIComponent(eventName || ''))
-                        .replace(/\{status\}/gi, "approved");
-                    fetch(pbUrl, { mode: "no-cors" }).catch(() => {});
-                }
-
                 const uplinePubId = pubData.referredBy;
                 if (uplinePubId) {
                     const refCommission = Math.round(stepPayout * 0.10);
@@ -777,19 +633,6 @@ window.approveLeadStep = async (clickDocId, publisherId, eventId, eventName, ste
 window.rejectClick = async (clickDocId, publisherId) => {
     const remark = prompt(`Reject lead ${clickDocId} for Publisher #${publisherId}?\nEnter Rejection Remark / Reason (Optional):`);
     if (remark === null) return;
-    const clickObj = loadedClicksList.find(x => x.id === clickDocId) || {};
-        const pubObj = allUsersMap[String(publisherId)] || {};
-        const offerObj = allOffersMap[String(clickObj.offerId)] || {};
-        if (pubObj.email && !pubObj.email.endsWith("@awh.in")) {
-            triggerEmail({
-                type: "reject",
-                email: pubObj.email,
-                name: pubObj.name || "Partner",
-                offerName: offerObj.name || ("Offer #" + (clickObj.offerId || "")),
-                clickId: clickObj.clickId || clickDocId,
-                reason: remark.trim() || "Rejected by Admin"
-            });
-        }
 
     try {
         await updateDoc(doc(db, "clicks", clickDocId), {
@@ -868,38 +711,8 @@ window.reviewLeadSubmission = async (docId, newStatus, pubUid, pubId, defaultPay
             updatedAt: serverTimestamp()
         });
 
-        if (payoutAmt > 0) {
-            let targetUserDocId = pubUid;
-            if (targetUserDocId) {
-                const checkSnap = await getDoc(doc(db, "users", targetUserDocId));
-                if (!checkSnap.exists()) targetUserDocId = "";
-            }
-            if (!targetUserDocId && pubId) {
-                let uQ = query(collection(db, "users"), where("publisherId", "==", String(pubId)));
-                let uS = await getDocs(uQ);
-                if (uS.empty) {
-                    uQ = query(collection(db, "users"), where("publisherId", "==", Number(pubId)));
-                    uS = await getDocs(uQ);
-                }
-                if (!uS.empty) targetUserDocId = uS.docs[0].id;
-            }
-            if (targetUserDocId) {
-                await updateDoc(doc(db, "users", targetUserDocId), { balance: increment(payoutAmt) });
-            } else {
-                showToast("Warning: Publisher wallet doc not found for #" + pubId, true);
-            }
-        }
-        const pubObjProof = allUsersMap[String(pubId)] || {};
-        if (pubObjProof.email && !pubObjProof.email.endsWith("@awh.in")) {
-            triggerEmail({
-                type: "approve",
-                email: pubObjProof.email,
-                name: pubObjProof.name || "Partner",
-                offerName: "Verified Lead Proof (" + docId + ")",
-                stepName: "Manual Proof Approved",
-                clickId: docId,
-                payout: payoutAmt
-            });
+        if (payoutAmt > 0 && pubUid) {
+            await updateDoc(doc(db, "users", pubUid), { balance: increment(payoutAmt) });
         }
         showToast(`Lead proof approved & ₹${payoutAmt} credited`);
     } else {
@@ -910,17 +723,6 @@ window.reviewLeadSubmission = async (docId, newStatus, pubUid, pubId, defaultPay
             adminRemark: remark.trim() || "Proof rejected by Admin",
             updatedAt: serverTimestamp()
         });
-        const pubObj = allUsersMap[String(pubId)] || {};
-        if (pubObj.email && !pubObj.email.endsWith("@awh.in")) {
-            triggerEmail({
-                type: "reject",
-                email: pubObj.email,
-                name: pubObj.name || "Partner",
-                offerName: "Submitted Lead Proof (" + docId + ")",
-                clickId: docId,
-                reason: remark.trim() || "Proof rejected by Admin"
-            });
-        }
         showToast("Lead proof rejected", true);
     }
     loadLeadSubmissions();
@@ -1016,16 +818,6 @@ window.adjustWallet = async (uid, name) => {
     if (isNaN(amt) || amt === 0) return;
     try {
         await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
-        const uSnap = await getDoc(doc(db, "users", uid));
-        const uData = uSnap.exists() ? uSnap.data() : {};
-        if (uData.email && !uData.email.endsWith("@awh.in")) {
-            triggerEmail({
-                type: "wallet_adjust",
-                email: uData.email,
-                name: name,
-                amount: amt
-            });
-        }
         showToast(`Wallet updated by ₹${amt} for ${name}`);
         loadPublishers();
     } catch (err) {
@@ -1105,266 +897,13 @@ window.exportPayoutsCSV = () => {
     showToast("Payouts CSV Report Downloaded");
 };
 
-// ============================================================================
-// 5. BULK MIS EXCEL (.XLSX / .CSV) AUTO-APPROVE & WALLET CREDIT ENGINE
-// ============================================================================
-let parsedMisRows = [];
-
-function extractPubAndSubFromUtm(utmCampaign) {
-    const raw = String(utmCampaign || "").trim();
-    if (!raw) return { pubId: "", sub1: "" };
-    // Example: BKG_670 or BKG_670_im1 or BKG_im1 or 670
-    const parts = raw.split("_");
-    let pubId = "";
-    let sub1 = "";
-    for (let i = 0; i < parts.length; i++) {
-        if (/^\d{2,6}$/.test(parts[i])) {
-            pubId = parts[i];
-            if (i + 1 < parts.length) sub1 = parts.slice(i + 1).join("_");
-            break;
-        }
-    }
-    if (!pubId) {
-        // Fallback if UTMCAMPAIGN is like BKG_im1 (non-numeric code)
-        sub1 = parts.length > 1 ? parts.slice(1).join("_") : raw;
-    }
-    return { pubId, sub1 };
-}
-
-window.handleMisFileSelect = async (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    const previewBox = document.getElementById('misPreviewContainer');
-    const previewBody = document.getElementById('misPreviewTableBody');
-    const summaryBar = document.getElementById('misSummaryBar');
-    previewBox.classList.remove('hidden');
-    previewBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs text-slate-400">Parsing Excel / CSV file...</td></tr>`;
-
-    try {
-        const arrayBuffer = await file.arrayBuffer();
-        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
-        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-
-        if (!rows.length) {
-            previewBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs text-red-500 font-bold">Excel sheet is empty!</td></tr>`;
-            return;
-        }
-
-        const offerId = document.getElementById('misOfferSelect').value;
-        const payoutPerLead = Number(document.getElementById('misPayoutInput').value || 0);
-        const alreadyApprovedReqIds = new Set(
-            loadedClicksList
-                .filter(c => String(c.status || "").toLowerCase() === "approved" && c.misRequestId)
-                .map(c => String(c.misRequestId).trim())
-        );
-
-        parsedMisRows = [];
-        let readyCount = 0;
-        let duplicateCount = 0;
-        let unmappedCount = 0;
-        let incompleteCount = 0;
-
-        rows.forEach((r, idx) => {
-            // Support Bajaj MIS columns & generic MIS columns
-            const reqId = String(r.REQUESTID || r.RequestId || r.request_id || r.LeadID || `ROW_${idx + 1}`).trim();
-            const utmCamp = String(r.UTMCAMPAIGN || r.utm_campaign || r.Sub1 || r.sub1 || "").trim();
-            const kycFlag = String(r.KYC_VERIFICATION_FLAG || r.Status || r.status || "").trim().toUpperCase();
-            const payFlag = String(r.PAYMENT_FLAG || "").trim().toUpperCase();
-            const loginDate = String(r.LOGIN_DATE || r.Date || "").trim();
-
-            const { pubId, sub1 } = extractPubAndSubFromUtm(utmCamp);
-            const pubUser = pubId ? allUsersMap[String(pubId)] : null;
-
-            const isKycSuccess = kycFlag.includes("SUCCESS") || kycFlag === "APPROVED" || kycFlag === "1" || payFlag.includes("SUCCESS");
-            const isDuplicate = alreadyApprovedReqIds.has(reqId);
-
-            let rowState = "incomplete";
-            let stateBadge = `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Pending / Incomplete</span>`;
-
-            if (isDuplicate) {
-                rowState = "duplicate";
-                duplicateCount++;
-                stateBadge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Already Paid (Duplicate)</span>`;
-            } else if (!isKycSuccess) {
-                rowState = "incomplete";
-                incompleteCount++;
-                stateBadge = `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">${escapeHtml(kycFlag || "ONLY LOGIN")}</span>`;
-            } else if (!pubId || !pubUser) {
-                rowState = "unmapped";
-                unmappedCount++;
-                stateBadge = `<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">No Pub ID (${escapeHtml(utmCamp || "Blank")})</span>`;
-            } else {
-                rowState = "ready";
-                readyCount++;
-                stateBadge = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓ Ready (+₹${payoutPerLead})</span>`;
-            }
-
-            parsedMisRows.push({
-                reqId,
-                utmCamp,
-                kycFlag: kycFlag || "ONLY LOGIN",
-                loginDate,
-                pubId,
-                sub1,
-                pubUser,
-                rowState,
-                offerId,
-                payoutPerLead
-            });
-        });
-
-        summaryBar.innerHTML = `
-            <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-extrabold">✓ Ready to Approve: ${readyCount}</span>
-            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-bold">Duplicate Skipped: ${duplicateCount}</span>
-            <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full font-bold">Unmapped UTM: ${unmappedCount}</span>
-            <span class="bg-slate-200 text-slate-700 px-3 py-1 rounded-full font-bold">Incomplete/Pending: ${incompleteCount}</span>
-        `;
-
-        previewBody.innerHTML = parsedMisRows.map(item => `
-            <tr class="border-b border-slate-100 text-xs ${item.rowState === 'ready' ? 'bg-emerald-50/40' : ''}">
-                <td class="p-3 font-mono font-bold text-slate-700">${escapeHtml(item.reqId)}</td>
-                <td class="p-3 font-mono font-bold text-indigo-600">${escapeHtml(item.utmCamp || '-')}</td>
-                <td class="p-3 font-bold text-slate-900">${item.pubUser ? `#${item.pubId} (${escapeHtml(item.pubUser.name)})` : `<span class="text-red-500">Not Found</span>`}</td>
-                <td class="p-3 font-mono text-slate-600">${escapeHtml(item.sub1 || '-')}</td>
-                <td class="p-3 text-slate-500">${escapeHtml(item.loginDate || '-')}</td>
-                <td class="p-3 font-semibold text-slate-700">${escapeHtml(item.kycFlag)}</td>
-                <td class="p-3">${stateBadge}</td>
-            </tr>
-        `).join('');
-
-        const runBtn = document.getElementById('runBulkMisApproveBtn');
-        runBtn.disabled = readyCount === 0;
-        runBtn.innerText = `✓ Approve & Credit All ${readyCount} Valid Leads`;
-    } catch (err) {
-        previewBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs text-red-600 font-bold">Error reading file: ${escapeHtml(err.message)}</td></tr>`;
-    }
-};
-
-window.onMisOfferChange = () => {
-    const oid = document.getElementById('misOfferSelect').value;
-    const offer = allOffersMap[String(oid)] || {};
-    document.getElementById('misPayoutInput').value = offer.payout || 0;
-    const fileInp = document.getElementById('misExcelFileInput');
-    if (fileInp && fileInp.files?.length) {
-        window.handleMisFileSelect({ target: fileInp });
-    }
-};
-
-window.executeBulkMisApprove = async () => {
-    const offerId = document.getElementById('misOfferSelect').value;
-    const payoutPerLead = Number(document.getElementById('misPayoutInput').value || 0);
-    if (!offerId || payoutPerLead <= 0) {
-        showToast("Please select a campaign and enter a valid payout (> ₹0).", true);
-        return;
-    }
-
-    const readyItems = parsedMisRows.filter(x => x.rowState === "ready");
-    if (!readyItems.length) {
-        showToast("No valid KYC-verified leads ready to approve.", true);
-        return;
-    }
-
-    if (!confirm(`Confirm Bulk Approval for ${readyItems.length} leads?
-Total Payout to credit: ₹${readyItems.length * payoutPerLead}`)) return;
-
-    const btn = document.getElementById('runBulkMisApproveBtn');
-    btn.disabled = true;
-    btn.innerText = "Processing Bulk Approvals...";
-
-    const offerObj = allOffersMap[String(offerId)] || {};
-    let successCount = 0;
-
-    try {
-        for (const item of readyItems) {
-            const clickDocId = `MIS_${offerId}_${item.reqId}`;
-            await setDoc(doc(db, "clicks", clickDocId), {
-                clickId: clickDocId,
-                misRequestId: item.reqId,
-                offerId: String(offerId),
-                publisherId: String(item.pubId),
-                sub1: item.sub1 || item.utmCamp || "MIS_Import",
-                sub2: "Bajaj_MIS",
-                status: "approved",
-                lastApprovedStep: "MIS KYC Verified",
-                payoutCredited: payoutPerLead,
-                approvedAt: new Date().toISOString(),
-                createdAt: serverTimestamp()
-            }, { merge: true });
-
-            // Credit Publisher Wallet
-            await updateDoc(doc(db, "users", item.pubUser.id), {
-                balance: increment(payoutPerLead)
-            });
-
-            // 10% Upline Referral Bonus
-            const uplinePubId = item.pubUser.referredBy;
-            if (uplinePubId) {
-                const refBonus = Math.round(payoutPerLead * 0.10);
-                const uplineUser = allUsersMap[String(uplinePubId)];
-                if (refBonus > 0 && uplineUser) {
-                    await updateDoc(doc(db, "users", uplineUser.id), {
-                        balance: increment(refBonus),
-                        referralEarnings: increment(refBonus)
-                    });
-                }
-            }
-
-            // Send Corporate Approval Email
-            if (item.pubUser.email && !item.pubUser.email.endsWith("@awh.in")) {
-                triggerEmail({
-                    type: "approve",
-                    email: item.pubUser.email,
-                    name: item.pubUser.name || "Partner",
-                    offerName: offerObj.name || ("Offer #" + offerId),
-                    stepName: "MIS Verified (" + item.utmCamp + ")",
-                    clickId: item.reqId,
-                    payout: payoutPerLead
-                });
-            }
-
-            // Fire S2S Postback if configured
-            if (item.pubUser.postbackUrl && item.pubUser.postbackUrl.startsWith("http")) {
-                let pbUrl = item.pubUser.postbackUrl
-                    .replace(/\{click_id\}/gi, encodeURIComponent(item.reqId))
-                    .replace(/\{sys_click_id\}/gi, encodeURIComponent(clickDocId))
-                    .replace(/\{payout\}/gi, encodeURIComponent(payoutPerLead))
-                    .replace(/\{offer_id\}/gi, encodeURIComponent(offerId))
-                    .replace(/\{sub1\}/gi, encodeURIComponent(item.sub1 || ''))
-                    .replace(/\{status\}/gi, "approved");
-                fetch(pbUrl, { mode: "no-cors" }).catch(() => {});
-            }
-
-            successCount++;
-        }
-
-        showToast(`Bulk MIS Complete! ${successCount} leads approved & wallets credited.`);
-        document.getElementById('misPreviewContainer').classList.add('hidden');
-        document.getElementById('misExcelFileInput').value = "";
-        parsedMisRows = [];
-        await window.loadAllData();
-    } catch (err) {
-        showToast("Bulk MIS Error: " + err.message, true);
-    } finally {
-        btn.disabled = false;
-        btn.innerText = "✓ Approve & Credit Valid Leads";
-    }
-};
-
 window.logout = () => {
     localStorage.removeItem("awh_user");
     signOut(auth).then(() => window.location.replace("/affiliate/public/login/index.html"));
 };
 </script>
 </head>
-<body class="bg-slate-100/80 text-slate-800 min-h-screen">
-<div id="adminAuthGate" class="fixed inset-0 bg-slate-950 text-white flex flex-col items-center justify-center p-6 text-center z-50">
-  <div class="w-10 h-10 border-4 border-slate-700 border-t-amber-400 rounded-full animate-spin mb-4"></div>
-  <h2 class="text-base font-extrabold">Opening Super Admin Panel...</h2>
-  <p id="adminGateMsg" class="text-xs text-slate-300 mt-2">Verifying arunrathor701@gmail.com session...</p>
-</div>
-<div id="adminBody" class="min-h-screen hidden flex w-full">
+<body id="adminBody" class="bg-slate-100/80 text-slate-800 min-h-screen hidden flex">
 <div id="adminToast" style="opacity:0; transform: translateY(12px);" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl text-xs font-bold z-50 transition-all pointer-events-none"></div>
 
 <!-- Settle Payout + UTR & Proof Modal -->
@@ -1550,9 +1089,8 @@ window.logout = () => {
 </div>
 
 <div class="sm:col-span-2">
-<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">Advertiser Tracking URL (Supports All Dynamic Macros) *</label>
-<input type="url" id="offerUrl" required placeholder="e.g. https://www.bajajfinserv.in/...?utm_campaign=BKG_{pub_id}_{sub1}&aff_sub={click_id}" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono outline-none focus:border-blue-600">
-<p class="text-[10px] text-slate-500 mt-1 font-mono">Available Macros: <span class="text-indigo-600 font-bold">{pub_id} {click_id} {sys_click_id} {sub1} {sub2} {sub3} {sub4} {sub5} {utm_source} {utm_medium} {utm_campaign} {utm_content} {utm_term} {ad_click_id}</span></p>
+<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">Advertiser Tracking URL *</label>
+<input type="url" id="offerUrl" required placeholder="https://..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono outline-none focus:border-blue-600">
 </div>
 <div>
 <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">Logo Image URL (Optional)</label>
@@ -1608,61 +1146,6 @@ window.logout = () => {
 </thead>
 <tbody id="offersTableBody" class="divide-y divide-slate-100"></tbody>
 </table>
-</div>
-</div>
-</section>
-
-<!-- Section 1B: Bulk MIS Excel / CSV Auto-Reconciliation -->
-<section id="sec-mis-upload" class="bg-white rounded-2xl shadow-sm border border-indigo-200/80 overflow-hidden">
-<div class="px-6 py-4 border-b border-indigo-100 flex flex-wrap justify-between items-center gap-3 bg-indigo-50/50">
-<div>
-<h2 class="text-sm font-extrabold text-indigo-950">📥 Bulk MIS Report Upload (Auto-Approve by UTMCAMPAIGN)</h2>
-<p class="text-xs text-slate-600">Upload Bajaj / Advertiser MIS Excel (.xlsx / .csv) — matches <code class="bg-white px-1.5 py-0.5 rounded border text-indigo-700 font-bold">BKG_670</code> to Publisher #670, verifies KYC status &amp; auto-credits wallets</p>
-</div>
-<span class="bg-indigo-600 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Duplicate-Safe Engine</span>
-</div>
-<div class="p-6 space-y-4">
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-<div>
-<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">1. Select Campaign *</label>
-<select id="misOfferSelect" onchange="onMisOfferChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-600">
-<option value="">-- Select Campaign --</option>
-</select>
-</div>
-<div>
-<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">2. Payout Per KYC Lead (₹) *</label>
-<input type="number" id="misPayoutInput" placeholder="e.g. 250" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-emerald-700 outline-none focus:border-indigo-600">
-</div>
-<div>
-<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">3. Upload MIS Excel (.xlsx / .csv) *</label>
-<input type="file" id="misExcelFileInput" accept=".xlsx,.xls,.csv" onchange="handleMisFileSelect(event)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer">
-</div>
-</div>
-
-<!-- Live Preview Table Before Crediting -->
-<div id="misPreviewContainer" class="hidden space-y-3 border border-slate-200 rounded-2xl p-4 bg-white">
-<div class="flex flex-wrap items-center justify-between gap-2">
-<div id="misSummaryBar" class="flex flex-wrap items-center gap-2 text-xs"></div>
-<button type="button" id="runBulkMisApproveBtn" onclick="executeBulkMisApprove()" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition cursor-pointer">
-✓ Approve &amp; Credit Valid Leads
-</button>
-</div>
-<div class="overflow-x-auto max-h-72 border border-slate-100 rounded-xl">
-<table class="w-full text-left border-collapse">
-<thead class="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500 sticky top-0">
-<tr>
-<th class="p-3">Request ID</th>
-<th class="p-3">UTMCAMPAIGN</th>
-<th class="p-3">Matched Publisher</th>
-<th class="p-3">Sub-ID</th>
-<th class="p-3">Login Date</th>
-<th class="p-3">KYC / Status Flag</th>
-<th class="p-3">Action Preview</th>
-</tr>
-</thead>
-<tbody id="misPreviewTableBody"></tbody>
-</table>
-</div>
 </div>
 </div>
 </section>
@@ -1807,7 +1290,6 @@ window.logout = () => {
 </div>
 </section>
 </main>
-</div>
 </div>
 </body>
 </html>
