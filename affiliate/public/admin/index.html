@@ -105,15 +105,28 @@ window.loadAllData = async function() {
     showToast("Dashboard synced with live database");
 };
 
-const savedUser = JSON.parse(localStorage.getItem("awh_user") || "null");
-if (!savedUser) {
-    window.location.replace("/affiliate/public/login/index.html");
-} else if (savedUser.role !== "admin" && savedUser.email !== "arunrathor701@gmail.com") {
-    window.location.replace("/affiliate/public/dashboard/index.html");
-} else {
+let adminInitialized = false;
+function bootAdminOnce() {
+    if (adminInitialized) return;
+    adminInitialized = true;
     document.getElementById('adminBody').classList.remove('hidden');
     window.loadAllData();
 }
+
+const savedUser = JSON.parse(localStorage.getItem("awh_user") || "null");
+if (savedUser && (savedUser.role === "admin" || savedUser.email === "arunrathor701@gmail.com")) {
+    bootAdminOnce();
+}
+
+onAuthStateChanged(auth, (user) => {
+    if (user && user.email === "arunrathor701@gmail.com") {
+        bootAdminOnce();
+    } else if (!savedUser) {
+        window.location.replace("/affiliate/public/login/index.html");
+    } else if (savedUser.role !== "admin" && savedUser.email !== "arunrathor701@gmail.com") {
+        window.location.replace("/affiliate/public/dashboard/index.html");
+    }
+});
 
 // 1. Add / Update Offer
 document.getElementById('offerForm').addEventListener('submit', async (e) => {
@@ -372,6 +385,65 @@ window.openSettlePayoutModal = (payoutDocId, uid, pubId, amount, walletDeducted)
     document.getElementById('settleWalletDeducted').value = walletDeducted ? '1' : '0';
     document.getElementById('settleInfoText').innerText = `Publisher #${pubId} • Amount: ₹${amount}`;
     document.getElementById('settlePayoutModal').classList.remove('hidden');
+};
+
+window.submitSettlePayout = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn?.disabled) return;
+
+    const payoutDocId = document.getElementById('settlePayoutDocId').value;
+    const uid = document.getElementById('settlePayoutUid').value;
+    const pubId = document.getElementById('settlePayoutPubId').value;
+    const amount = Number(document.getElementById('settlePayoutAmount').value);
+    const alreadyDeducted = document.getElementById('settleWalletDeducted').value === '1';
+    const utrNumber = document.getElementById('settleUtrInput').value.trim();
+    const proofFile = document.getElementById('settleProofFile').files?.[0];
+
+    if (!utrNumber) { showToast("UTR / Transaction ID zaroori hai.", true); return; }
+
+    if (btn) { btn.disabled = true; btn.innerText = "Saving to Sheet..."; }
+    try {
+        let paymentProofUrl = "";
+        const gsRes = await uploadToGoogleSheetAndDrive({
+            type: "payout_proof",
+            payoutId: payoutDocId,
+            publisherId: pubId,
+            amount: amount,
+            utrNumber: utrNumber
+        }, proofFile);
+
+        if (gsRes && gsRes.fileUrl) {
+            paymentProofUrl = gsRes.fileUrl;
+        }
+
+        await updateDoc(doc(db, "payouts", payoutDocId), {
+            status: "paid",
+            utrNumber: utrNumber,
+            paymentProofUrl: paymentProofUrl,
+            paidAt: new Date().toISOString()
+        });
+
+        if (!alreadyDeducted) {
+            if (uid) {
+                await updateDoc(doc(db, "users", uid), { balance: increment(-amount) });
+            } else if (pubId) {
+                let uSnap = await getDocs(query(collection(db, "users"), where("publisherId", "==", String(pubId))));
+                if (uSnap.empty) uSnap = await getDocs(query(collection(db, "users"), where("publisherId", "==", Number(pubId))));
+                if (!uSnap.empty) await updateDoc(doc(db, "users", uSnap.docs[0].id), { balance: increment(-amount) });
+            }
+        }
+
+        document.getElementById('settlePayoutModal').classList.add('hidden');
+        form.reset();
+        showToast(`₹${amount} marked Paid & logged in Google Sheet (UTR: ${utrNumber})`);
+        window.loadAllData();
+    } catch (err) {
+        showToast("Error: " + err.message, true);
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerText = "Mark Paid & Send Proof"; }
+    }
 };
 
 window.submitSettlePayout = async (e) => {
@@ -711,8 +783,24 @@ window.reviewLeadSubmission = async (docId, newStatus, pubUid, pubId, defaultPay
             updatedAt: serverTimestamp()
         });
 
-        if (payoutAmt > 0 && pubUid) {
-            await updateDoc(doc(db, "users", pubUid), { balance: increment(payoutAmt) });
+        if (payoutAmt > 0) {
+            let targetUid = pubUid;
+            if (targetUid) {
+                const checkSnap = await getDoc(doc(db, "users", targetUid));
+                if (!checkSnap.exists()) targetUid = "";
+            }
+            if (!targetUid && pubId) {
+                let uQ = query(collection(db, "users"), where("publisherId", "==", String(pubId)));
+                let uS = await getDocs(uQ);
+                if (uS.empty) {
+                    uQ = query(collection(db, "users"), where("publisherId", "==", Number(pubId)));
+                    uS = await getDocs(uQ);
+                }
+                if (!uS.empty) targetUid = uS.docs[0].id;
+            }
+            if (targetUid) {
+                await updateDoc(doc(db, "users", targetUid), { balance: increment(payoutAmt) });
+            }
         }
         showToast(`Lead proof approved & ₹${payoutAmt} credited`);
     } else {
