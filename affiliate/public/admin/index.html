@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Super Admin Panel | AffiliateWealthHub</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 body { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -244,6 +245,14 @@ async function loadOffers() {
             </tr>
         `;
     });
+
+    const misSelect = document.getElementById('misOfferSelect');
+    if (misSelect) {
+        const prevVal = misSelect.value;
+        misSelect.innerHTML = `<option value="">-- Select Campaign --</option>` +
+            Object.values(allOffersMap).map(o => `<option value="${escapeHtml(o.offerId)}">#${escapeHtml(o.offerId)} — ${escapeHtml(o.name)} (₹${o.payout || 0})</option>`).join('');
+        if (prevVal && allOffersMap[prevVal]) misSelect.value = prevVal;
+    }
 
     if (snap.empty) {
         tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-xs text-slate-400">No campaigns created yet. Use the form above to add one.</td></tr>`;
@@ -656,7 +665,7 @@ window.approveLeadStep = async (clickDocId, publisherId, eventId, eventName, ste
                     });
                 }
 
-                // Fire Publisher S2S Postback if configured
+                // Fire Publisher S2S Postback with ALL dynamic macros
                 if (pubData.postbackUrl && pubData.postbackUrl.startsWith("http")) {
                     const cData = clickSnap.data() || {};
                     let pbUrl = pubData.postbackUrl
@@ -664,8 +673,19 @@ window.approveLeadStep = async (clickDocId, publisherId, eventId, eventName, ste
                         .replace(/\{sys_click_id\}/gi, encodeURIComponent(cData.clickId || clickDocId))
                         .replace(/\{payout\}/gi, encodeURIComponent(stepPayout))
                         .replace(/\{offer_id\}/gi, encodeURIComponent(cData.offerId || ''))
+                        .replace(/\{pub_id\}/gi, encodeURIComponent(publisherId || ''))
                         .replace(/\{sub1\}/gi, encodeURIComponent(cData.sub1 || ''))
                         .replace(/\{sub2\}/gi, encodeURIComponent(cData.sub2 || ''))
+                        .replace(/\{sub3\}/gi, encodeURIComponent(cData.sub3 || ''))
+                        .replace(/\{sub4\}/gi, encodeURIComponent(cData.sub4 || ''))
+                        .replace(/\{sub5\}/gi, encodeURIComponent(cData.sub5 || ''))
+                        .replace(/\{utm_source\}/gi, encodeURIComponent(cData.utm_source || ''))
+                        .replace(/\{utm_medium\}/gi, encodeURIComponent(cData.utm_medium || ''))
+                        .replace(/\{utm_campaign\}/gi, encodeURIComponent(cData.utm_campaign || ''))
+                        .replace(/\{utm_content\}/gi, encodeURIComponent(cData.utm_content || ''))
+                        .replace(/\{utm_term\}/gi, encodeURIComponent(cData.utm_term || ''))
+                        .replace(/\{ad_click_id\}/gi, encodeURIComponent(cData.ad_click_id || ''))
+                        .replace(/\{event_name\}/gi, encodeURIComponent(eventName || ''))
                         .replace(/\{status\}/gi, "approved");
                     fetch(pbUrl, { mode: "no-cors" }).catch(() => {});
                 }
@@ -1012,6 +1032,253 @@ window.exportPayoutsCSV = () => {
     showToast("Payouts CSV Report Downloaded");
 };
 
+// ============================================================================
+// 5. BULK MIS EXCEL (.XLSX / .CSV) AUTO-APPROVE & WALLET CREDIT ENGINE
+// ============================================================================
+let parsedMisRows = [];
+
+function extractPubAndSubFromUtm(utmCampaign) {
+    const raw = String(utmCampaign || "").trim();
+    if (!raw) return { pubId: "", sub1: "" };
+    // Example: BKG_670 or BKG_670_im1 or BKG_im1 or 670
+    const parts = raw.split("_");
+    let pubId = "";
+    let sub1 = "";
+    for (let i = 0; i < parts.length; i++) {
+        if (/^\d{2,6}$/.test(parts[i])) {
+            pubId = parts[i];
+            if (i + 1 < parts.length) sub1 = parts.slice(i + 1).join("_");
+            break;
+        }
+    }
+    if (!pubId) {
+        // Fallback if UTMCAMPAIGN is like BKG_im1 (non-numeric code)
+        sub1 = parts.length > 1 ? parts.slice(1).join("_") : raw;
+    }
+    return { pubId, sub1 };
+}
+
+window.handleMisFileSelect = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const previewBox = document.getElementById('misPreviewContainer');
+    const previewBody = document.getElementById('misPreviewTableBody');
+    const summaryBar = document.getElementById('misSummaryBar');
+    previewBox.classList.remove('hidden');
+    previewBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs text-slate-400">Parsing Excel / CSV file...</td></tr>`;
+
+    try {
+        const arrayBuffer = await file.arrayBuffer();
+        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+        if (!rows.length) {
+            previewBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs text-red-500 font-bold">Excel sheet is empty!</td></tr>`;
+            return;
+        }
+
+        const offerId = document.getElementById('misOfferSelect').value;
+        const payoutPerLead = Number(document.getElementById('misPayoutInput').value || 0);
+        const alreadyApprovedReqIds = new Set(
+            loadedClicksList
+                .filter(c => String(c.status || "").toLowerCase() === "approved" && c.misRequestId)
+                .map(c => String(c.misRequestId).trim())
+        );
+
+        parsedMisRows = [];
+        let readyCount = 0;
+        let duplicateCount = 0;
+        let unmappedCount = 0;
+        let incompleteCount = 0;
+
+        rows.forEach((r, idx) => {
+            // Support Bajaj MIS columns & generic MIS columns
+            const reqId = String(r.REQUESTID || r.RequestId || r.request_id || r.LeadID || `ROW_${idx + 1}`).trim();
+            const utmCamp = String(r.UTMCAMPAIGN || r.utm_campaign || r.Sub1 || r.sub1 || "").trim();
+            const kycFlag = String(r.KYC_VERIFICATION_FLAG || r.Status || r.status || "").trim().toUpperCase();
+            const payFlag = String(r.PAYMENT_FLAG || "").trim().toUpperCase();
+            const loginDate = String(r.LOGIN_DATE || r.Date || "").trim();
+
+            const { pubId, sub1 } = extractPubAndSubFromUtm(utmCamp);
+            const pubUser = pubId ? allUsersMap[String(pubId)] : null;
+
+            const isKycSuccess = kycFlag.includes("SUCCESS") || kycFlag === "APPROVED" || kycFlag === "1" || payFlag.includes("SUCCESS");
+            const isDuplicate = alreadyApprovedReqIds.has(reqId);
+
+            let rowState = "incomplete";
+            let stateBadge = `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Pending / Incomplete</span>`;
+
+            if (isDuplicate) {
+                rowState = "duplicate";
+                duplicateCount++;
+                stateBadge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Already Paid (Duplicate)</span>`;
+            } else if (!isKycSuccess) {
+                rowState = "incomplete";
+                incompleteCount++;
+                stateBadge = `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">${escapeHtml(kycFlag || "ONLY LOGIN")}</span>`;
+            } else if (!pubId || !pubUser) {
+                rowState = "unmapped";
+                unmappedCount++;
+                stateBadge = `<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">No Pub ID (${escapeHtml(utmCamp || "Blank")})</span>`;
+            } else {
+                rowState = "ready";
+                readyCount++;
+                stateBadge = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓ Ready (+₹${payoutPerLead})</span>`;
+            }
+
+            parsedMisRows.push({
+                reqId,
+                utmCamp,
+                kycFlag: kycFlag || "ONLY LOGIN",
+                loginDate,
+                pubId,
+                sub1,
+                pubUser,
+                rowState,
+                offerId,
+                payoutPerLead
+            });
+        });
+
+        summaryBar.innerHTML = `
+            <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-extrabold">✓ Ready to Approve: ${readyCount}</span>
+            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-bold">Duplicate Skipped: ${duplicateCount}</span>
+            <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full font-bold">Unmapped UTM: ${unmappedCount}</span>
+            <span class="bg-slate-200 text-slate-700 px-3 py-1 rounded-full font-bold">Incomplete/Pending: ${incompleteCount}</span>
+        `;
+
+        previewBody.innerHTML = parsedMisRows.map(item => `
+            <tr class="border-b border-slate-100 text-xs ${item.rowState === 'ready' ? 'bg-emerald-50/40' : ''}">
+                <td class="p-3 font-mono font-bold text-slate-700">${escapeHtml(item.reqId)}</td>
+                <td class="p-3 font-mono font-bold text-indigo-600">${escapeHtml(item.utmCamp || '-')}</td>
+                <td class="p-3 font-bold text-slate-900">${item.pubUser ? `#${item.pubId} (${escapeHtml(item.pubUser.name)})` : `<span class="text-red-500">Not Found</span>`}</td>
+                <td class="p-3 font-mono text-slate-600">${escapeHtml(item.sub1 || '-')}</td>
+                <td class="p-3 text-slate-500">${escapeHtml(item.loginDate || '-')}</td>
+                <td class="p-3 font-semibold text-slate-700">${escapeHtml(item.kycFlag)}</td>
+                <td class="p-3">${stateBadge}</td>
+            </tr>
+        `).join('');
+
+        const runBtn = document.getElementById('runBulkMisApproveBtn');
+        runBtn.disabled = readyCount === 0;
+        runBtn.innerText = `✓ Approve & Credit All ${readyCount} Valid Leads`;
+    } catch (err) {
+        previewBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs text-red-600 font-bold">Error reading file: ${escapeHtml(err.message)}</td></tr>`;
+    }
+};
+
+window.onMisOfferChange = () => {
+    const oid = document.getElementById('misOfferSelect').value;
+    const offer = allOffersMap[String(oid)] || {};
+    document.getElementById('misPayoutInput').value = offer.payout || 0;
+    const fileInp = document.getElementById('misExcelFileInput');
+    if (fileInp && fileInp.files?.length) {
+        window.handleMisFileSelect({ target: fileInp });
+    }
+};
+
+window.executeBulkMisApprove = async () => {
+    const offerId = document.getElementById('misOfferSelect').value;
+    const payoutPerLead = Number(document.getElementById('misPayoutInput').value || 0);
+    if (!offerId || payoutPerLead <= 0) {
+        showToast("Please select a campaign and enter a valid payout (> ₹0).", true);
+        return;
+    }
+
+    const readyItems = parsedMisRows.filter(x => x.rowState === "ready");
+    if (!readyItems.length) {
+        showToast("No valid KYC-verified leads ready to approve.", true);
+        return;
+    }
+
+    if (!confirm(`Confirm Bulk Approval for ${readyItems.length} leads?
+Total Payout to credit: ₹${readyItems.length * payoutPerLead}`)) return;
+
+    const btn = document.getElementById('runBulkMisApproveBtn');
+    btn.disabled = true;
+    btn.innerText = "Processing Bulk Approvals...";
+
+    const offerObj = allOffersMap[String(offerId)] || {};
+    let successCount = 0;
+
+    try {
+        for (const item of readyItems) {
+            const clickDocId = `MIS_${offerId}_${item.reqId}`;
+            await setDoc(doc(db, "clicks", clickDocId), {
+                clickId: clickDocId,
+                misRequestId: item.reqId,
+                offerId: String(offerId),
+                publisherId: String(item.pubId),
+                sub1: item.sub1 || item.utmCamp || "MIS_Import",
+                sub2: "Bajaj_MIS",
+                status: "approved",
+                lastApprovedStep: "MIS KYC Verified",
+                payoutCredited: payoutPerLead,
+                approvedAt: new Date().toISOString(),
+                createdAt: serverTimestamp()
+            }, { merge: true });
+
+            // Credit Publisher Wallet
+            await updateDoc(doc(db, "users", item.pubUser.id), {
+                balance: increment(payoutPerLead)
+            });
+
+            // 10% Upline Referral Bonus
+            const uplinePubId = item.pubUser.referredBy;
+            if (uplinePubId) {
+                const refBonus = Math.round(payoutPerLead * 0.10);
+                const uplineUser = allUsersMap[String(uplinePubId)];
+                if (refBonus > 0 && uplineUser) {
+                    await updateDoc(doc(db, "users", uplineUser.id), {
+                        balance: increment(refBonus),
+                        referralEarnings: increment(refBonus)
+                    });
+                }
+            }
+
+            // Send Corporate Approval Email
+            if (item.pubUser.email && !item.pubUser.email.endsWith("@awh.in")) {
+                triggerEmail({
+                    type: "approve",
+                    email: item.pubUser.email,
+                    name: item.pubUser.name || "Partner",
+                    offerName: offerObj.name || ("Offer #" + offerId),
+                    stepName: "MIS Verified (" + item.utmCamp + ")",
+                    clickId: item.reqId,
+                    payout: payoutPerLead
+                });
+            }
+
+            // Fire S2S Postback if configured
+            if (item.pubUser.postbackUrl && item.pubUser.postbackUrl.startsWith("http")) {
+                let pbUrl = item.pubUser.postbackUrl
+                    .replace(/\{click_id\}/gi, encodeURIComponent(item.reqId))
+                    .replace(/\{sys_click_id\}/gi, encodeURIComponent(clickDocId))
+                    .replace(/\{payout\}/gi, encodeURIComponent(payoutPerLead))
+                    .replace(/\{offer_id\}/gi, encodeURIComponent(offerId))
+                    .replace(/\{sub1\}/gi, encodeURIComponent(item.sub1 || ''))
+                    .replace(/\{status\}/gi, "approved");
+                fetch(pbUrl, { mode: "no-cors" }).catch(() => {});
+            }
+
+            successCount++;
+        }
+
+        showToast(`Bulk MIS Complete! ${successCount} leads approved & wallets credited.`);
+        document.getElementById('misPreviewContainer').classList.add('hidden');
+        document.getElementById('misExcelFileInput').value = "";
+        parsedMisRows = [];
+        await window.loadAllData();
+    } catch (err) {
+        showToast("Bulk MIS Error: " + err.message, true);
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "✓ Approve & Credit Valid Leads";
+    }
+};
+
 window.logout = () => {
     localStorage.removeItem("awh_user");
     signOut(auth).then(() => window.location.replace("/affiliate/public/login/index.html"));
@@ -1204,8 +1471,9 @@ window.logout = () => {
 </div>
 
 <div class="sm:col-span-2">
-<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">Advertiser Tracking URL *</label>
-<input type="url" id="offerUrl" required placeholder="https://..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono outline-none focus:border-blue-600">
+<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">Advertiser Tracking URL (Supports All Dynamic Macros) *</label>
+<input type="url" id="offerUrl" required placeholder="e.g. https://www.bajajfinserv.in/...?utm_campaign=BKG_{pub_id}_{sub1}&aff_sub={click_id}" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono outline-none focus:border-blue-600">
+<p class="text-[10px] text-slate-500 mt-1 font-mono">Available Macros: <span class="text-indigo-600 font-bold">{pub_id} {click_id} {sys_click_id} {sub1} {sub2} {sub3} {sub4} {sub5} {utm_source} {utm_medium} {utm_campaign} {utm_content} {utm_term} {ad_click_id}</span></p>
 </div>
 <div>
 <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">Logo Image URL (Optional)</label>
@@ -1261,6 +1529,61 @@ window.logout = () => {
 </thead>
 <tbody id="offersTableBody" class="divide-y divide-slate-100"></tbody>
 </table>
+</div>
+</div>
+</section>
+
+<!-- Section 1B: Bulk MIS Excel / CSV Auto-Reconciliation -->
+<section id="sec-mis-upload" class="bg-white rounded-2xl shadow-sm border border-indigo-200/80 overflow-hidden">
+<div class="px-6 py-4 border-b border-indigo-100 flex flex-wrap justify-between items-center gap-3 bg-indigo-50/50">
+<div>
+<h2 class="text-sm font-extrabold text-indigo-950">📥 Bulk MIS Report Upload (Auto-Approve by UTMCAMPAIGN)</h2>
+<p class="text-xs text-slate-600">Upload Bajaj / Advertiser MIS Excel (.xlsx / .csv) — matches <code class="bg-white px-1.5 py-0.5 rounded border text-indigo-700 font-bold">BKG_670</code> to Publisher #670, verifies KYC status &amp; auto-credits wallets</p>
+</div>
+<span class="bg-indigo-600 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Duplicate-Safe Engine</span>
+</div>
+<div class="p-6 space-y-4">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+<div>
+<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">1. Select Campaign *</label>
+<select id="misOfferSelect" onchange="onMisOfferChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-600">
+<option value="">-- Select Campaign --</option>
+</select>
+</div>
+<div>
+<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">2. Payout Per KYC Lead (₹) *</label>
+<input type="number" id="misPayoutInput" placeholder="e.g. 250" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-emerald-700 outline-none focus:border-indigo-600">
+</div>
+<div>
+<label class="block text-[11px] font-bold text-slate-600 uppercase mb-1.5">3. Upload MIS Excel (.xlsx / .csv) *</label>
+<input type="file" id="misExcelFileInput" accept=".xlsx,.xls,.csv" onchange="handleMisFileSelect(event)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer">
+</div>
+</div>
+
+<!-- Live Preview Table Before Crediting -->
+<div id="misPreviewContainer" class="hidden space-y-3 border border-slate-200 rounded-2xl p-4 bg-white">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div id="misSummaryBar" class="flex flex-wrap items-center gap-2 text-xs"></div>
+<button type="button" id="runBulkMisApproveBtn" onclick="executeBulkMisApprove()" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition cursor-pointer">
+✓ Approve &amp; Credit Valid Leads
+</button>
+</div>
+<div class="overflow-x-auto max-h-72 border border-slate-100 rounded-xl">
+<table class="w-full text-left border-collapse">
+<thead class="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500 sticky top-0">
+<tr>
+<th class="p-3">Request ID</th>
+<th class="p-3">UTMCAMPAIGN</th>
+<th class="p-3">Matched Publisher</th>
+<th class="p-3">Sub-ID</th>
+<th class="p-3">Login Date</th>
+<th class="p-3">KYC / Status Flag</th>
+<th class="p-3">Action Preview</th>
+</tr>
+</thead>
+<tbody id="misPreviewTableBody"></tbody>
+</table>
+</div>
 </div>
 </div>
 </section>
