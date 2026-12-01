@@ -413,7 +413,7 @@ function setupRealtimeListeners() {
         }
     });
 
-    const clicksQuery = query(collection(db, "clicks"), where("publisherId", "==", pubId));
+    const clicksQuery = query(collection(db, "clicks"), where("publisherId", "in", [String(pubId), Number(pubId)]));
     onSnapshot(clicksQuery, (snapshot) => {
         let totalClicks = 0;
         let approvedCount = 0;
@@ -965,7 +965,7 @@ window.closeOfferDetails = function() {
 window.updateGeneratedTrackingLink = function() {
     if (!activeOfferId) return;
     const pubId = currentUser.publisherId || "662";
-    let url = `https://affiliatewealthhub.online/go?oid=${activeOfferId}&pid=${pubId}`;
+    let url = `https://affiliatewealthhub.online/affiliate/public/go/index.html?oid=${activeOfferId}&pid=${pubId}`;
 
     const paramPairs = [
         ['sub1', document.getElementById('paramSub1')?.value.trim()],
@@ -998,7 +998,7 @@ window.updateGeneratedTrackingLink = function() {
 
 window.quickCopyOfferLink = function(oid) {
     const pubId = currentUser.publisherId || "662";
-    const url = `https://affiliatewealthhub.online/go?oid=${oid}&pid=${pubId}`;
+    const url = `https://affiliatewealthhub.online/affiliate/public/go/index.html?oid=${oid}&pid=${pubId}`;
     navigator.clipboard.writeText(url).then(() => {
         showToast("Tracking link copied!");
     }).catch(() => {
@@ -1009,7 +1009,7 @@ window.quickCopyOfferLink = function(oid) {
 window.quickShareWhatsApp = function(oid) {
     const o = allOffersMap[oid] || {};
     const pubId = currentUser.publisherId || "662";
-    const url = `https://affiliatewealthhub.online/go?oid=${oid}&pid=${pubId}`;
+    const url = `https://affiliatewealthhub.online/affiliate/public/go/index.html?oid=${oid}&pid=${pubId}`;
     const cleanDesc = (o.rawDesc || o.description || 'Complete fast 100% digital KYC in 5 minutes.').split('\n')[0];
     const msg = `🔥 *${o.name || 'Special Financial Offer'}* 🔥\n\n✅ ${cleanDesc}\n✅ 100% Paperless & Instant Approval\n\n👇 *Apply Now:*\n${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
