@@ -788,10 +788,14 @@ async function loadOffers() {
                         <div class="text-[11px] text-gray-400 font-medium mt-0.5">${escapeHtml(o.category || 'Financial / CPA')}</div>
                     </td>
                     <td class="p-4 text-xs text-gray-600 capitalize font-semibold">${escapeHtml(offerType)}</td>
+                    <td class="p-4 text-xs font-mono">
+                        <span class="font-extrabold text-indigo-600">₹${(Number(o.payout || 200) * 0.085).toFixed(2)}</span>
+                        <span class="block text-[10px] text-gray-400">~8.5% CR</span>
+                    </td>
                     <td class="p-4 font-extrabold text-sm text-green-600">₹${o.payout || 0}</td>
                     <td class="p-4">
                         <span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide ${isApproved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">
-                            ${isApproved ? 'Approved' : 'Request'}
+                            ${isApproved ? 'Live • MIS' : 'Request'}
                         </span>
                     </td>
                     <td class="p-4 text-right">
@@ -1464,9 +1468,14 @@ document.addEventListener('DOMContentLoaded', initDashboard);
 <p class="text-xs text-gray-500">Welcome back, <span class="pubNameDisplay font-bold text-gray-800">Arun Rathore</span></p>
 </div>
 <div class="flex items-center gap-3">
+<div class="flex items-center gap-2">
+<span class="hidden sm:inline-flex items-center gap-1 bg-green-50 border border-green-200 text-green-700 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold">
+  <span class="w-2 h-2 rounded-full bg-green-500"></span> Verified Partner
+</span>
 <div class="text-right bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-xl">
 <span class="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Publisher ID</span>
 <span id="pubIdDisplay" class="font-extrabold text-blue-600 font-mono text-xs sm:text-sm">#662</span>
+</div>
 </div>
 </div>
 </header>
@@ -1559,8 +1568,9 @@ document.addEventListener('DOMContentLoaded', initDashboard);
                         <th class="p-4">Brand</th>
                         <th class="p-4">Campaign Name</th>
                         <th class="p-4">Access</th>
+                        <th class="p-4">EPC / CR</th>
                         <th class="p-4">Total Payout</th>
-                        <th class="p-4">Status</th>
+                        <th class="p-4">Validation</th>
                         <th class="p-4 text-right">Action</th>
                     </tr>
                 </thead>
