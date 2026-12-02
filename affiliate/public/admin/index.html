@@ -2088,23 +2088,23 @@
         };
 
         window.syncEverything = async function() {
-            try {
-                await Promise.all([
-                    loadOffers(),
-                    loadAdvertisers(),
-                    loadUsers(),
-                    loadClicks(),
-                    loadProofs(),
-                    loadCapturedLeads(),
-                    loadPayouts(),
-                    loadAnnouncements()
-                ]);
-                refreshDashboardAndReports();
-                toast("All network modules synced!");
-            } catch (err) {
-                toast("Sync error: " + err.message, true);
-            }
-        };
+    try {
+        await Promise.all([
+            loadOffers(),
+            loadAdvertisers(),
+            loadUsers(),
+            loadClicks(),
+            loadProofs(),
+            loadCapturedLeads(),
+            loadPayouts(),
+            loadAnnouncements()
+        ]);
+        refreshDashboardAndReports();
+        toast("All network modules synced!");
+    } catch (err) {
+        toast("Sync error: " + err.message, true);
+    }
+};
 
         document.addEventListener("DOMContentLoaded", async () => {
             window.resetOfferBuilder();
