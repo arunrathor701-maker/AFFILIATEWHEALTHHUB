@@ -5,24 +5,21 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
 <link rel="icon" type="image/jpeg" href="/logo.jpg" sizes="512x512">
-<link rel="shortcut icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Redirecting to Partner Offer... | AffiliateWealthHub</title>
+<title>Partner Application &amp; Offer Redirect | AffiliateWealthHub</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
-  .box { max-width: 380px; padding: 28px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; }
   .spinner { width: 38px; height: 38px; border: 3px solid #334155; border-top-color: #14b8a6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  h2 { font-size: 16px; margin: 0 0 6px; }
-  p { font-size: 12px; color: #94a3b8; margin: 0; }
 </style>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyDO06SrF0Y15lFcFhXwJIyDbGFsTuxoswY",
+    apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
     authDomain: "affiliatewealthhub-542e0.firebaseapp.com",
     projectId: "affiliatewealthhub-542e0",
     storageBucket: "affiliatewealthhub-542e0.firebasestorage.app",
@@ -33,7 +30,15 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-async function processTrackingAndRedirect() {
+const FIELD_META = {
+    name:  { label: "Customer Full Name (As per PAN/Aadhaar)", type: "text",  placeholder: "Enter full name" },
+    phone: { label: "Mobile Number (10 Digits)", type: "tel",   placeholder: "9876543210", maxLength: 10 },
+    pan:   { label: "PAN Card Number", type: "text",  placeholder: "ABCDE1234F", maxLength: 10, upper: true },
+    city:  { label: "City / Pincode", type: "text",  placeholder: "e.g. Bhopal / 462001" },
+    email: { label: "Email Address", type: "email", placeholder: "customer@example.com" }
+};
+
+async function initOfferFlow() {
     const params = new URLSearchParams(window.location.search);
     const offerId = (params.get("oid") || params.get("offer_id") || "1").trim();
     const pubId = (params.get("pid") || params.get("pub_id") || "662").trim();
@@ -61,6 +66,11 @@ async function processTrackingAndRedirect() {
         }
 
         const offer = offerSnap.data();
+        if (String(offer.state || "active").toLowerCase() === "paused") {
+            document.getElementById("statusText").innerText = "This campaign is currently paused.";
+            return;
+        }
+
         let destUrl = offer.targetUrl || offer.url || "https://affiliatewealthhub.online";
         const combinedCampaignTag = sub1 ? `${pubId}_${sub1}` : pubId;
 
@@ -84,16 +94,12 @@ async function processTrackingAndRedirect() {
 
         destUrl = destUrl.replace(/_(&|$)/g, "$1");
 
-        await setDoc(doc(db, "clicks", sysClickId), {
+        const baseClickRecord = {
             clickId: sysClickId,
-            customClickId: customClickId,
+            customClickId,
             offerId: String(offerId),
             publisherId: String(pubId),
-            sub1: sub1,
-            sub2: sub2,
-            sub3: sub3,
-            sub4: sub4,
-            sub5: sub5,
+            sub1, sub2, sub3, sub4, sub5,
             utm_source: utmSource,
             utm_medium: utmMedium,
             utm_campaign: utmCampaign || combinedCampaignTag,
@@ -103,23 +109,111 @@ async function processTrackingAndRedirect() {
             status: "recorded",
             createdAt: serverTimestamp(),
             createdAtIso: new Date().toISOString()
+        };
+
+        // Check if Lead Data Capture is enabled on this campaign
+        const collectLead = Boolean(offer.collectLead);
+        const leadFields = Array.isArray(offer.leadFields) && offer.leadFields.length ? offer.leadFields : ["name", "phone"];
+
+        if (!collectLead) {
+            await setDoc(doc(db, "clicks", sysClickId), baseClickRecord);
+            window.location.replace(destUrl);
+            return;
+        }
+
+        // Show Pre-Landing Lead Capture Form
+        document.getElementById("loaderBox").classList.add("hidden");
+        document.getElementById("leadBox").classList.remove("hidden");
+        document.getElementById("offerTitle").textContent = offer.name || "Partner Offer";
+        document.getElementById("offerCat").textContent = offer.category || "Verified Partner Application";
+
+        const fieldsWrap = document.getElementById("dynamicLeadFields");
+        fieldsWrap.innerHTML = leadFields.map(key => {
+            const m = FIELD_META[key];
+            if (!m) return "";
+            return `
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">${m.label} *</label>
+                    <input type="${m.type}" name="${key}" required ${m.maxLength ? `maxlength="${m.maxLength}"` : ""} placeholder="${m.placeholder}"
+                        class="w-full border border-slate-300 focus:border-teal-600 outline-none rounded-xl px-3.5 py-2.5 text-sm ${m.upper ? "uppercase font-mono" : ""}">
+                </div>
+            `;
+        }).join("");
+
+        document.getElementById("preLeadForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("leadSubmitBtn");
+            btn.disabled = true;
+            btn.textContent = "Redirecting to Official Portal...";
+
+            const fd = new FormData(e.target);
+            const leadInfo = {};
+            fd.forEach((v, k) => {
+                leadInfo[k] = k === "pan" ? String(v).trim().toUpperCase() : String(v).trim();
+            });
+
+            try {
+                await setDoc(doc(db, "clicks", sysClickId), {
+                    ...baseClickRecord,
+                    leadCaptured: true,
+                    leadData: leadInfo
+                });
+
+                await addDoc(collection(db, "capturedLeads"), {
+                    clickId: sysClickId,
+                    offerId: String(offerId),
+                    campaignName: offer.name || `Offer #${offerId}`,
+                    publisherId: String(pubId),
+                    sub1,
+                    ...leadInfo,
+                    createdAt: serverTimestamp(),
+                    createdAtIso: new Date().toISOString()
+                });
+
+                window.location.replace(destUrl);
+            } catch (err) {
+                alert("Error saving details: " + err.message);
+                btn.disabled = false;
+                btn.textContent = "Continue to Offer →";
+            }
         });
 
-        window.location.replace(destUrl);
     } catch (err) {
         console.error("Tracking error:", err);
         document.getElementById("statusText").innerText = "Error: " + (err.message || "Check Firestore Rules");
     }
 }
 
-processTrackingAndRedirect();
+initOfferFlow();
 </script>
 </head>
-<body>
-  <div class="box">
+<body class="min-h-screen bg-slate-950 text-slate-800 flex items-center justify-center p-4">
+  <!-- Direct Redirect Loader -->
+  <div id="loaderBox" class="max-w-sm w-full p-7 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl text-center text-white">
     <div class="spinner"></div>
-    <h2 id="statusText">Securing Your Offer Session...</h2>
-    <p>Please wait while we connect you to the official partner portal.</p>
+    <h2 id="statusText" class="text-base font-extrabold mb-1">Securing Your Offer Session...</h2>
+    <p class="text-xs text-slate-400">Please wait while we connect you to the official partner portal.</p>
+  </div>
+
+  <!-- Pre-Landing Lead Capture Card -->
+  <div id="leadBox" class="hidden max-w-md w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-[#081229] text-white p-6 border-b-2 border-teal-500 flex items-center gap-3">
+        <img src="../dashboard/logo.jpg" onerror="this.src='/logo.jpg'" alt="AffiliateWealthHub" class="h-11 w-11 rounded-full object-cover border border-amber-400 bg-white shrink-0">
+        <div class="min-w-0">
+            <span id="offerCat" class="text-[10px] font-extrabold uppercase tracking-wider text-teal-300 block">Partner Application</span>
+            <h1 id="offerTitle" class="text-base font-extrabold truncate">Complete Your Details</h1>
+        </div>
+    </div>
+    <form id="preLeadForm" class="p-6 space-y-4">
+        <p class="text-xs text-slate-500">Enter accurate customer details below to register your application for tracking and fast verification.</p>
+        <div id="dynamicLeadFields" class="space-y-3.5"></div>
+        <button type="submit" id="leadSubmitBtn" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-sm shadow-md cursor-pointer">
+            Proceed to Official Application →
+        </button>
+        <div class="text-center text-[10px] text-slate-400">
+            Secured by AffiliateWealthHub Tracking Network
+        </div>
+    </form>
   </div>
 </body>
 </html>
