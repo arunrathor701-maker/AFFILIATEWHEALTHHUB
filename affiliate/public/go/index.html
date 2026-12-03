@@ -6,12 +6,12 @@
 <link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
 <link rel="icon" type="image/jpeg" href="/logo.jpg" sizes="512x512">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Partner Application &amp; Offer Redirect | AffiliateWealthHub</title>
+<title>Official Partner Application | AffiliateWealthHub</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   body { font-family: 'Plus Jakarta Sans', sans-serif; }
-  .spinner { width: 38px; height: 38px; border: 3px solid #334155; border-top-color: #14b8a6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  .spinner { width: 38px; height: 38px; border: 3px solid #1e293b; border-top-color: #14b8a6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 14px; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 <script type="module">
@@ -31,11 +31,11 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 const FIELD_META = {
-    name:  { label: "Customer Full Name (As per PAN/Aadhaar)", type: "text",  placeholder: "Enter full name" },
-    phone: { label: "Mobile Number (10 Digits)", type: "tel",   placeholder: "9876543210", maxLength: 10 },
-    pan:   { label: "PAN Card Number", type: "text",  placeholder: "ABCDE1234F", maxLength: 10, upper: true },
-    city:  { label: "City / Pincode", type: "text",  placeholder: "e.g. Bhopal / 462001" },
-    email: { label: "Email Address", type: "email", placeholder: "customer@example.com" }
+    name:  { label: "Full Name", type: "text",  placeholder: "Enter customer full name" },
+    phone: { label: "Mobile Number", type: "tel",   placeholder: "10-digit mobile number", maxLength: 10 },
+    pan:   { label: "PAN Number", type: "text",  placeholder: "ABCDE1234F", maxLength: 10, upper: true },
+    city:  { label: "City / Pincode", type: "text",  placeholder: "Enter city or pincode" },
+    email: { label: "Email Address", type: "email", placeholder: "name@example.com" }
 };
 
 async function initOfferFlow() {
@@ -111,7 +111,6 @@ async function initOfferFlow() {
             createdAtIso: new Date().toISOString()
         };
 
-        // Check if Lead Data Capture is enabled on this campaign
         const collectLead = Boolean(offer.collectLead);
         const leadFields = Array.isArray(offer.leadFields) && offer.leadFields.length ? offer.leadFields : ["name", "phone"];
 
@@ -121,11 +120,18 @@ async function initOfferFlow() {
             return;
         }
 
-        // Show Pre-Landing Lead Capture Form
         document.getElementById("loaderBox").classList.add("hidden");
-        document.getElementById("leadBox").classList.remove("hidden");
+        document.getElementById("leadShell").classList.remove("hidden");
         document.getElementById("offerTitle").textContent = offer.name || "Partner Offer";
-        document.getElementById("offerCat").textContent = offer.category || "Verified Partner Application";
+        document.getElementById("offerCat").textContent = offer.category || "Verified Partner Campaign";
+        document.getElementById("offerGeo").textContent = offer.geo || "India";
+        document.getElementById("offerNotes").textContent = offer.description || "Complete your application steps accurately on the official partner portal for timely validation.";
+
+        if (offer.logoUrl) {
+            const imgEl = document.getElementById("offerBrandLogo");
+            imgEl.src = offer.logoUrl;
+            imgEl.classList.remove("hidden");
+        }
 
         const fieldsWrap = document.getElementById("dynamicLeadFields");
         fieldsWrap.innerHTML = leadFields.map(key => {
@@ -133,9 +139,9 @@ async function initOfferFlow() {
             if (!m) return "";
             return `
                 <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">${m.label} *</label>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">${m.label} *</label>
                     <input type="${m.type}" name="${key}" required ${m.maxLength ? `maxlength="${m.maxLength}"` : ""} placeholder="${m.placeholder}"
-                        class="w-full border border-slate-300 focus:border-teal-600 outline-none rounded-xl px-3.5 py-2.5 text-sm ${m.upper ? "uppercase font-mono" : ""}">
+                        class="w-full border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none rounded-xl px-3.5 py-2.5 text-sm ${m.upper ? "uppercase font-mono" : ""}">
                 </div>
             `;
         }).join("");
@@ -144,7 +150,7 @@ async function initOfferFlow() {
             e.preventDefault();
             const btn = document.getElementById("leadSubmitBtn");
             btn.disabled = true;
-            btn.textContent = "Redirecting to Official Portal...";
+            btn.textContent = "Connecting to Partner Portal...";
 
             const fd = new FormData(e.target);
             const leadInfo = {};
@@ -174,7 +180,7 @@ async function initOfferFlow() {
             } catch (err) {
                 alert("Error saving details: " + err.message);
                 btn.disabled = false;
-                btn.textContent = "Continue to Offer →";
+                btn.textContent = "Continue to Official Portal →";
             }
         });
 
@@ -187,33 +193,69 @@ async function initOfferFlow() {
 initOfferFlow();
 </script>
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-800 flex items-center justify-center p-4">
+<body class="min-h-screen bg-slate-950 text-slate-800 antialiased flex items-center justify-center p-4 sm:p-6">
   <!-- Direct Redirect Loader -->
-  <div id="loaderBox" class="max-w-sm w-full p-7 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl text-center text-white">
+  <div id="loaderBox" class="max-w-sm w-full p-8 bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl text-center text-white">
     <div class="spinner"></div>
     <h2 id="statusText" class="text-base font-extrabold mb-1">Securing Your Offer Session...</h2>
-    <p class="text-xs text-slate-400">Please wait while we connect you to the official partner portal.</p>
+    <p class="text-xs text-slate-400">Connecting you to the verified partner portal.</p>
   </div>
 
-  <!-- Pre-Landing Lead Capture Card -->
-  <div id="leadBox" class="hidden max-w-md w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-    <div class="bg-[#081229] text-white p-6 border-b-2 border-teal-500 flex items-center gap-3">
-        <img src="../dashboard/logo.jpg" onerror="this.src='/logo.jpg'" alt="AffiliateWealthHub" class="h-11 w-11 rounded-full object-cover border border-amber-400 bg-white shrink-0">
-        <div class="min-w-0">
-            <span id="offerCat" class="text-[10px] font-extrabold uppercase tracking-wider text-teal-300 block">Partner Application</span>
-            <h1 id="offerTitle" class="text-base font-extrabold truncate">Complete Your Details</h1>
+  <!-- Professional Split Pre-Landing Page -->
+  <div id="leadShell" class="hidden w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Info & Trust Column -->
+    <div class="lg:col-span-5 bg-gradient-to-br from-[#081229] via-[#0c223e] to-[#0f5257] text-white p-6 sm:p-8 flex flex-col justify-between space-y-6">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <img src="../dashboard/logo.jpg" onerror="this.src='/logo.jpg'" alt="AffiliateWealthHub" class="h-9 w-9 rounded-full object-cover border border-amber-400 bg-white">
+            <span class="text-xs font-extrabold tracking-wide text-slate-100">AffiliateWealthHub</span>
+          </div>
+          <span id="offerGeo" class="px-2.5 py-0.5 rounded-full bg-white/10 text-teal-200 text-[10px] font-bold">India</span>
         </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <img id="offerBrandLogo" src="" alt="" class="hidden h-12 w-12 rounded-xl object-contain bg-white p-1.5 border border-white/20 shrink-0">
+          <div>
+            <span id="offerCat" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 block">Partner Campaign</span>
+            <h1 id="offerTitle" class="text-lg sm:text-xl font-extrabold leading-snug text-white">Official Application</h1>
+          </div>
+        </div>
+
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5 text-xs text-slate-200 leading-relaxed">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-teal-300 mb-1">Application Guidelines</div>
+          <p id="offerNotes">Fill in your details accurately and complete the official partner process.</p>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-3 border-t border-white/10 text-[11px] text-slate-300">
+        <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Encrypted lead &amp; click attribution</div>
+        <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Instant redirect to official brand journey</div>
+      </div>
     </div>
-    <form id="preLeadForm" class="p-6 space-y-4">
-        <p class="text-xs text-slate-500">Enter accurate customer details below to register your application for tracking and fast verification.</p>
-        <div id="dynamicLeadFields" class="space-y-3.5"></div>
-        <button type="submit" id="leadSubmitBtn" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-sm shadow-md cursor-pointer">
-            Proceed to Official Application →
-        </button>
-        <div class="text-center text-[10px] text-slate-400">
-            Secured by AffiliateWealthHub Tracking Network
+
+    <!-- Right Form Column -->
+    <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center bg-white">
+      <div class="max-w-md w-full mx-auto space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Enter Customer Details</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Required to register your referral and launch the application.</p>
         </div>
-    </form>
+
+        <form id="preLeadForm" class="space-y-3.5">
+          <div id="dynamicLeadFields" class="space-y-3"></div>
+
+          <label class="flex items-start gap-2 pt-1 text-[11px] text-slate-500 cursor-pointer">
+            <input type="checkbox" required checked class="mt-0.5 rounded accent-teal-700">
+            <span>I agree to share these details for campaign attribution and official partner application processing.</span>
+          </label>
+
+          <button type="submit" id="leadSubmitBtn" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-sm shadow-md transition cursor-pointer">
+            Continue to Official Portal →
+          </button>
+        </form>
+      </div>
+    </div>
   </div>
 </body>
 </html>
