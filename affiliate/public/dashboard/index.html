@@ -557,6 +557,10 @@
                                 <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Customer Mobile *</label>
                                 <input type="tel" id="prCustPhone" required maxlength="15" placeholder="10-digit mobile" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-mono">
                             </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Customer Email (Optional - for status update)</label>
+                                <input type="email" id="prCustEmail" placeholder="customer@example.com" class="w-full border border-slate-300 rounded-xl px-3 py-2.5">
+                            </div>
                             <div class="sm:col-span-2">
                                 <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">Proof Screenshot / PDF Link (Google Drive / Image URL) *</label>
                                 <input type="url" id="prProofUrl" required placeholder="https://drive.google.com/..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-mono">
@@ -771,7 +775,7 @@
         let selectedCatPill = "all";
         let perfChartObj = null;
 
-        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec";
+        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQF44A5SvOdiDeg3Bzmx32C3jcXQhi0cRVTyzUcFfjMhCpc21uj_9ZylLyO-IiiDwqaA/exec";
         const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
         const LOGO_URL = "https://affiliatewealthhub.online/logo.jpg";
 
@@ -1246,21 +1250,24 @@ ${url}`;
             const clickId = document.getElementById("prClickId").value.trim();
             const customerName = document.getElementById("prCustName").value.trim();
             const customerPhone = document.getElementById("prCustPhone").value.trim();
+            const customerEmail = (document.getElementById("prCustEmail")?.value || "").trim();
             const proofUrl = document.getElementById("prProofUrl").value.trim();
             const publisherNotes = document.getElementById("prNotes").value.trim();
 
             try {
                 const subId = "SUB_" + Date.now().toString(36).toUpperCase();
+                const campTitle = offersMap[oid]?.name || `Offer #${oid}`;
                 await addDoc(collection(db, "leadSubmissions"), {
                     submissionId: subId,
                     publisherUid: currentUser.uid,
                     publisherId: String(currentUser.publisherId || "662"),
                     publisherName: currentUser.name || "Partner",
                     offerId: oid,
-                    campaignName: offersMap[oid]?.name || `Offer #${oid}`,
+                    campaignName: campTitle,
                     clickId,
                     customerName,
                     customerPhone,
+                    customerEmail,
                     proofUrl,
                     publisherNotes,
                     status: "submitted",
@@ -1268,6 +1275,45 @@ ${url}`;
                     createdAt: serverTimestamp(),
                     updatedAt: serverTimestamp()
                 });
+
+                if (currentUser?.email) {
+                    await sendNetworkEmail(
+                        currentUser.email,
+                        currentUser.name || "Partner",
+                        `Lead Proof Added • ${subId} (${campTitle})`,
+                        buildBrandedEmailHtml({
+                            badgeText: "LEAD ADDED",
+                            heading: "Lead Proof Submitted Successfully",
+                            recipientName: currentUser.name || "Partner",
+                            bodyHtml: `<p style="margin:0;">Your lead details and verification proof have been logged in <strong>AffiliateWealthHub</strong>.</p>`,
+                            rows: [
+                                { label: "Submission ID", value: subId },
+                                { label: "Campaign", value: campTitle },
+                                { label: "Customer", value: `${customerName} (${customerPhone})` },
+                                { label: "Status", value: "Submitted / Under MIS Review" }
+                            ]
+                        })
+                    );
+                }
+
+                if (customerEmail) {
+                    await sendNetworkEmail(
+                        customerEmail,
+                        customerName || "Applicant",
+                        `Application Submitted for Verification • ${campTitle} (${subId})`,
+                        buildBrandedEmailHtml({
+                            badgeText: "APPLICATION UPDATE",
+                            heading: "Application Received for Verification",
+                            recipientName: customerName || "Applicant",
+                            bodyHtml: `<p style="margin:0;">Your application details for <strong>${esc(campTitle)}</strong> have been submitted for verification.</p>`,
+                            rows: [
+                                { label: "Reference ID", value: subId },
+                                { label: "Product / Campaign", value: campTitle },
+                                { label: "Status", value: "Pending Verification" }
+                            ]
+                        })
+                    );
+                }
                 await sendNetworkEmail(
                     ADMIN_ALERT_EMAIL,
                     "Admin",

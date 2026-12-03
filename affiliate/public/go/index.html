@@ -16,7 +16,7 @@
 </style>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, getDocs, query, where, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDO65rF0YI5ifcFnXEwJIy8bGFeSTuxosw",
@@ -30,6 +30,109 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
+        function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQF44A5SvOdiDeg3Bzmx32C3jcXQhi0cRVTyzUcFfjMhCpc21uj_9ZylLyO-IiiDwqaA/exec";
+        const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
+        const LOGO_URL = "https://affiliatewealthhub.online/logo.jpg";
+
+        function buildBrandedEmailHtml({ badgeText = "NETWORK UPDATE", heading = "", recipientName = "Partner", bodyHtml = "", rows = [] }) {
+            const safeBadge = esc(badgeText);
+            const safeHeading = esc(heading);
+            const safeName = esc(recipientName || "Partner");
+            const rowsHtml = Array.isArray(rows) && rows.length
+                ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;border-collapse:collapse;">
+                    ${rows.map((r, idx) => `
+                        <tr style="background:${idx % 2 === 1 ? "#f8fafc" : "#ffffff"};border-bottom:${idx < rows.length - 1 ? "1px solid #e2e8f0" : "none"};">
+                            <td style="padding:11px 14px;font-size:12px;color:#64748b;font-weight:600;width:38%;">${esc(r.label)}</td>
+                            <td style="padding:11px 14px;font-size:12px;color:#0f172a;font-weight:700;">${r.htmlValue !== undefined ? r.htmlValue : esc(r.value)}</td>
+                        </tr>
+                    `).join("")}
+                   </table>`
+                : "";
+
+            return `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:24px;background-color:#eef2f6;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1e293b;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
+    <tr>
+      <td style="background:#081229;padding:18px 24px;border-bottom:3px solid #0284c7;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="vertical-align:middle;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="vertical-align:middle;padding-right:12px;">
+                    <img src="${LOGO_URL}" alt="AffiliateWealthHub" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;background:#ffffff;">
+                  </td>
+                  <td style="vertical-align:middle;">
+                    <div style="font-size:17px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.15;">AffiliateWealthHub</div>
+                    <div style="font-size:9px;font-weight:700;color:#94a3b8;letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;">PERFORMANCE MARKETING NETWORK</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align:middle;text-align:right;">
+              <span style="display:inline-block;background:#0284c7;color:#ffffff;font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;padding:6px 12px;border-radius:6px;">${safeBadge}</span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 28px 18px 28px;">
+        <h1 style="margin:0 0 16px 0;font-size:20px;font-weight:800;color:#0f172a;line-height:1.3;">${safeHeading}</h1>
+        <p style="margin:0 0 12px 0;font-size:14px;color:#334155;">Dear <strong>${safeName}</strong>,</p>
+        <div style="font-size:14px;line-height:1.6;color:#334155;">${bodyHtml}</div>
+        ${rowsHtml}
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:0 28px;">
+        <div style="border-top:1px solid #e2e8f0;"></div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:20px 28px 26px 28px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="width:54px;vertical-align:top;padding-right:14px;">
+              <img src="${LOGO_URL}" alt="Arun Rathore" width="46" height="46" style="display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;background:#ffffff;">
+            </td>
+            <td style="vertical-align:top;border-left:3px solid #1d4ed8;padding-left:14px;">
+              <div style="font-size:14px;font-weight:800;color:#0f172a;line-height:1.25;">Arun Rathore</div>
+              <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-top:2px;">Founder &amp; Director • AffiliateWealthHub</div>
+              <div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.55;">
+                <div><strong style="color:#334155;">Sent By:</strong> Partner Operations &amp; Compliance Desk</div>
+                <div><strong style="color:#334155;">Official Email:</strong> <a href="mailto:arunrathore@affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:none;">arunrathore@affiliatewealthhub.online</a></div>
+                <div><strong style="color:#334155;">Portal:</strong> <a href="https://www.affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:underline;">www.affiliatewealthhub.online</a></div>
+                <div><strong style="color:#334155;">Headquarters:</strong> Gwalior, Madhya Pradesh – 474004, India</div>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+        }
+
+        async function sendNetworkEmail(toEmail, toName, subject, htmlBody) {
+            if (!toEmail || !EMAIL_WEBHOOK_URL || !EMAIL_WEBHOOK_URL.startsWith("http")) return;
+            try {
+                await fetch(EMAIL_WEBHOOK_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain" },
+                    body: JSON.stringify({ toEmail, toName, subject, htmlBody })
+                });
+            } catch (err) {
+                console.error("Email webhook failed:", err);
+            }
+        }
+
+
 const FIELD_META = {
     name:  { label: "Full Name", type: "text",  placeholder: "Enter customer full name" },
     phone: { label: "Mobile Number", type: "tel",   placeholder: "10-digit mobile number", maxLength: 10 },
@@ -37,6 +140,18 @@ const FIELD_META = {
     city:  { label: "City / Pincode", type: "text",  placeholder: "Enter city or pincode" },
     email: { label: "Email Address", type: "email", placeholder: "name@example.com" }
 };
+
+async function getPublisherByPubId(pubId) {
+    try {
+        let q1 = query(collection(db, "users"), where("publisherId", "==", String(pubId)));
+        let s1 = await getDocs(q1);
+        if (!s1.empty) return s1.docs[0].data();
+        let q2 = query(collection(db, "users"), where("publisherId", "==", Number(pubId)));
+        let s2 = await getDocs(q2);
+        if (!s2.empty) return s2.docs[0].data();
+    } catch (_) {}
+    return null;
+}
 
 async function initOfferFlow() {
     const params = new URLSearchParams(window.location.search);
@@ -162,7 +277,10 @@ async function initOfferFlow() {
                 await setDoc(doc(db, "clicks", sysClickId), {
                     ...baseClickRecord,
                     leadCaptured: true,
-                    leadData: leadInfo
+                    leadData: leadInfo,
+                    customerEmail: leadInfo.email || "",
+                    customerName: leadInfo.name || "",
+                    customerPhone: leadInfo.phone || ""
                 });
 
                 await addDoc(collection(db, "capturedLeads"), {
@@ -175,17 +293,75 @@ async function initOfferFlow() {
                     createdAt: serverTimestamp(),
                     createdAtIso: new Date().toISOString()
                 });
-await fetch("https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec", {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({
-        toEmail: "arunrathor701@gmail.com",
-        toName: "Admin",
-        subject: `New Form Lead • ${offer.name || offerId} (Pub #${pubId})`,
-        htmlBody: `<p>New lead captured for <b>${offer.name || offerId}</b> (Pub #${pubId}):<br>Name: ${leadInfo.name || "-"}<br>Phone: ${leadInfo.phone || "-"}<br>Click ID: ${sysClickId}</p>`
-    })
-});
+
+                const offerTitle = offer.name || `Offer #${offerId}`;
+                const emailPromises = [];
+
+                // 1. Send confirmation email to Customer (if email captured)
+                if (leadInfo.email) {
+                    emailPromises.push(sendNetworkEmail(
+                        leadInfo.email,
+                        leadInfo.name || "Applicant",
+                        `Application Initiated • ${offerTitle} (Ref: ${sysClickId})`,
+                        buildBrandedEmailHtml({
+                            badgeText: "APPLICATION RECEIVED",
+                            heading: "Your Application Has Been Initiated",
+                            recipientName: leadInfo.name || "Applicant",
+                            bodyHtml: `<p style="margin:0;">Thank you for applying for <strong>${esc(offerTitle)}</strong> via AffiliateWealthHub. Your application reference ID has been recorded for tracking and status updates.</p>`,
+                            rows: [
+                                { label: "Product / Offer", value: offerTitle },
+                                { label: "Application Ref ID", htmlValue: `<code style="font-family:monospace;">${esc(sysClickId)}</code>` },
+                                { label: "Applicant Name", value: leadInfo.name || "-" },
+                                { label: "Registered Mobile", value: leadInfo.phone || "-" },
+                                { label: "Current Status", value: "Initiated / Under Verification" }
+                            ]
+                        })
+                    ));
+                }
+
+                // 2. Send notification email to Publisher
+                const pubUser = await getPublisherByPubId(pubId);
+                if (pubUser?.email) {
+                    emailPromises.push(sendNetworkEmail(
+                        pubUser.email,
+                        pubUser.name || "Partner",
+                        `New Lead Added • ${offerTitle} (${leadInfo.name || sysClickId})`,
+                        buildBrandedEmailHtml({
+                            badgeText: "NEW LEAD ADDED",
+                            heading: "New Customer Lead Captured",
+                            recipientName: pubUser.name || "Partner",
+                            bodyHtml: `<p style="margin:0;">A customer submitted their details through your tracking link and has been redirected to the partner portal.</p>`,
+                            rows: [
+                                { label: "Campaign", value: `${offerTitle} (#${offerId})` },
+                                { label: "Click / Lead ID", htmlValue: `<code style="font-family:monospace;">${esc(sysClickId)}</code>` },
+                                { label: "Customer Name", value: leadInfo.name || "-" },
+                                { label: "Customer Mobile", value: leadInfo.phone || "-" },
+                                { label: "Status", value: "Recorded / Pending MIS" }
+                            ]
+                        })
+                    ));
+                }
+
+                // 3. Send alert email to Admin
+                emailPromises.push(sendNetworkEmail(
+                    ADMIN_ALERT_EMAIL,
+                    "Admin",
+                    `New Form Lead • ${offerTitle} (Pub #${pubId})`,
+                    buildBrandedEmailHtml({
+                        badgeText: "NEW FORM LEAD",
+                        heading: "New Pre-Landing Lead Captured",
+                        recipientName: "Admin",
+                        bodyHtml: `<p style="margin:0;">A new customer lead was captured on the pre-landing form.</p>`,
+                        rows: [
+                            { label: "Publisher ID", value: `#${pubId}` },
+                            { label: "Campaign", value: offerTitle },
+                            { label: "Customer", value: `${leadInfo.name || "-"} (${leadInfo.phone || "-"})` },
+                            { label: "Click ID", value: sysClickId }
+                        ]
+                    })
+                ));
+
+                await Promise.allSettled(emailPromises);
                 window.location.replace(destUrl);
             } catch (err) {
                 alert("Error saving details: " + err.message);
@@ -204,16 +380,13 @@ initOfferFlow();
 </script>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-800 antialiased flex items-center justify-center p-4 sm:p-6">
-  <!-- Direct Redirect Loader -->
   <div id="loaderBox" class="max-w-sm w-full p-8 bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl text-center text-white">
     <div class="spinner"></div>
     <h2 id="statusText" class="text-base font-extrabold mb-1">Securing Your Offer Session...</h2>
     <p class="text-xs text-slate-400">Connecting you to the verified partner portal.</p>
   </div>
 
-  <!-- Professional Split Pre-Landing Page -->
   <div id="leadShell" class="hidden w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-    <!-- Left Info & Trust Column -->
     <div class="lg:col-span-5 bg-gradient-to-br from-[#081229] via-[#0c223e] to-[#0f5257] text-white p-6 sm:p-8 flex flex-col justify-between space-y-6">
       <div class="space-y-4">
         <div class="flex items-center justify-between gap-2">
@@ -240,11 +413,10 @@ initOfferFlow();
 
       <div class="space-y-2 pt-3 border-t border-white/10 text-[11px] text-slate-300">
         <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Encrypted lead &amp; click attribution</div>
-        <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Instant redirect to official brand journey</div>
+        <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Instant email &amp; status tracking updates</div>
       </div>
     </div>
 
-    <!-- Right Form Column -->
     <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center bg-white">
       <div class="max-w-md w-full mx-auto space-y-4">
         <div>

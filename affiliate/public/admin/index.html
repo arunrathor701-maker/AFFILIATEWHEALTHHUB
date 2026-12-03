@@ -717,7 +717,7 @@
         let noticesList = [];
         let funnelChartInstance = null;
 
-        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec";
+        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQF44A5SvOdiDeg3Bzmx32C3jcXQhi0cRVTyzUcFfjMhCpc21uj_9ZylLyO-IiiDwqaA/exec";
         const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
         const LOGO_URL = "https://affiliatewealthhub.online/logo.jpg";
 
@@ -1394,6 +1394,28 @@
                             })
                         );
                     }
+
+                    const custEmail = clickData.customerEmail || clickData.leadData?.email || "";
+                    const custName = clickData.customerName || clickData.leadData?.name || "Applicant";
+                    if (custEmail) {
+                        const offerTitle = offersMap[String(clickData.offerId || "")]?.name || `Offer #${clickData.offerId || "1"}`;
+                        await sendNetworkEmail(
+                            custEmail,
+                            custName,
+                            `Application Approved • ${offerTitle} (${clickData.clickId || clickDocId})`,
+                            buildBrandedEmailHtml({
+                                badgeText: "APPLICATION APPROVED",
+                                heading: "Your Application Has Been Verified & Approved",
+                                recipientName: custName,
+                                bodyHtml: `<p style="margin:0;">We are pleased to inform you that your application for <strong>${esc(offerTitle)}</strong> has been verified and approved.</p>`,
+                                rows: [
+                                    { label: "Product / Campaign", value: offerTitle },
+                                    { label: "Reference ID", htmlValue: `<code style="font-family:monospace;">${esc(clickData.clickId || clickDocId)}</code>` },
+                                    { label: "Status", htmlValue: `<span style="color:#047857;font-weight:800;">Approved</span>` }
+                                ]
+                            })
+                        );
+                    }
                 }
             }
             return { skipped: false, refCommission };
@@ -1462,6 +1484,28 @@
                                 { label: "Click ID", htmlValue: `<code style="font-family:monospace;">${esc(cObj.clickId || clickDocId)}</code>` },
                                 { label: "Status", htmlValue: `<span style="color:#dc2626;font-weight:800;">Rejected</span>` },
                                 { label: "Advertiser Remark", value: remark.trim() || "Did not meet KPI" }
+                            ]
+                        })
+                    );
+                }
+                const custEmail = cObj.customerEmail || cObj.leadData?.email || "";
+                const custName = cObj.customerName || cObj.leadData?.name || "Applicant";
+                if (custEmail) {
+                    const offerTitle = offersMap[String(cObj.offerId || "")]?.name || `Offer #${cObj.offerId || "1"}`;
+                    await sendNetworkEmail(
+                        custEmail,
+                        custName,
+                        `Application Status Update • ${offerTitle} (${cObj.clickId || clickDocId})`,
+                        buildBrandedEmailHtml({
+                            badgeText: "APPLICATION UPDATE",
+                            heading: "Update on Your Application",
+                            recipientName: custName,
+                            bodyHtml: `<p style="margin:0;">Your application for <strong>${esc(offerTitle)}</strong> could not be approved during partner verification.</p>`,
+                            rows: [
+                                { label: "Product / Campaign", value: offerTitle },
+                                { label: "Reference ID", htmlValue: `<code style="font-family:monospace;">${esc(cObj.clickId || clickDocId)}</code>` },
+                                { label: "Status", htmlValue: `<span style="color:#dc2626;font-weight:800;">Not Approved</span>` },
+                                { label: "Remark", value: remark.trim() || "Did not meet eligibility criteria" }
                             ]
                         })
                     );
