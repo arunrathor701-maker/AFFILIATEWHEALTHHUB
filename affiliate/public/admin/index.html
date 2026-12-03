@@ -22,14 +22,14 @@
     <div id="mobileBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/60 z-40 lg:hidden"></div>
 
     <div class="min-h-screen flex">
-        <!-- Enterprise Left Navigation (vCommission Network Layout) -->
+        <!-- Enterprise Left Navigation (Network Layout) -->
         <aside id="leftSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0b132b] text-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 shrink-0 border-r border-slate-800">
             <div>
                 <div class="p-5 border-b border-slate-800/90 flex items-center gap-3">
                     <img src="../dashboard/logo.jpg" onerror="this.src='/logo.jpg'" alt="AffiliateWealthHub" class="h-10 w-10 rounded-full object-cover border border-amber-400/60 bg-white shrink-0">
                     <div class="min-w-0">
                         <div class="text-sm font-extrabold text-white tracking-tight truncate">AffiliateWealthHub</div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Network Admin • vComm Suite</div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Network Admin</div>
                     </div>
                 </div>
 
@@ -69,6 +69,9 @@
                             </button>
                             <button type="button" data-nav="proofs" onclick="openModule('proofs', this)" class="side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white text-left cursor-pointer">
                                 <span>📎</span><span>Lead Proofs Verification</span>
+                            </button>
+                            <button type="button" data-nav="capturedleads" onclick="openModule('capturedleads', this)" class="side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white text-left cursor-pointer">
+                                <span>📋</span><span>Captured Form Leads</span>
                             </button>
                         </div>
                     </div>
@@ -188,7 +191,7 @@
                     </div>
                 </section>
 
-                <!-- 2. OFFERS & CAMPAIGNS (Full vCommission Offer Builder) -->
+                <!-- 2. OFFERS & CAMPAIGNS (Offer Builder) -->
                 <section id="mod-offers" class="admin-mod hidden space-y-6">
                     <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
@@ -298,20 +301,6 @@
                             </div>
 
                             <!-- Multi-Step Events Builder -->
-                            <!-- Lead Data Collection Toggle -->
-<div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-2.5">
-  <label class="flex items-center gap-2.5 font-extrabold text-xs text-slate-900 cursor-pointer">
-    <input type="checkbox" id="ofCollectLead" onchange="window.toggleAdminLeadBox()" class="w-4 h-4 accent-teal-700">
-    <span>Collect Customer Lead Data Before Redirect (Pre-Landing Form)</span>
-  </label>
-  <div id="ofLeadFieldsBox" class="hidden flex flex-wrap gap-4 pt-2 border-t border-teal-200/70 text-xs font-semibold text-slate-700">
-    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="name" checked> Full Name</label>
-    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="phone" checked> Mobile Number</label>
-    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="pan"> PAN Card</label>
-    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="city"> City / Pincode</label>
-    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="email"> Email ID</label>
-  </div>
-</div>
                             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
                                 <div class="flex items-center justify-between">
                                     <div>
@@ -321,6 +310,27 @@
                                     <button type="button" onclick="addEventBuilderRow()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold cursor-pointer">+ Add Milestone</button>
                                 </div>
                                 <div id="ofEventsList" class="space-y-2"></div>
+                            </div>
+
+                            <!-- Lead Data Collection & Field Selector -->
+                            <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <label class="flex items-center gap-2.5 font-extrabold text-xs text-slate-900 cursor-pointer">
+                                        <input type="checkbox" id="ofCollectLead" onchange="window.toggleAdminLeadBox()" class="w-4 h-4 accent-teal-700">
+                                        <span>Collect Customer Lead Data Before Redirect (Pre-Landing Form)</span>
+                                    </label>
+                                    <span id="ofLeadModeBadge" class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 self-start sm:self-auto">Direct Redirect Mode</span>
+                                </div>
+                                <div id="ofLeadFieldsBox" class="pt-2.5 border-t border-teal-200/80 space-y-2">
+                                    <div class="text-[11px] font-bold text-teal-900">Select kaun-kaun si customer details collect karni hain:</div>
+                                    <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
+                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="name" checked> Full Name</label>
+                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="phone" checked> Mobile Number</label>
+                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="pan"> PAN Card</label>
+                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="city"> City / Pincode</label>
+                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="email"> Email ID</label>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -338,7 +348,7 @@
                                 <div id="ofSampleLinkPreview" class="text-[11px] font-mono text-teal-800 bg-teal-50 border border-teal-200 px-3 py-2 rounded-xl truncate max-w-2xl">
                                     Publisher Link: https://affiliatewealthhub.online/affiliate/public/go/index.html?oid=101&amp;pid=662
                                 </div>
-                                <button type="submit" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold shadow-sm cursor-pointer">Save Campaign</button>
+                                <button type="submit" id="saveOfferSubmitBtn" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold shadow-sm cursor-pointer">Save Campaign</button>
                             </div>
                         </form>
                     </div>
@@ -515,6 +525,35 @@
                     </div>
                 </section>
 
+                
+                <!-- 6B. CAPTURED FORM LEADS -->
+                <section id="mod-capturedleads" class="admin-mod hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Captured Customer Leads (Pre-Landing Form)</h2>
+                            <p class="text-xs text-slate-500">Customer details collected before redirecting to advertiser portals.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="searchCapturedInput" onkeyup="renderCapturedLeadsTable()" placeholder="Search Name, Mobile, PAN, Pub ID..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-full sm:w-64">
+                            <button type="button" onclick="exportCapturedLeadsCsv()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer shrink-0">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-xs">
+                            <thead class="bg-slate-50 text-left text-[10px] font-extrabold uppercase text-slate-500">
+                                <tr>
+                                    <th class="p-3.5">Date &amp; Click ID</th>
+                                    <th class="p-3.5">Pub ID &amp; Campaign</th>
+                                    <th class="p-3.5">Customer Name</th>
+                                    <th class="p-3.5">Mobile / Email</th>
+                                    <th class="p-3.5">PAN / City</th>
+                                </tr>
+                            </thead>
+                            <tbody id="capturedLeadsTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </section>
+
                 <!-- 7. PUBLISHERS, TIERS & KYC -->
                 <section id="mod-publishers" class="admin-mod hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -648,10 +687,10 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import {
             getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-            collection, query, where, orderBy, limit, increment, runTransaction, serverTimestamp, onSnapshot
+            collection, query, where, orderBy, limit, increment, runTransaction, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -673,11 +712,12 @@
         let usersList = [];
         let clicksList = [];
         let proofsList = [];
+        let capturedLeadsList = [];
         let payoutsList = [];
         let noticesList = [];
         let funnelChartInstance = null;
 
-       const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbykLwL_iEGp-Wuv-vRksOhB2rSK2dU_QBcIUtnm_Vh2t2JewyYnowhE4OQE7lCd1caE/exec";
+        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec";
         const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
         const LOGO_URL = "https://affiliatewealthhub.online/logo.jpg";
 
@@ -686,11 +726,11 @@
             const safeHeading = esc(heading);
             const safeName = esc(recipientName || "Partner");
             const rowsHtml = Array.isArray(rows) && rows.length
-                ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;border-collapse:collapse;table-layout:fixed;">
+                ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;border-collapse:collapse;">
                     ${rows.map((r, idx) => `
                         <tr style="background:${idx % 2 === 1 ? "#f8fafc" : "#ffffff"};border-bottom:${idx < rows.length - 1 ? "1px solid #e2e8f0" : "none"};">
-                            <td style="padding:10px 12px;font-size:12px;color:#64748b;font-weight:600;width:38%;vertical-align:top;word-break:break-word;">${esc(r.label)}</td>
-                            <td style="padding:10px 12px;font-size:12px;color:#0f172a;font-weight:700;width:62%;vertical-align:top;word-break:break-word;">${r.htmlValue !== undefined ? r.htmlValue : esc(r.value)}</td>
+                            <td style="padding:11px 14px;font-size:12px;color:#64748b;font-weight:600;width:38%;">${esc(r.label)}</td>
+                            <td style="padding:11px 14px;font-size:12px;color:#0f172a;font-weight:700;">${r.htmlValue !== undefined ? r.htmlValue : esc(r.value)}</td>
                         </tr>
                     `).join("")}
                    </table>`
@@ -698,60 +738,57 @@
 
             return `<!DOCTYPE html>
 <html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="margin:0;padding:12px;background-color:#eef2f6;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1e293b;-webkit-text-size-adjust:100%;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:24px;background-color:#eef2f6;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1e293b;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
     <tr>
-      <td style="background:#081229;padding:16px 18px;border-bottom:3px solid #0284c7;">
+      <td style="background:#081229;padding:18px 24px;border-bottom:3px solid #0284c7;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="vertical-align:middle;padding-right:8px;">
+            <td style="vertical-align:middle;">
               <table role="presentation" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td style="vertical-align:middle;padding-right:10px;">
-                    <img src="${LOGO_URL}" alt="AffiliateWealthHub" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;background:#ffffff;">
+                  <td style="vertical-align:middle;padding-right:12px;">
+                    <img src="${LOGO_URL}" alt="AffiliateWealthHub" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;background:#ffffff;">
                   </td>
                   <td style="vertical-align:middle;">
-                    <div style="font-size:15px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.15;">AffiliateWealthHub</div>
-                    <div style="font-size:8px;font-weight:700;color:#94a3b8;letter-spacing:1.1px;text-transform:uppercase;margin-top:2px;">PERFORMANCE MARKETING NETWORK</div>
+                    <div style="font-size:17px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.15;">AffiliateWealthHub</div>
+                    <div style="font-size:9px;font-weight:700;color:#94a3b8;letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;">PERFORMANCE MARKETING NETWORK</div>
                   </td>
                 </tr>
               </table>
             </td>
-            <td style="vertical-align:middle;text-align:right;white-space:nowrap;">
-              <span style="display:inline-block;background:#0284c7;color:#ffffff;font-size:9px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;padding:5px 9px;border-radius:6px;">${safeBadge}</span>
+            <td style="vertical-align:middle;text-align:right;">
+              <span style="display:inline-block;background:#0284c7;color:#ffffff;font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;padding:6px 12px;border-radius:6px;">${safeBadge}</span>
             </td>
           </tr>
         </table>
       </td>
     </tr>
     <tr>
-      <td style="padding:22px 18px 14px 18px;">
-        <h1 style="margin:0 0 14px 0;font-size:18px;font-weight:800;color:#0f172a;line-height:1.3;">${safeHeading}</h1>
-        <p style="margin:0 0 10px 0;font-size:14px;color:#334155;">Dear <strong>${safeName}</strong>,</p>
-        <div style="font-size:13.5px;line-height:1.6;color:#334155;">${bodyHtml}</div>
+      <td style="padding:28px 28px 18px 28px;">
+        <h1 style="margin:0 0 16px 0;font-size:20px;font-weight:800;color:#0f172a;line-height:1.3;">${safeHeading}</h1>
+        <p style="margin:0 0 12px 0;font-size:14px;color:#334155;">Dear <strong>${safeName}</strong>,</p>
+        <div style="font-size:14px;line-height:1.6;color:#334155;">${bodyHtml}</div>
         ${rowsHtml}
       </td>
     </tr>
     <tr>
-      <td style="padding:0 18px;">
+      <td style="padding:0 28px;">
         <div style="border-top:1px solid #e2e8f0;"></div>
       </td>
     </tr>
     <tr>
-      <td style="padding:16px 18px 22px 18px;">
+      <td style="padding:20px 28px 26px 28px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="width:48px;vertical-align:top;padding-right:12px;">
-              <img src="${LOGO_URL}" alt="Arun Rathore" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;background:#ffffff;">
+            <td style="width:54px;vertical-align:top;padding-right:14px;">
+              <img src="${LOGO_URL}" alt="Arun Rathore" width="46" height="46" style="display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;background:#ffffff;">
             </td>
-            <td style="vertical-align:top;border-left:3px solid #1d4ed8;padding-left:12px;word-break:break-word;">
+            <td style="vertical-align:top;border-left:3px solid #1d4ed8;padding-left:14px;">
               <div style="font-size:14px;font-weight:800;color:#0f172a;line-height:1.25;">Arun Rathore</div>
-              <div style="font-size:11.5px;font-weight:700;color:#1d4ed8;margin-top:2px;">Founder &amp; Director • AffiliateWealthHub</div>
-              <div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.5;">
+              <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-top:2px;">Founder &amp; Director • AffiliateWealthHub</div>
+              <div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.55;">
                 <div><strong style="color:#334155;">Sent By:</strong> Partner Operations &amp; Compliance Desk</div>
                 <div><strong style="color:#334155;">Official Email:</strong> <a href="mailto:arunrathore@affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:none;">arunrathore@affiliatewealthhub.online</a></div>
                 <div><strong style="color:#334155;">Portal:</strong> <a href="https://www.affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:underline;">www.affiliatewealthhub.online</a></div>
@@ -793,6 +830,7 @@
             smartlink: "Tracking Link & S2S Postback Debugger",
             conversions: "Clicks & MIS Conversion Validation",
             proofs: "Publisher Lead Proofs Queue",
+            capturedleads: "Captured Form Leads",
             publishers: "Publishers, Tiers, KYC & Wallets",
             billing: "Billing, Invoices & Payout Settlements",
             reports: "MIS, Revenue & Sub-ID Analytics",
@@ -879,11 +917,26 @@
             container.appendChild(row);
         };
 
+        window.toggleAdminLeadBox = function() {
+            const isChecked = Boolean(document.getElementById("ofCollectLead")?.checked);
+            const badge = document.getElementById("ofLeadModeBadge");
+            if (badge) {
+                badge.textContent = isChecked ? "Lead Form Active" : "Direct Redirect Mode";
+                badge.className = isChecked
+                    ? "text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-teal-700 text-white self-start sm:self-auto"
+                    : "text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 self-start sm:self-auto";
+            }
+            document.querySelectorAll(".of-lead-field").forEach(cb => {
+                cb.disabled = !isChecked;
+            });
+        };
+
         window.resetOfferBuilder = function() {
             document.getElementById("offerBuilderForm").reset();
             document.getElementById("offerBuilderHeading").textContent = "Create / Configure Campaign";
             document.getElementById("ofEventsList").innerHTML = "";
             window.addEventBuilderRow({ id: "EVT_01", name: "Approved Conversion / KYC Verified", payout: 100 });
+            window.toggleAdminLeadBox();
             updateSampleUrl();
         };
 
@@ -937,6 +990,10 @@
                 return;
             }
 
+            const saveBtn = document.getElementById("saveOfferSubmitBtn");
+            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
+            const collectLead = Boolean(document.getElementById("ofCollectLead")?.checked);
+            const leadFields = Array.from(document.querySelectorAll(".of-lead-field:checked")).map(cb => cb.value);
             try {
                 await setDoc(doc(db, "offers", oid), {
                     name,
@@ -957,13 +1014,18 @@
                     description,
                     adminNotes,
                     events,
+                    collectLead,
+                    leadFields,
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
                 toast(`Campaign #${oid} saved!`);
                 await loadOffers();
                 refreshDashboardAndReports();
             } catch (err) {
-                toast("Error: " + err.message, true);
+                console.error("Save Offer Error:", err);
+                toast("Save failed: " + err.message, true);
+            } finally {
+                if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save Campaign"; }
             }
         };
 
@@ -992,6 +1054,12 @@
             box.innerHTML = "";
             const evs = Array.isArray(o.events) && o.events.length ? o.events : [{ id: "EVT_01", name: "Approved Conversion / KYC Verified", payout: o.payout || 0 }];
             evs.forEach(ev => window.addEventBuilderRow(ev));
+            const leadChk = document.getElementById("ofCollectLead");
+            if (leadChk) leadChk.checked = Boolean(o.collectLead);
+            document.querySelectorAll(".of-lead-field").forEach(cb => {
+                cb.checked = Array.isArray(o.leadFields) ? o.leadFields.includes(cb.value) : (cb.value === "name" || cb.value === "phone");
+            });
+            window.toggleAdminLeadBox();
             updateSampleUrl();
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
@@ -1726,18 +1794,8 @@
         }
 
         /* ---------------- LOADERS & BI ANALYTICS ---------------- */
-        async function safeGetDocs(label, qRef) {
-            try {
-                return await getDocs(qRef);
-            } catch (err) {
-                console.warn(`[AWH Sync] ${label} read skipped/denied:`, err.message);
-                return null;
-            }
-        }
-
         async function loadOffers() {
-            const snap = await safeGetDocs('offers', collection(db, 'offers'));
-            if (!snap) return;
+            const snap = await getDocs(collection(db, "offers"));
             offersList = [];
             offersMap = {};
             snap.forEach(d => {
@@ -1761,16 +1819,14 @@
         }
 
         async function loadAdvertisers() {
-            const snap = await safeGetDocs('advertisers', collection(db, 'advertisers'));
-            if (!snap) return;
+            const snap = await getDocs(collection(db, "advertisers"));
             advertisersList = [];
             snap.forEach(d => advertisersList.push({ id: d.id, ...d.data() }));
             renderAdvertisers();
         }
 
         async function loadUsers() {
-            const snap = await safeGetDocs('users', collection(db, 'users'));
-            if (!snap) return;
+            const snap = await getDocs(collection(db, "users"));
             usersList = [];
             snap.forEach(d => usersList.push({ id: d.id, ...d.data() }));
             usersList.sort((a, b) => Number(a.publisherId || 999999) - Number(b.publisherId || 999999));
@@ -1778,20 +1834,78 @@
         }
 
         async function loadClicks() {
-            let snap = await safeGetDocs('clicks_ordered', query(collection(db, "clicks"), orderBy("createdAt", "desc"), limit(250)));
-            if (!snap) {
-                snap = await safeGetDocs('clicks_all', collection(db, "clicks"));
+            let snap;
+            try {
+                snap = await getDocs(query(collection(db, "clicks"), orderBy("createdAt", "desc"), limit(250)));
+            } catch (_) {
+                snap = await getDocs(collection(db, "clicks"));
             }
-            if (!snap) return;
             clicksList = [];
             snap.forEach(d => clicksList.push({ id: d.id, ...d.data() }));
             clicksList.sort((a, b) => timeMs(b) - timeMs(a));
             renderClicksTable();
         }
 
+        
+        window.renderCapturedLeadsTable = function() {
+            const q = (document.getElementById("searchCapturedInput")?.value || "").trim().toLowerCase();
+            const tbody = document.getElementById("capturedLeadsTableBody");
+            if (!tbody) return;
+            const rows = capturedLeadsList.filter(l => {
+                const hay = `${l.name || ""} ${l.phone || ""} ${l.pan || ""} ${l.city || ""} ${l.publisherId || ""} ${l.campaignName || ""}`.toLowerCase();
+                return !q || hay.includes(q);
+            });
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">No form leads captured yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map(l => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3.5">
+                        <div class="font-mono font-bold text-slate-900">${esc(l.clickId || "-")}</div>
+                        <div class="text-[10px] text-slate-400">${esc(fmtDate(l))}</div>
+                    </td>
+                    <td class="p-3.5">
+                        <div class="font-bold text-teal-800">Pub #${esc(l.publisherId || "-")}</div>
+                        <div class="text-[11px] text-slate-700">${esc(l.campaignName || l.offerId || "-")}</div>
+                    </td>
+                    <td class="p-3.5 font-bold text-slate-900">${esc(l.name || "-")}</td>
+                    <td class="p-3.5 font-mono text-xs">
+                        <div>${esc(l.phone || "-")}</div>
+                        <div class="text-[10px] text-slate-500">${esc(l.email || "")}</div>
+                    </td>
+                    <td class="p-3.5 font-mono text-xs">
+                        <div>${esc(l.pan || "-")}</div>
+                        <div class="text-[10px] text-slate-500">${esc(l.city || "")}</div>
+                    </td>
+                </tr>
+            `).join("");
+        };
+
+        window.exportCapturedLeadsCsv = function() {
+            downloadCsv("awh_captured_leads.csv", capturedLeadsList.map(l => ({
+                ClickID: l.clickId || "",
+                PublisherID: l.publisherId || "",
+                Campaign: l.campaignName || l.offerId || "",
+                Name: l.name || "",
+                Mobile: l.phone || "",
+                Email: l.email || "",
+                PAN: l.pan || "",
+                City: l.city || "",
+                Date: fmtDate(l)
+            })));
+        };
+
+        async function loadCapturedLeads() {
+            const snap = await getDocs(collection(db, "capturedLeads"));
+            capturedLeadsList = [];
+            snap.forEach(d => capturedLeadsList.push({ id: d.id, ...d.data() }));
+            capturedLeadsList.sort((a, b) => timeMs(b) - timeMs(a));
+            renderCapturedLeadsTable();
+        }
+
         async function loadProofs() {
-            const snap = await safeGetDocs('leadSubmissions', collection(db, 'leadSubmissions'));
-            if (!snap) return;
+            const snap = await getDocs(collection(db, "leadSubmissions"));
             proofsList = [];
             snap.forEach(d => proofsList.push({ id: d.id, ...d.data() }));
             proofsList.sort((a, b) => timeMs(b) - timeMs(a));
@@ -1799,8 +1913,7 @@
         }
 
         async function loadPayouts() {
-            const snap = await safeGetDocs('payouts', collection(db, 'payouts'));
-            if (!snap) return;
+            const snap = await getDocs(collection(db, "payouts"));
             payoutsList = [];
             snap.forEach(d => payoutsList.push({ id: d.id, ...d.data() }));
             payoutsList.sort((a, b) => timeMs(b) - timeMs(a));
@@ -1808,8 +1921,7 @@
         }
 
         async function loadAnnouncements() {
-            const snap = await safeGetDocs('announcements', collection(db, 'announcements'));
-            if (!snap) return;
+            const snap = await getDocs(collection(db, "announcements"));
             noticesList = [];
             snap.forEach(d => noticesList.push({ id: d.id, ...d.data() }));
             noticesList.sort((a, b) => timeMs(b) - timeMs(a));
@@ -1834,17 +1946,11 @@
                 const cred = Number(c.payoutCredited || 0);
                 const oid = String(c.offerId || "1");
                 const offObj = offersMap[oid] || {};
-                const maxMilestonePay = Array.isArray(offObj.events) && offObj.events.length
-                    ? Math.max(...offObj.events.map(ev => Number(ev.payout || 0)))
-                    : 0;
-                const baseOfferPay = Number(offObj.payout || maxMilestonePay || cred || 0);
-                const effectiveCred = cred > 0 ? cred : (isApp ? baseOfferPay : 0);
-                const rawAdvRev = Number(offObj.advertiserRevenue || 0);
-                const revPerConv = rawAdvRev > 0 ? rawAdvRev : (effectiveCred > 0 ? Math.round(effectiveCred * 1.25) : 0);
+                const revPerConv = Number(offObj.advertiserRevenue || cred || 0);
 
                 if (isApp) {
                     approved++;
-                    totalPubCredited += effectiveCred;
+                    totalPubCredited += cred;
                     estGrossRevenue += revPerConv;
                 } else if (isRej) {
                     rejected++;
@@ -1856,7 +1962,7 @@
                 byOffer[oid].clicks++;
                 if (isApp) {
                     byOffer[oid].approved++;
-                    byOffer[oid].payout += effectiveCred;
+                    byOffer[oid].payout += cred;
                     byOffer[oid].revenue += revPerConv;
                 }
                 if (isRej) byOffer[oid].rejected++;
@@ -1864,7 +1970,7 @@
                 const s1 = c.sub1 || "Direct";
                 if (!bySub1[s1]) bySub1[s1] = { clicks: 0, approved: 0, rejected: 0, payout: 0 };
                 bySub1[s1].clicks++;
-                if (isApp) { bySub1[s1].approved++; bySub1[s1].payout += effectiveCred; }
+                if (isApp) { bySub1[s1].approved++; bySub1[s1].payout += cred; }
                 if (isRej) bySub1[s1].rejected++;
             });
 
@@ -1994,116 +2100,36 @@
             })));
         };
 
-        let adminRealtimeBound = false;
-
-        function bindAdminRealtimeListeners() {
-            if (adminRealtimeBound) return;
-            adminRealtimeBound = true;
-
-            onSnapshot(collection(db, "offers"), snap => {
-                offersList = [];
-                offersMap = {};
-                snap.forEach(d => {
-                    const obj = { id: d.id, ...d.data() };
-                    offersList.push(obj);
-                    offersMap[d.id] = obj;
-                });
-                offersList.sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
-
-                const filterSel = document.getElementById("filterClickOffer");
-                if (filterSel) {
-                    const cur = filterSel.value;
-                    filterSel.innerHTML = `<option value="all">All Campaigns</option>` +
-                        offersList.map(o => `<option value="${esc(o.id)}">#${esc(o.id)} • ${esc(o.name || "Offer")}</option>`).join("");
-                    if (cur) filterSel.value = cur;
-                }
-                const toolSel = document.getElementById("toolOfferSelect");
-                if (toolSel) {
-                    const curT = toolSel.value;
-                    toolSel.innerHTML = offersList.map(o => `<option value="${esc(o.id)}">#${esc(o.id)} • ${esc(o.name || "Offer")}</option>`).join("");
-                    if (curT) toolSel.value = curT;
-                    window.buildTestTrackingUrl();
-                }
-                renderOffersTable();
-                renderAdvertisers();
-                refreshDashboardAndReports();
-            }, err => console.warn("[AWH Live] payouts:", err.message));
-
-            onSnapshot(collection(db, "advertisers"), snap => {
-                advertisersList = [];
-                snap.forEach(d => advertisersList.push({ id: d.id, ...d.data() }));
-                renderAdvertisers();
-            }, err => console.warn("[AWH Live] advertisers:", err.message));
-
-            onSnapshot(collection(db, "users"), snap => {
-                usersList = [];
-                snap.forEach(d => usersList.push({ id: d.id, ...d.data() }));
-                usersList.sort((a, b) => Number(a.publisherId || 999999) - Number(b.publisherId || 999999));
-                renderPublishersTable();
-                refreshDashboardAndReports();
-            }, err => console.warn("[AWH Live] users:", err.message));
-
-            onSnapshot(collection(db, "clicks"), snap => {
-                clicksList = [];
-                snap.forEach(d => clicksList.push({ id: d.id, ...d.data() }));
-                clicksList.sort((a, b) => timeMs(b) - timeMs(a));
-                renderClicksTable();
-                renderOffersTable();
-                refreshDashboardAndReports();
-            }, err => console.warn("[AWH Live] clicks:", err.message));
-
-            onSnapshot(collection(db, "leadSubmissions"), snap => {
-                proofsList = [];
-                snap.forEach(d => proofsList.push({ id: d.id, ...d.data() }));
-                proofsList.sort((a, b) => timeMs(b) - timeMs(a));
-                renderProofsTable();
-                refreshDashboardAndReports();
-            }, err => console.warn("[AWH Live] leadSubmissions:", err.message));
-
-            onSnapshot(collection(db, "payouts"), snap => {
-                payoutsList = [];
-                snap.forEach(d => payoutsList.push({ id: d.id, ...d.data() }));
-                payoutsList.sort((a, b) => timeMs(b) - timeMs(a));
-                renderPayoutsTable();
-                refreshDashboardAndReports();
-            });
-
-            onSnapshot(collection(db, "announcements"), snap => {
-                noticesList = [];
-                snap.forEach(d => noticesList.push({ id: d.id, ...d.data() }));
-                noticesList.sort((a, b) => timeMs(b) - timeMs(a));
-                renderAnnouncements();
-            }, err => console.warn("[AWH Live] announcements:", err.message));
-        }
-
         window.syncEverything = async function() {
-            try {
-                bindAdminRealtimeListeners();
-                await Promise.all([
-                    loadOffers(),
-                    loadAdvertisers(),
-                    loadUsers(),
-                    loadClicks(),
-                    loadProofs(),
-                    loadPayouts(),
-                    loadAnnouncements()
-                ]);
-                refreshDashboardAndReports();
+            const tasks = [
+                ["offers", loadOffers],
+                ["advertisers", loadAdvertisers],
+                ["users", loadUsers],
+                ["clicks", loadClicks],
+                ["leadSubmissions", loadProofs],
+                ["capturedLeads", loadCapturedLeads],
+                ["payouts", loadPayouts],
+                ["announcements", loadAnnouncements]
+            ];
+            const results = await Promise.allSettled(tasks.map(([, fn]) => fn()));
+            const failed = [];
+            results.forEach((r, idx) => {
+                if (r.status === "rejected") {
+                    console.error(`Failed [${tasks[idx][0]}]:`, r.reason);
+                    failed.push(tasks[idx][0]);
+                }
+            });
+            refreshDashboardAndReports();
+            if (failed.length) {
+                toast(`Sync warning (${failed.join(", ")}): Check Firestore rules`, true);
+            } else {
                 toast("All network modules synced!");
-            } catch (err) {
-                toast("Sync error: " + err.message, true);
             }
         };
 
-        document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("DOMContentLoaded", async () => {
             window.resetOfferBuilder();
-            onAuthStateChanged(auth, async (user) => {
-                if (!user) {
-                    toast("Please sign in with your Admin account first.", true);
-                    return;
-                }
-                await window.syncEverything();
-            });
+            await window.syncEverything();
         });
     </script>
 </body>
