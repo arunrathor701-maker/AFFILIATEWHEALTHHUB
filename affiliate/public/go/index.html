@@ -175,7 +175,17 @@ async function initOfferFlow() {
                     createdAt: serverTimestamp(),
                     createdAtIso: new Date().toISOString()
                 });
-
+await fetch("https://script.google.com/macros/s/AKfycbw2r_Ss0QWr6DZNuKj5kQooWm5Xg615TAKw5ZstfQildtOvglzMCgCLBEJ7aaR2Dzqd/exec", {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({
+        toEmail: "arunrathor701@gmail.com",
+        toName: "Admin",
+        subject: `New Form Lead • ${offer.name || offerId} (Pub #${pubId})`,
+        htmlBody: `<p>New lead captured for <b>${offer.name || offerId}</b> (Pub #${pubId}):<br>Name: ${leadInfo.name || "-"}<br>Phone: ${leadInfo.phone || "-"}<br>Click ID: ${sysClickId}</p>`
+    })
+});
                 window.location.replace(destUrl);
             } catch (err) {
                 alert("Error saving details: " + err.message);
