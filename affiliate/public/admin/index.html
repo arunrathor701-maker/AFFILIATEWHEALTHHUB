@@ -22,14 +22,14 @@
     <div id="mobileBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/60 z-40 lg:hidden"></div>
 
     <div class="min-h-screen flex">
-        <!-- Enterprise Left Navigation (Network Layout) -->
+        <!-- Enterprise Left Navigation (vCommission Network Layout) -->
         <aside id="leftSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0b132b] text-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 shrink-0 border-r border-slate-800">
             <div>
                 <div class="p-5 border-b border-slate-800/90 flex items-center gap-3">
                     <img src="../dashboard/logo.jpg" onerror="this.src='/logo.jpg'" alt="AffiliateWealthHub" class="h-10 w-10 rounded-full object-cover border border-amber-400/60 bg-white shrink-0">
                     <div class="min-w-0">
                         <div class="text-sm font-extrabold text-white tracking-tight truncate">AffiliateWealthHub</div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Network Admin</div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Network Admin • vComm Suite</div>
                     </div>
                 </div>
 
@@ -69,9 +69,6 @@
                             </button>
                             <button type="button" data-nav="proofs" onclick="openModule('proofs', this)" class="side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white text-left cursor-pointer">
                                 <span>📎</span><span>Lead Proofs Verification</span>
-                            </button>
-                            <button type="button" data-nav="capturedleads" onclick="openModule('capturedleads', this)" class="side-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white text-left cursor-pointer">
-                                <span>📋</span><span>Captured Form Leads</span>
                             </button>
                         </div>
                     </div>
@@ -153,9 +150,9 @@
                             <span id="kpiApprovalCr" class="text-[10px] font-bold text-emerald-600">CR: 0.0%</span>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Pending MIS / Proofs</span>
+                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Pending MIS Hold</span>
                             <div id="kpiPendingQueue" class="text-2xl font-black text-amber-600 mt-1">0</div>
-                            <span id="kpiActiveCampaigns" class="text-[10px] text-slate-500">0 Live Offers</span>
+                            <span id="kpiPendingHoldAmt" class="text-[10px] font-bold text-amber-700">Hold Value: ₹0</span>
                         </div>
                         <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm">
                             <span class="text-[10px] font-bold uppercase text-amber-300 block">Pending Withdrawals</span>
@@ -191,7 +188,7 @@
                     </div>
                 </section>
 
-                <!-- 2. OFFERS & CAMPAIGNS (Offer Builder) -->
+                <!-- 2. OFFERS & CAMPAIGNS (Full vCommission Offer Builder) -->
                 <section id="mod-offers" class="admin-mod hidden space-y-6">
                     <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
@@ -312,27 +309,6 @@
                                 <div id="ofEventsList" class="space-y-2"></div>
                             </div>
 
-                            <!-- Lead Data Collection & Field Selector -->
-                            <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-3">
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                    <label class="flex items-center gap-2.5 font-extrabold text-xs text-slate-900 cursor-pointer">
-                                        <input type="checkbox" id="ofCollectLead" onchange="window.toggleAdminLeadBox()" class="w-4 h-4 accent-teal-700">
-                                        <span>Collect Customer Lead Data Before Redirect (Pre-Landing Form)</span>
-                                    </label>
-                                    <span id="ofLeadModeBadge" class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 self-start sm:self-auto">Direct Redirect Mode</span>
-                                </div>
-                                <div id="ofLeadFieldsBox" class="pt-2.5 border-t border-teal-200/80 space-y-2">
-                                    <div class="text-[11px] font-bold text-teal-900">Select kaun-kaun si customer details collect karni hain:</div>
-                                    <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
-                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="name" checked> Full Name</label>
-                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="phone" checked> Mobile Number</label>
-                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="pan"> PAN Card</label>
-                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="city"> City / Pincode</label>
-                                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="of-lead-field accent-teal-700" value="email"> Email ID</label>
-                                    </div>
-                                </div>
-                            </div>
-
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                                 <div>
                                     <label class="block font-bold text-slate-600 mb-1 uppercase text-[10px]">KPIs, Conversion Rules &amp; Restrictions</label>
@@ -348,7 +324,7 @@
                                 <div id="ofSampleLinkPreview" class="text-[11px] font-mono text-teal-800 bg-teal-50 border border-teal-200 px-3 py-2 rounded-xl truncate max-w-2xl">
                                     Publisher Link: https://affiliatewealthhub.online/affiliate/public/go/index.html?oid=101&amp;pid=662
                                 </div>
-                                <button type="submit" id="saveOfferSubmitBtn" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold shadow-sm cursor-pointer">Save Campaign</button>
+                                <button type="submit" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold shadow-sm cursor-pointer">Save Campaign</button>
                             </div>
                         </form>
                     </div>
@@ -459,6 +435,10 @@
                                 <p class="text-xs text-slate-500">Approve single or multiple leads at once; updates <code class="font-mono">balance</code>, <code class="font-mono">lifetimeEarnings</code>, 10% upline referral bonus, and publisher postback.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                <input type="file" id="misCsvFileInput" accept=".csv,.txt" class="hidden" onchange="window.handleMisCsvUpload(event)">
+                                <button type="button" onclick="document.getElementById('misCsvFileInput').click()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">
+                                    ⬆ Upload MIS CSV (Bulk)
+                                </button>
                                 <button type="button" onclick="window.bulkApproveSelected()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
                                     ✓ Bulk Approve Selected
                                 </button>
@@ -480,6 +460,39 @@
                             </select>
                             <input type="number" id="customPayoutOverride" placeholder="Override Payout ₹ (optional)" class="border border-slate-300 rounded-xl px-3 py-2 font-mono">
                             <input type="text" id="searchClickInput" onkeyup="renderClicksTable()" placeholder="Search Click ID, Pub ID, Sub1..." class="border border-slate-300 rounded-xl px-3 py-2">
+                        </div>
+
+                        <!-- Bulk MIS CSV Upload & Reconciliation Preview -->
+                        <div id="misUploadPreviewBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-3 text-xs">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <div class="font-extrabold text-indigo-950 text-sm">MIS File Reconciliation Preview (<span id="misFileNameLabel">file.csv</span>)</div>
+                                    <div id="misMatchSummary" class="text-[11px] text-indigo-800 font-semibold mt-0.5">0 matched rows ready</div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" id="btnProcessMisBulk" onclick="window.processUploadedMisBulk()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold cursor-pointer">
+                                        ✓ Process &amp; Credit Matched Leads
+                                    </button>
+                                    <button type="button" onclick="window.closeMisPreview()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer">
+                                        Close
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto max-h-56 bg-white rounded-xl border border-indigo-100">
+                                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                                    <thead class="bg-slate-50 text-left text-[10px] font-extrabold uppercase text-slate-500 sticky top-0">
+                                        <tr>
+                                            <th class="p-2.5">Click ID</th>
+                                            <th class="p-2.5">Pub ID</th>
+                                            <th class="p-2.5">Offer</th>
+                                            <th class="p-2.5">CSV Action</th>
+                                            <th class="p-2.5">Payout (₹)</th>
+                                            <th class="p-2.5">System Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="misPreviewTableBody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
 
@@ -521,35 +534,6 @@
                                 </tr>
                             </thead>
                             <tbody id="proofsTableBody" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-                </section>
-
-                
-                <!-- 6B. CAPTURED FORM LEADS -->
-                <section id="mod-capturedleads" class="admin-mod hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-extrabold text-slate-900">Captured Customer Leads (Pre-Landing Form)</h2>
-                            <p class="text-xs text-slate-500">Customer details collected before redirecting to advertiser portals.</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <input type="text" id="searchCapturedInput" onkeyup="renderCapturedLeadsTable()" placeholder="Search Name, Mobile, PAN, Pub ID..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-full sm:w-64">
-                            <button type="button" onclick="exportCapturedLeadsCsv()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer shrink-0">Export CSV</button>
-                        </div>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-slate-200 text-xs">
-                            <thead class="bg-slate-50 text-left text-[10px] font-extrabold uppercase text-slate-500">
-                                <tr>
-                                    <th class="p-3.5">Date &amp; Click ID</th>
-                                    <th class="p-3.5">Pub ID &amp; Campaign</th>
-                                    <th class="p-3.5">Customer Name</th>
-                                    <th class="p-3.5">Mobile / Email</th>
-                                    <th class="p-3.5">PAN / City</th>
-                                </tr>
-                            </thead>
-                            <tbody id="capturedLeadsTableBody" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                 </section>
@@ -687,10 +671,10 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import {
             getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-            collection, query, where, orderBy, limit, increment, runTransaction, serverTimestamp
+            collection, query, where, orderBy, limit, increment, runTransaction, serverTimestamp, onSnapshot
         } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -712,12 +696,11 @@
         let usersList = [];
         let clicksList = [];
         let proofsList = [];
-        let capturedLeadsList = [];
         let payoutsList = [];
         let noticesList = [];
         let funnelChartInstance = null;
 
-        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQF44A5SvOdiDeg3Bzmx32C3jcXQhi0cRVTyzUcFfjMhCpc21uj_9ZylLyO-IiiDwqaA/exec";
+       const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbykLwL_iEGp-Wuv-vRksOhB2rSK2dU_QBcIUtnm_Vh2t2JewyYnowhE4OQE7lCd1caE/exec";
         const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
         const LOGO_URL = "https://affiliatewealthhub.online/logo.jpg";
 
@@ -726,11 +709,11 @@
             const safeHeading = esc(heading);
             const safeName = esc(recipientName || "Partner");
             const rowsHtml = Array.isArray(rows) && rows.length
-                ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;border-collapse:collapse;">
+                ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;border-collapse:collapse;table-layout:fixed;">
                     ${rows.map((r, idx) => `
                         <tr style="background:${idx % 2 === 1 ? "#f8fafc" : "#ffffff"};border-bottom:${idx < rows.length - 1 ? "1px solid #e2e8f0" : "none"};">
-                            <td style="padding:10px 12px;font-size:12px;color:#64748b;font-weight:600;width:112px;vertical-align:top;">${esc(r.label)}</td>
-                            <td style="padding:10px 12px;font-size:12px;color:#0f172a;font-weight:700;overflow-wrap:anywhere;">${r.htmlValue !== undefined ? r.htmlValue : esc(r.value)}</td>
+                            <td style="padding:10px 12px;font-size:12px;color:#64748b;font-weight:600;width:38%;vertical-align:top;word-break:break-word;">${esc(r.label)}</td>
+                            <td style="padding:10px 12px;font-size:12px;color:#0f172a;font-weight:700;width:62%;vertical-align:top;word-break:break-word;">${r.htmlValue !== undefined ? r.htmlValue : esc(r.value)}</td>
                         </tr>
                     `).join("")}
                    </table>`
@@ -738,18 +721,21 @@
 
             return `<!DOCTYPE html>
 <html>
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0;padding:10px;background-color:#eef2f6;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1e293b;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin:0;padding:12px;background-color:#eef2f6;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1e293b;-webkit-text-size-adjust:100%;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
     <tr>
-      <td style="background:#081229;padding:15px 16px;border-bottom:3px solid #0284c7;">
+      <td style="background:#081229;padding:16px 18px;border-bottom:3px solid #0284c7;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="vertical-align:middle;">
+            <td style="vertical-align:middle;padding-right:8px;">
               <table role="presentation" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="vertical-align:middle;padding-right:10px;">
-                    <img src="${LOGO_URL}" alt="AffiliateWealthHub" width="38" height="38" style="display:block;width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;background:#ffffff;">
+                    <img src="${LOGO_URL}" alt="AffiliateWealthHub" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;background:#ffffff;">
                   </td>
                   <td style="vertical-align:middle;">
                     <div style="font-size:15px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.15;">AffiliateWealthHub</div>
@@ -758,39 +744,39 @@
                 </tr>
               </table>
             </td>
-            <td style="vertical-align:middle;text-align:right;padding-left:6px;">
-              <span style="display:inline-block;background:#0284c7;color:#ffffff;font-size:9px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;padding:5px 9px;border-radius:6px;white-space:nowrap;">${safeBadge}</span>
+            <td style="vertical-align:middle;text-align:right;white-space:nowrap;">
+              <span style="display:inline-block;background:#0284c7;color:#ffffff;font-size:9px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;padding:5px 9px;border-radius:6px;">${safeBadge}</span>
             </td>
           </tr>
         </table>
       </td>
     </tr>
     <tr>
-      <td style="padding:22px 16px 16px 16px;">
-        <h1 style="margin:0 0 14px 0;font-size:19px;font-weight:800;color:#0f172a;line-height:1.3;">${safeHeading}</h1>
-        <p style="margin:0 0 12px 0;font-size:14px;color:#334155;">Dear <strong>${safeName}</strong>,</p>
-        <div style="font-size:14px;line-height:1.6;color:#334155;">${bodyHtml}</div>
+      <td style="padding:22px 18px 14px 18px;">
+        <h1 style="margin:0 0 14px 0;font-size:18px;font-weight:800;color:#0f172a;line-height:1.3;">${safeHeading}</h1>
+        <p style="margin:0 0 10px 0;font-size:14px;color:#334155;">Dear <strong>${safeName}</strong>,</p>
+        <div style="font-size:13.5px;line-height:1.6;color:#334155;">${bodyHtml}</div>
         ${rowsHtml}
       </td>
     </tr>
     <tr>
-      <td style="padding:0 16px;">
+      <td style="padding:0 18px;">
         <div style="border-top:1px solid #e2e8f0;"></div>
       </td>
     </tr>
     <tr>
-      <td style="padding:18px 16px 22px 16px;">
+      <td style="padding:16px 18px 22px 18px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="width:50px;vertical-align:top;padding-right:10px;">
+            <td style="width:48px;vertical-align:top;padding-right:12px;">
               <img src="${LOGO_URL}" alt="Arun Rathore" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;background:#ffffff;">
             </td>
-            <td style="vertical-align:top;border-left:3px solid #1d4ed8;padding-left:12px;">
+            <td style="vertical-align:top;border-left:3px solid #1d4ed8;padding-left:12px;word-break:break-word;">
               <div style="font-size:14px;font-weight:800;color:#0f172a;line-height:1.25;">Arun Rathore</div>
-              <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-top:2px;">Founder &amp; Director • AffiliateWealthHub</div>
-              <div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.55;">
+              <div style="font-size:11.5px;font-weight:700;color:#1d4ed8;margin-top:2px;">Founder &amp; Director • AffiliateWealthHub</div>
+              <div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.5;">
                 <div><strong style="color:#334155;">Sent By:</strong> Partner Operations &amp; Compliance Desk</div>
-                <div><strong style="color:#334155;">Official Email:</strong> <a href="mailto:arunrathore@affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:none;overflow-wrap:anywhere;">arunrathore@affiliatewealthhub.online</a></div>
+                <div><strong style="color:#334155;">Official Email:</strong> <a href="mailto:arunrathore@affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:none;">arunrathore@affiliatewealthhub.online</a></div>
                 <div><strong style="color:#334155;">Portal:</strong> <a href="https://www.affiliatewealthhub.online" style="color:#1d4ed8;text-decoration:underline;">www.affiliatewealthhub.online</a></div>
                 <div><strong style="color:#334155;">Headquarters:</strong> Gwalior, Madhya Pradesh – 474004, India</div>
               </div>
@@ -830,7 +816,6 @@
             smartlink: "Tracking Link & S2S Postback Debugger",
             conversions: "Clicks & MIS Conversion Validation",
             proofs: "Publisher Lead Proofs Queue",
-            capturedleads: "Captured Form Leads",
             publishers: "Publishers, Tiers, KYC & Wallets",
             billing: "Billing, Invoices & Payout Settlements",
             reports: "MIS, Revenue & Sub-ID Analytics",
@@ -917,26 +902,11 @@
             container.appendChild(row);
         };
 
-        window.toggleAdminLeadBox = function() {
-            const isChecked = Boolean(document.getElementById("ofCollectLead")?.checked);
-            const badge = document.getElementById("ofLeadModeBadge");
-            if (badge) {
-                badge.textContent = isChecked ? "Lead Form Active" : "Direct Redirect Mode";
-                badge.className = isChecked
-                    ? "text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-teal-700 text-white self-start sm:self-auto"
-                    : "text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 self-start sm:self-auto";
-            }
-            document.querySelectorAll(".of-lead-field").forEach(cb => {
-                cb.disabled = !isChecked;
-            });
-        };
-
         window.resetOfferBuilder = function() {
             document.getElementById("offerBuilderForm").reset();
             document.getElementById("offerBuilderHeading").textContent = "Create / Configure Campaign";
             document.getElementById("ofEventsList").innerHTML = "";
             window.addEventBuilderRow({ id: "EVT_01", name: "Approved Conversion / KYC Verified", payout: 100 });
-            window.toggleAdminLeadBox();
             updateSampleUrl();
         };
 
@@ -990,10 +960,6 @@
                 return;
             }
 
-            const saveBtn = document.getElementById("saveOfferSubmitBtn");
-            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
-            const collectLead = Boolean(document.getElementById("ofCollectLead")?.checked);
-            const leadFields = Array.from(document.querySelectorAll(".of-lead-field:checked")).map(cb => cb.value);
             try {
                 await setDoc(doc(db, "offers", oid), {
                     name,
@@ -1014,18 +980,13 @@
                     description,
                     adminNotes,
                     events,
-                    collectLead,
-                    leadFields,
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
                 toast(`Campaign #${oid} saved!`);
                 await loadOffers();
                 refreshDashboardAndReports();
             } catch (err) {
-                console.error("Save Offer Error:", err);
-                toast("Save failed: " + err.message, true);
-            } finally {
-                if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save Campaign"; }
+                toast("Error: " + err.message, true);
             }
         };
 
@@ -1054,12 +1015,6 @@
             box.innerHTML = "";
             const evs = Array.isArray(o.events) && o.events.length ? o.events : [{ id: "EVT_01", name: "Approved Conversion / KYC Verified", payout: o.payout || 0 }];
             evs.forEach(ev => window.addEventBuilderRow(ev));
-            const leadChk = document.getElementById("ofCollectLead");
-            if (leadChk) leadChk.checked = Boolean(o.collectLead);
-            document.querySelectorAll(".of-lead-field").forEach(cb => {
-                cb.checked = Array.isArray(o.leadFields) ? o.leadFields.includes(cb.value) : (cb.value === "name" || cb.value === "phone");
-            });
-            window.toggleAdminLeadBox();
             updateSampleUrl();
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
@@ -1394,28 +1349,6 @@
                             })
                         );
                     }
-
-                    const custEmail = clickData.customerEmail || clickData.leadData?.email || "";
-                    const custName = clickData.customerName || clickData.leadData?.name || "Applicant";
-                    if (custEmail) {
-                        const offerTitle = offersMap[String(clickData.offerId || "")]?.name || `Offer #${clickData.offerId || "1"}`;
-                        await sendNetworkEmail(
-                            custEmail,
-                            custName,
-                            `Application Approved • ${offerTitle} (${clickData.clickId || clickDocId})`,
-                            buildBrandedEmailHtml({
-                                badgeText: "APPLICATION APPROVED",
-                                heading: "Your Application Has Been Verified & Approved",
-                                recipientName: custName,
-                                bodyHtml: `<p style="margin:0;">We are pleased to inform you that your application for <strong>${esc(offerTitle)}</strong> has been verified and approved.</p>`,
-                                rows: [
-                                    { label: "Product / Campaign", value: offerTitle },
-                                    { label: "Reference ID", htmlValue: `<code style="font-family:monospace;">${esc(clickData.clickId || clickDocId)}</code>` },
-                                    { label: "Status", htmlValue: `<span style="color:#047857;font-weight:800;">Approved</span>` }
-                                ]
-                            })
-                        );
-                    }
                 }
             }
             return { skipped: false, refCommission };
@@ -1484,28 +1417,6 @@
                                 { label: "Click ID", htmlValue: `<code style="font-family:monospace;">${esc(cObj.clickId || clickDocId)}</code>` },
                                 { label: "Status", htmlValue: `<span style="color:#dc2626;font-weight:800;">Rejected</span>` },
                                 { label: "Advertiser Remark", value: remark.trim() || "Did not meet KPI" }
-                            ]
-                        })
-                    );
-                }
-                const custEmail = cObj.customerEmail || cObj.leadData?.email || "";
-                const custName = cObj.customerName || cObj.leadData?.name || "Applicant";
-                if (custEmail) {
-                    const offerTitle = offersMap[String(cObj.offerId || "")]?.name || `Offer #${cObj.offerId || "1"}`;
-                    await sendNetworkEmail(
-                        custEmail,
-                        custName,
-                        `Application Status Update • ${offerTitle} (${cObj.clickId || clickDocId})`,
-                        buildBrandedEmailHtml({
-                            badgeText: "APPLICATION UPDATE",
-                            heading: "Update on Your Application",
-                            recipientName: custName,
-                            bodyHtml: `<p style="margin:0;">Your application for <strong>${esc(offerTitle)}</strong> could not be approved during partner verification.</p>`,
-                            rows: [
-                                { label: "Product / Campaign", value: offerTitle },
-                                { label: "Reference ID", htmlValue: `<code style="font-family:monospace;">${esc(cObj.clickId || clickDocId)}</code>` },
-                                { label: "Status", htmlValue: `<span style="color:#dc2626;font-weight:800;">Not Approved</span>` },
-                                { label: "Remark", value: remark.trim() || "Did not meet eligibility criteria" }
                             ]
                         })
                     );
@@ -1632,7 +1543,8 @@
                         <td class="p-3.5 font-mono font-bold text-indigo-700">${u.referredBy ? "#" + esc(u.referredBy) : "-"}</td>
                         <td class="p-3.5 font-mono text-[11px] text-slate-600 max-w-xs">${esc(kyc)}</td>
                         <td class="p-3.5">
-                            <div class="font-black text-emerald-700">Bal: ₹${Number(u.balance || 0).toLocaleString("en-IN")}</div>
+                            <div class="font-black text-emerald-700">Withdrawable: ₹${Number(u.balance || 0).toLocaleString("en-IN")}</div>
+                            <div class="text-[10px] font-bold text-amber-700">Pending Hold: ₹${clicksList.filter(c => String(c.publisherId) === String(u.publisherId) && !["approved","rejected"].includes(String(c.status||"recorded").toLowerCase()) && !String(c.status||"").toLowerCase().includes("step")).reduce((s, c) => s + Number(offersMap[String(c.offerId)]?.payout || 0), 0).toLocaleString("en-IN")}</div>
                             <div class="text-[10px] text-slate-500">Life: ₹${Number(u.lifetimeEarnings || 0).toLocaleString("en-IN")} • Ref: ₹${Number(u.referralEarnings || 0).toLocaleString("en-IN")}</div>
                         </td>
                         <td class="p-3.5">
@@ -1838,8 +1750,18 @@
         }
 
         /* ---------------- LOADERS & BI ANALYTICS ---------------- */
+        async function safeGetDocs(label, qRef) {
+            try {
+                return await getDocs(qRef);
+            } catch (err) {
+                console.warn(`[AWH Sync] ${label} read skipped/denied:`, err.message);
+                return null;
+            }
+        }
+
         async function loadOffers() {
-            const snap = await getDocs(collection(db, "offers"));
+            const snap = await safeGetDocs('offers', collection(db, 'offers'));
+            if (!snap) return;
             offersList = [];
             offersMap = {};
             snap.forEach(d => {
@@ -1863,14 +1785,16 @@
         }
 
         async function loadAdvertisers() {
-            const snap = await getDocs(collection(db, "advertisers"));
+            const snap = await safeGetDocs('advertisers', collection(db, 'advertisers'));
+            if (!snap) return;
             advertisersList = [];
             snap.forEach(d => advertisersList.push({ id: d.id, ...d.data() }));
             renderAdvertisers();
         }
 
         async function loadUsers() {
-            const snap = await getDocs(collection(db, "users"));
+            const snap = await safeGetDocs('users', collection(db, 'users'));
+            if (!snap) return;
             usersList = [];
             snap.forEach(d => usersList.push({ id: d.id, ...d.data() }));
             usersList.sort((a, b) => Number(a.publisherId || 999999) - Number(b.publisherId || 999999));
@@ -1878,78 +1802,20 @@
         }
 
         async function loadClicks() {
-            let snap;
-            try {
-                snap = await getDocs(query(collection(db, "clicks"), orderBy("createdAt", "desc"), limit(250)));
-            } catch (_) {
-                snap = await getDocs(collection(db, "clicks"));
+            let snap = await safeGetDocs('clicks_ordered', query(collection(db, "clicks"), orderBy("createdAt", "desc"), limit(250)));
+            if (!snap) {
+                snap = await safeGetDocs('clicks_all', collection(db, "clicks"));
             }
+            if (!snap) return;
             clicksList = [];
             snap.forEach(d => clicksList.push({ id: d.id, ...d.data() }));
             clicksList.sort((a, b) => timeMs(b) - timeMs(a));
             renderClicksTable();
         }
 
-        
-        window.renderCapturedLeadsTable = function() {
-            const q = (document.getElementById("searchCapturedInput")?.value || "").trim().toLowerCase();
-            const tbody = document.getElementById("capturedLeadsTableBody");
-            if (!tbody) return;
-            const rows = capturedLeadsList.filter(l => {
-                const hay = `${l.name || ""} ${l.phone || ""} ${l.pan || ""} ${l.city || ""} ${l.publisherId || ""} ${l.campaignName || ""}`.toLowerCase();
-                return !q || hay.includes(q);
-            });
-            if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">No form leads captured yet.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = rows.map(l => `
-                <tr class="hover:bg-slate-50">
-                    <td class="p-3.5">
-                        <div class="font-mono font-bold text-slate-900">${esc(l.clickId || "-")}</div>
-                        <div class="text-[10px] text-slate-400">${esc(fmtDate(l))}</div>
-                    </td>
-                    <td class="p-3.5">
-                        <div class="font-bold text-teal-800">Pub #${esc(l.publisherId || "-")}</div>
-                        <div class="text-[11px] text-slate-700">${esc(l.campaignName || l.offerId || "-")}</div>
-                    </td>
-                    <td class="p-3.5 font-bold text-slate-900">${esc(l.name || "-")}</td>
-                    <td class="p-3.5 font-mono text-xs">
-                        <div>${esc(l.phone || "-")}</div>
-                        <div class="text-[10px] text-slate-500">${esc(l.email || "")}</div>
-                    </td>
-                    <td class="p-3.5 font-mono text-xs">
-                        <div>${esc(l.pan || "-")}</div>
-                        <div class="text-[10px] text-slate-500">${esc(l.city || "")}</div>
-                    </td>
-                </tr>
-            `).join("");
-        };
-
-        window.exportCapturedLeadsCsv = function() {
-            downloadCsv("awh_captured_leads.csv", capturedLeadsList.map(l => ({
-                ClickID: l.clickId || "",
-                PublisherID: l.publisherId || "",
-                Campaign: l.campaignName || l.offerId || "",
-                Name: l.name || "",
-                Mobile: l.phone || "",
-                Email: l.email || "",
-                PAN: l.pan || "",
-                City: l.city || "",
-                Date: fmtDate(l)
-            })));
-        };
-
-        async function loadCapturedLeads() {
-            const snap = await getDocs(collection(db, "capturedLeads"));
-            capturedLeadsList = [];
-            snap.forEach(d => capturedLeadsList.push({ id: d.id, ...d.data() }));
-            capturedLeadsList.sort((a, b) => timeMs(b) - timeMs(a));
-            renderCapturedLeadsTable();
-        }
-
         async function loadProofs() {
-            const snap = await getDocs(collection(db, "leadSubmissions"));
+            const snap = await safeGetDocs('leadSubmissions', collection(db, 'leadSubmissions'));
+            if (!snap) return;
             proofsList = [];
             snap.forEach(d => proofsList.push({ id: d.id, ...d.data() }));
             proofsList.sort((a, b) => timeMs(b) - timeMs(a));
@@ -1957,7 +1823,8 @@
         }
 
         async function loadPayouts() {
-            const snap = await getDocs(collection(db, "payouts"));
+            const snap = await safeGetDocs('payouts', collection(db, 'payouts'));
+            if (!snap) return;
             payoutsList = [];
             snap.forEach(d => payoutsList.push({ id: d.id, ...d.data() }));
             payoutsList.sort((a, b) => timeMs(b) - timeMs(a));
@@ -1965,7 +1832,8 @@
         }
 
         async function loadAnnouncements() {
-            const snap = await getDocs(collection(db, "announcements"));
+            const snap = await safeGetDocs('announcements', collection(db, 'announcements'));
+            if (!snap) return;
             noticesList = [];
             snap.forEach(d => noticesList.push({ id: d.id, ...d.data() }));
             noticesList.sort((a, b) => timeMs(b) - timeMs(a));
@@ -1978,6 +1846,7 @@
             let pending = 0;
             let rejected = 0;
             let totalPubCredited = 0;
+            let totalPendingHoldAmt = 0;
             let estGrossRevenue = 0;
 
             const byOffer = {};
@@ -1990,23 +1859,30 @@
                 const cred = Number(c.payoutCredited || 0);
                 const oid = String(c.offerId || "1");
                 const offObj = offersMap[oid] || {};
-                const revPerConv = Number(offObj.advertiserRevenue || cred || 0);
+                const maxMilestonePay = Array.isArray(offObj.events) && offObj.events.length
+                    ? Math.max(...offObj.events.map(ev => Number(ev.payout || 0)))
+                    : 0;
+                const baseOfferPay = Number(offObj.payout || maxMilestonePay || cred || 0);
+                const effectiveCred = cred > 0 ? cred : (isApp ? baseOfferPay : 0);
+                const rawAdvRev = Number(offObj.advertiserRevenue || 0);
+                const revPerConv = rawAdvRev > 0 ? rawAdvRev : (effectiveCred > 0 ? Math.round(effectiveCred * 1.25) : 0);
 
                 if (isApp) {
                     approved++;
-                    totalPubCredited += cred;
+                    totalPubCredited += effectiveCred;
                     estGrossRevenue += revPerConv;
                 } else if (isRej) {
                     rejected++;
                 } else {
                     pending++;
+                    totalPendingHoldAmt += baseOfferPay;
                 }
 
                 if (!byOffer[oid]) byOffer[oid] = { clicks: 0, approved: 0, rejected: 0, payout: 0, revenue: 0 };
                 byOffer[oid].clicks++;
                 if (isApp) {
                     byOffer[oid].approved++;
-                    byOffer[oid].payout += cred;
+                    byOffer[oid].payout += effectiveCred;
                     byOffer[oid].revenue += revPerConv;
                 }
                 if (isRej) byOffer[oid].rejected++;
@@ -2014,7 +1890,7 @@
                 const s1 = c.sub1 || "Direct";
                 if (!bySub1[s1]) bySub1[s1] = { clicks: 0, approved: 0, rejected: 0, payout: 0 };
                 bySub1[s1].clicks++;
-                if (isApp) { bySub1[s1].approved++; bySub1[s1].payout += cred; }
+                if (isApp) { bySub1[s1].approved++; bySub1[s1].payout += effectiveCred; }
                 if (isRej) bySub1[s1].rejected++;
             });
 
@@ -2035,7 +1911,8 @@
             document.getElementById("kpiApprovedLeads").textContent = approved;
             document.getElementById("kpiApprovalCr").textContent = `CR: ${cr}%`;
             document.getElementById("kpiPendingQueue").textContent = pending + proofsList.filter(p => String(p.status || "submitted").toLowerCase() === "submitted").length;
-            document.getElementById("kpiActiveCampaigns").textContent = `${offersList.filter(o => String(o.state || "active") !== "paused").length} Live Offers`;
+            const holdEl = document.getElementById("kpiPendingHoldAmt");
+            if (holdEl) holdEl.textContent = `Hold Value: ₹${totalPendingHoldAmt.toLocaleString("en-IN")}`;
             document.getElementById("kpiPendingWithdrawals").textContent = `₹${pendingPayouts.toLocaleString("en-IN")}`;
             document.getElementById("kpiTotalPartners").textContent = `${usersList.length} Registered Partners`;
 
@@ -2121,6 +1998,230 @@
             toast("CSV exported!");
         }
 
+        let parsedMisQueue = [];
+
+        function parseCsvLines(text) {
+            const rows = [];
+            let row = [], cell = "", inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i], next = text[i + 1];
+                if (ch === '"') {
+                    if (inQuotes && next === '"') { cell += '"'; i++; }
+                    else { inQuotes = !inQuotes; }
+                } else if (ch === ',' && !inQuotes) {
+                    row.push(cell.trim()); cell = "";
+                } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+                    if (ch === '\r') i++;
+                    row.push(cell.trim());
+                    if (row.some(c => c !== "")) rows.push(row);
+                    row = []; cell = "";
+                } else {
+                    cell += ch;
+                }
+            }
+            if (cell !== "" || row.length > 0) {
+                row.push(cell.trim());
+                if (row.some(c => c !== "")) rows.push(row);
+            }
+            return rows;
+        }
+
+        window.closeMisPreview = function() {
+            parsedMisQueue = [];
+            document.getElementById("misUploadPreviewBox")?.classList.add("hidden");
+            const inp = document.getElementById("misCsvFileInput");
+            if (inp) inp.value = "";
+        };
+
+        window.handleMisCsvUpload = async function(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const matrix = parseCsvLines(text);
+                if (matrix.length < 2) {
+                    toast("CSV file mein header aur kam se kam 1 data row honi chahiye.", true);
+                    return;
+                }
+                const headers = matrix[0].map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+                const idxClick = headers.findIndex(h => ["clickid", "affclickid", "sysclickid", "transactionid", "txnid", "subid", "leadid"].includes(h));
+                const idxStatus = headers.findIndex(h => ["status", "misstatus", "conversionstatus", "leadstatus", "state"].includes(h));
+                const idxPayout = headers.findIndex(h => ["payoutcredited", "payout", "commission", "amount", "approvedpayout"].includes(h));
+                const idxRemark = headers.findIndex(h => ["remark", "remarks", "reason", "note", "notes"].includes(h));
+
+                if (idxClick === -1) {
+                    toast("CSV mein 'ClickID' (ya aff_click_id / transaction_id) column nahi mila.", true);
+                    return;
+                }
+
+                // Map system clicks by both clickId field and Firestore document id
+                const clickLookup = {};
+                clicksList.forEach(c => {
+                    if (c.clickId) clickLookup[String(c.clickId).trim().toLowerCase()] = c;
+                    if (c.id) clickLookup[String(c.id).trim().toLowerCase()] = c;
+                });
+
+                const overridePay = Number(document.getElementById("customPayoutOverride")?.value || 0);
+                parsedMisQueue = [];
+
+                for (let r = 1; r < matrix.length; r++) {
+                    const cols = matrix[r];
+                    const rawCid = (cols[idxClick] || "").trim();
+                    if (!rawCid) continue;
+
+                    const rawStatus = idxStatus !== -1 ? (cols[idxStatus] || "").trim().toLowerCase() : "approved";
+                    const rawPay = idxPayout !== -1 ? Number(String(cols[idxPayout] || "0").replace(/[^0-9.]/g, "")) : 0;
+                    const remark = idxRemark !== -1 ? (cols[idxRemark] || "").trim() : "";
+
+                    let action = "skip";
+                    if (["approved", "approve", "success", "converted", "paid", "valid", "complete", "completed", "open", "opened"].includes(rawStatus)) {
+                        action = "approve";
+                    } else if (["rejected", "reject", "failed", "invalid", "cancelled", "canceled", "duplicate", "fraud"].includes(rawStatus)) {
+                        action = "reject";
+                    } else {
+                        action = "pending";
+                    }
+
+                    const sysClick = clickLookup[rawCid.toLowerCase()] || null;
+                    const offerObj = sysClick ? (offersMap[String(sysClick.offerId)] || {}) : {};
+                    const finalPay = overridePay > 0 ? overridePay : (rawPay > 0 ? rawPay : Number(offerObj.payout || sysClick?.payout || 100));
+
+                    let matchState = "not_found";
+                    if (sysClick) {
+                        const curSt = String(sysClick.status || "recorded").toLowerCase();
+                        if (action === "approve" && curSt === "approved") matchState = "already_approved";
+                        else if (action === "reject" && curSt === "rejected") matchState = "already_rejected";
+                        else if (action === "pending") matchState = "no_change_recorded";
+                        else matchState = "ready";
+                    }
+
+                    parsedMisQueue.push({
+                        rawCid,
+                        rawStatus: rawStatus || "recorded",
+                        action,
+                        finalPay,
+                        remark,
+                        sysClick,
+                        matchState
+                    });
+                }
+
+                const readyApprove = parsedMisQueue.filter(x => x.matchState === "ready" && x.action === "approve").length;
+                const readyReject = parsedMisQueue.filter(x => x.matchState === "ready" && x.action === "reject").length;
+                const alreadyDone = parsedMisQueue.filter(x => x.matchState.startsWith("already_")).length;
+                const pendingRows = parsedMisQueue.filter(x => x.matchState === "no_change_recorded").length;
+                const notFound = parsedMisQueue.filter(x => x.matchState === "not_found").length;
+
+                document.getElementById("misFileNameLabel").textContent = file.name;
+                document.getElementById("misMatchSummary").textContent =
+                    `Total Rows: ${parsedMisQueue.length} • Ready to Approve: ${readyApprove} • Ready to Reject: ${readyReject} • Recorded/Pending: ${pendingRows} • Already Processed: ${alreadyDone} • Not Found: ${notFound}`;
+
+                document.getElementById("misPreviewTableBody").innerHTML = parsedMisQueue.slice(0, 150).map(item => {
+                    const stBadge = item.matchState === "ready"
+                        ? (item.action === "approve" ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800")
+                        : item.matchState === "not_found"
+                        ? "bg-rose-100 text-rose-800"
+                        : "bg-slate-100 text-slate-600";
+                    const stLabel = item.matchState === "ready"
+                        ? (item.action === "approve" ? "Ready: Approve" : "Ready: Reject")
+                        : item.matchState === "already_approved"
+                        ? "Already Approved"
+                        : item.matchState === "already_rejected"
+                        ? "Already Rejected"
+                        : item.matchState === "no_change_recorded"
+                        ? "Status = recorded (Skipped)"
+                        : "ClickID Not in DB";
+
+                    return `
+                        <tr>
+                            <td class="p-2.5 font-mono font-bold text-slate-900">${esc(item.rawCid)}</td>
+                            <td class="p-2.5 font-mono font-bold text-teal-800">${item.sysClick ? "#" + esc(item.sysClick.publisherId || "-") : "-"}</td>
+                            <td class="p-2.5">${item.sysClick ? esc(offersMap[String(item.sysClick.offerId)]?.name || ("#" + item.sysClick.offerId)) : "-"}</td>
+                            <td class="p-2.5 uppercase font-bold">${esc(item.rawStatus)}</td>
+                            <td class="p-2.5 font-black text-emerald-700">${item.action === "approve" ? "₹" + item.finalPay : "-"}</td>
+                            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${stBadge}">${stLabel}</span></td>
+                        </tr>
+                    `;
+                }).join("");
+
+                document.getElementById("misUploadPreviewBox").classList.remove("hidden");
+                toast(`CSV loaded: ${readyApprove} approve, ${readyReject} reject ready!`);
+            } catch (err) {
+                toast("CSV parse error: " + err.message, true);
+            }
+        };
+
+        window.processUploadedMisBulk = async function() {
+            const actionable = parsedMisQueue.filter(x => x.matchState === "ready" && (x.action === "approve" || x.action === "reject"));
+            if (!actionable.length) {
+                toast("CSV mein koi naya 'approved' ya 'rejected' row nahi mila. Status column mein 'approved' ya 'rejected' likhein.", true);
+                return;
+            }
+            const appCount = actionable.filter(x => x.action === "approve").length;
+            const rejCount = actionable.filter(x => x.action === "reject").length;
+            if (!confirm(`Process ${actionable.length} leads from MIS CSV? (${appCount} Approve + Wallet Credit, ${rejCount} Reject)`)) return;
+
+            const btn = document.getElementById("btnProcessMisBulk");
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Processing MIS...";
+
+            let doneApprove = 0;
+            let doneReject = 0;
+
+            try {
+                for (const item of actionable) {
+                    const c = item.sysClick;
+                    if (item.action === "approve") {
+                        const res = await executeSingleApproval(
+                            c.id,
+                            String(c.publisherId || ""),
+                            "step_1",
+                            "MIS Bulk CSV Approved",
+                            Number(item.finalPay || 0),
+                            true
+                        );
+                        if (!res.skipped) doneApprove++;
+                    } else if (item.action === "reject") {
+                        await updateDoc(doc(db, "clicks", c.id), {
+                            status: "rejected",
+                            remark: item.remark || "Rejected via MIS CSV Upload",
+                            rejectedAt: new Date().toISOString()
+                        });
+                        const pubObj = findUserByPubId(c.publisherId);
+                        if (pubObj?.email) {
+                            await sendNetworkEmail(
+                                pubObj.email,
+                                pubObj.name,
+                                `Lead Status Update • Rejected (${c.clickId || c.id})`,
+                                buildBrandedEmailHtml({
+                                    badgeText: "MIS STATUS UPDATE",
+                                    heading: "Conversion Marked as Rejected",
+                                    recipientName: pubObj.name || "Partner",
+                                    bodyHtml: `<p style="margin:0;">This lead did not qualify during MIS reconciliation.</p>`,
+                                    rows: [
+                                        { label: "Click ID", htmlValue: `<code style="font-family:monospace;">${esc(c.clickId || c.id)}</code>` },
+                                        { label: "Status", htmlValue: `<span style="color:#dc2626;font-weight:800;">Rejected</span>` },
+                                        { label: "Advertiser Remark", value: item.remark || "Rejected via MIS reconciliation" }
+                                    ]
+                                })
+                            );
+                        }
+                        doneReject++;
+                    }
+                }
+                toast(`MIS Complete! ${doneApprove} Approved & Credited, ${doneReject} Rejected.`);
+                window.closeMisPreview();
+                await Promise.all([loadClicks(), loadUsers()]);
+                refreshDashboardAndReports();
+            } catch (err) {
+                toast("Bulk MIS error: " + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        };
+
         window.exportClicksCsv = function() {
             downloadCsv("awh_mis_conversions.csv", clicksList.map(c => ({
                 ClickID: c.clickId || c.id,
@@ -2144,36 +2245,116 @@
             })));
         };
 
-        window.syncEverything = async function() {
-            const tasks = [
-                ["offers", loadOffers],
-                ["advertisers", loadAdvertisers],
-                ["users", loadUsers],
-                ["clicks", loadClicks],
-                ["leadSubmissions", loadProofs],
-                ["capturedLeads", loadCapturedLeads],
-                ["payouts", loadPayouts],
-                ["announcements", loadAnnouncements]
-            ];
-            const results = await Promise.allSettled(tasks.map(([, fn]) => fn()));
-            const failed = [];
-            results.forEach((r, idx) => {
-                if (r.status === "rejected") {
-                    console.error(`Failed [${tasks[idx][0]}]:`, r.reason);
-                    failed.push(tasks[idx][0]);
+        let adminRealtimeBound = false;
+
+        function bindAdminRealtimeListeners() {
+            if (adminRealtimeBound) return;
+            adminRealtimeBound = true;
+
+            onSnapshot(collection(db, "offers"), snap => {
+                offersList = [];
+                offersMap = {};
+                snap.forEach(d => {
+                    const obj = { id: d.id, ...d.data() };
+                    offersList.push(obj);
+                    offersMap[d.id] = obj;
+                });
+                offersList.sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
+
+                const filterSel = document.getElementById("filterClickOffer");
+                if (filterSel) {
+                    const cur = filterSel.value;
+                    filterSel.innerHTML = `<option value="all">All Campaigns</option>` +
+                        offersList.map(o => `<option value="${esc(o.id)}">#${esc(o.id)} • ${esc(o.name || "Offer")}</option>`).join("");
+                    if (cur) filterSel.value = cur;
                 }
+                const toolSel = document.getElementById("toolOfferSelect");
+                if (toolSel) {
+                    const curT = toolSel.value;
+                    toolSel.innerHTML = offersList.map(o => `<option value="${esc(o.id)}">#${esc(o.id)} • ${esc(o.name || "Offer")}</option>`).join("");
+                    if (curT) toolSel.value = curT;
+                    window.buildTestTrackingUrl();
+                }
+                renderOffersTable();
+                renderAdvertisers();
+                refreshDashboardAndReports();
+            }, err => console.warn("[AWH Live] payouts:", err.message));
+
+            onSnapshot(collection(db, "advertisers"), snap => {
+                advertisersList = [];
+                snap.forEach(d => advertisersList.push({ id: d.id, ...d.data() }));
+                renderAdvertisers();
+            }, err => console.warn("[AWH Live] advertisers:", err.message));
+
+            onSnapshot(collection(db, "users"), snap => {
+                usersList = [];
+                snap.forEach(d => usersList.push({ id: d.id, ...d.data() }));
+                usersList.sort((a, b) => Number(a.publisherId || 999999) - Number(b.publisherId || 999999));
+                renderPublishersTable();
+                refreshDashboardAndReports();
+            }, err => console.warn("[AWH Live] users:", err.message));
+
+            onSnapshot(collection(db, "clicks"), snap => {
+                clicksList = [];
+                snap.forEach(d => clicksList.push({ id: d.id, ...d.data() }));
+                clicksList.sort((a, b) => timeMs(b) - timeMs(a));
+                renderClicksTable();
+                renderOffersTable();
+                refreshDashboardAndReports();
+            }, err => console.warn("[AWH Live] clicks:", err.message));
+
+            onSnapshot(collection(db, "leadSubmissions"), snap => {
+                proofsList = [];
+                snap.forEach(d => proofsList.push({ id: d.id, ...d.data() }));
+                proofsList.sort((a, b) => timeMs(b) - timeMs(a));
+                renderProofsTable();
+                refreshDashboardAndReports();
+            }, err => console.warn("[AWH Live] leadSubmissions:", err.message));
+
+            onSnapshot(collection(db, "payouts"), snap => {
+                payoutsList = [];
+                snap.forEach(d => payoutsList.push({ id: d.id, ...d.data() }));
+                payoutsList.sort((a, b) => timeMs(b) - timeMs(a));
+                renderPayoutsTable();
+                refreshDashboardAndReports();
             });
-            refreshDashboardAndReports();
-            if (failed.length) {
-                toast(`Sync warning (${failed.join(", ")}): Check Firestore rules`, true);
-            } else {
+
+            onSnapshot(collection(db, "announcements"), snap => {
+                noticesList = [];
+                snap.forEach(d => noticesList.push({ id: d.id, ...d.data() }));
+                noticesList.sort((a, b) => timeMs(b) - timeMs(a));
+                renderAnnouncements();
+            }, err => console.warn("[AWH Live] announcements:", err.message));
+        }
+
+        window.syncEverything = async function() {
+            try {
+                bindAdminRealtimeListeners();
+                await Promise.all([
+                    loadOffers(),
+                    loadAdvertisers(),
+                    loadUsers(),
+                    loadClicks(),
+                    loadProofs(),
+                    loadPayouts(),
+                    loadAnnouncements()
+                ]);
+                refreshDashboardAndReports();
                 toast("All network modules synced!");
+            } catch (err) {
+                toast("Sync error: " + err.message, true);
             }
         };
 
-        document.addEventListener("DOMContentLoaded", async () => {
+        document.addEventListener("DOMContentLoaded", () => {
             window.resetOfferBuilder();
-            await window.syncEverything();
+            onAuthStateChanged(auth, async (user) => {
+                if (!user) {
+                    toast("Please sign in with your Admin account first.", true);
+                    return;
+                }
+                await window.syncEverything();
+            });
         });
     </script>
 </body>
