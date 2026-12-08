@@ -10,6 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -297,6 +298,42 @@
                                 <input type="url" id="ofTargetUrl" required placeholder="https://partner-portal.com/track?aff=AWH&click_id={sys_click_id}&sub1={sub1}" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-mono">
                             </div>
 
+                            <!-- Pre-Landing Lead Capture Form Builder (Customer Details before Redirect) -->
+                            <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-extrabold text-xs text-teal-950 uppercase">Pre-Landing Lead Capture Form (Before Redirect)</h3>
+                                        <p class="text-[11px] text-teal-800">Enable this for Demat/Finance offers so the customer fills their details first before redirecting to the partner link.</p>
+                                    </div>
+                                    <label class="inline-flex items-center gap-2 bg-white border border-teal-300 px-3 py-1.5 rounded-xl cursor-pointer">
+                                        <input type="checkbox" id="ofCollectLead" onchange="document.getElementById('ofLeadFieldsWrap').classList.toggle('opacity-50', !this.checked)" class="rounded accent-teal-700">
+                                        <span class="font-extrabold text-xs text-slate-900">Collect Client Details First</span>
+                                    </label>
+                                </div>
+                                <div id="ofLeadFieldsWrap" class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 opacity-50">
+                                    <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                                        <input type="checkbox" class="of-lead-fld accent-teal-700" value="name" checked>
+                                        <span class="font-bold text-slate-800">Full Name</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                                        <input type="checkbox" class="of-lead-fld accent-teal-700" value="phone" checked>
+                                        <span class="font-bold text-slate-800">Mobile Number</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                                        <input type="checkbox" class="of-lead-fld accent-teal-700" value="pan" checked>
+                                        <span class="font-bold text-slate-800">PAN Number</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                                        <input type="checkbox" class="of-lead-fld accent-teal-700" value="city">
+                                        <span class="font-bold text-slate-800">City / Pincode</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                                        <input type="checkbox" class="of-lead-fld accent-teal-700" value="email">
+                                        <span class="font-bold text-slate-800">Email Address</span>
+                                    </label>
+                                </div>
+                            </div>
+
                             <!-- Multi-Step Events Builder -->
                             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
                                 <div class="flex items-center justify-between">
@@ -435,9 +472,9 @@
                                 <p class="text-xs text-slate-500">Approve single or multiple leads at once; updates <code class="font-mono">balance</code>, <code class="font-mono">lifetimeEarnings</code>, 10% upline referral bonus, and publisher postback.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <input type="file" id="misCsvFileInput" accept=".csv,.txt" class="hidden" onchange="window.handleMisCsvUpload(event)">
+                                <input type="file" id="misCsvFileInput" accept=".xlsx,.xls,.csv,.txt" class="hidden" onchange="window.handleMisCsvUpload(event)">
                                 <button type="button" onclick="document.getElementById('misCsvFileInput').click()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">
-                                    ⬆ Upload MIS CSV (Bulk)
+                                    ⬆ Upload Company MIS (Excel / CSV)
                                 </button>
                                 <button type="button" onclick="window.bulkApproveSelected()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
                                     ✓ Bulk Approve Selected
@@ -462,36 +499,65 @@
                             <input type="text" id="searchClickInput" onkeyup="renderClicksTable()" placeholder="Search Click ID, Pub ID, Sub1..." class="border border-slate-300 rounded-xl px-3 py-2">
                         </div>
 
-                        <!-- Bulk MIS CSV Upload & ClickID Matcher Preview -->
-                        <div id="misUploadPreviewBox" class="hidden bg-indigo-50/80 border-2 border-indigo-300 rounded-2xl p-4 space-y-3 text-xs">
+                        <!-- Universal Smart MIS Matcher (Excel .xlsx & CSV — Matches by ClickID, Mobile, or UTM/SubID) -->
+                        <div id="misUploadPreviewBox" class="hidden bg-indigo-50/90 border-2 border-indigo-300 rounded-2xl p-4 space-y-3 text-xs">
                             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                                 <div>
-                                    <div class="font-extrabold text-indigo-950 text-sm">MIS ClickID Match Report (<span id="misFileNameLabel">file.csv</span>)</div>
-                                    <div id="misMatchSummary" class="text-xs text-indigo-900 font-bold mt-1">0 Click IDs matched</div>
+                                    <div class="font-extrabold text-indigo-950 text-sm">Smart MIS Reconciliation (<span id="misFileNameLabel">file.xlsx</span>)</div>
+                                    <div id="misMatchSummary" class="text-xs text-indigo-900 font-bold mt-1">0 leads matched</div>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="window.selectOnlyQualifiedMis()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold shadow-sm cursor-pointer">
+                                        ★ Select Only Company-Qualified
+                                    </button>
                                     <button type="button" id="btnBulkApproveMis" onclick="window.applyMisDecisionBulk('approve')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm cursor-pointer">
-                                        ✓ Approve Selected Matched Leads
+                                        ✓ Approve Selected
                                     </button>
                                     <button type="button" id="btnBulkRejectMis" onclick="window.applyMisDecisionBulk('reject')" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold shadow-sm cursor-pointer">
-                                        ✕ Reject Selected Matched Leads
+                                        ✕ Reject Selected
                                     </button>
                                     <button type="button" onclick="window.closeMisPreview()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer">
                                         Close
                                     </button>
                                 </div>
                             </div>
-                            <div class="overflow-x-auto max-h-72 bg-white rounded-xl border border-indigo-200">
+
+                            <!-- Dynamic Column Override Bar (If company uses custom column names) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-white p-2.5 rounded-xl border border-indigo-200">
+                                <div>
+                                    <label class="block text-[9px] font-extrabold uppercase text-slate-500 mb-0.5">Match Identifier Column</label>
+                                    <select id="misColIdSelect" onchange="window.recalculateMisMatches()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-slate-50"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-extrabold uppercase text-slate-500 mb-0.5">Company Status / Flag Column</label>
+                                    <select id="misColStatusSelect" onchange="window.recalculateMisMatches()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-slate-50"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-extrabold uppercase text-slate-500 mb-0.5">Client Name Column (Optional)</label>
+                                    <select id="misColNameSelect" onchange="window.recalculateMisMatches()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-slate-50"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-extrabold uppercase text-slate-500 mb-0.5">Filter Preview Rows</label>
+                                    <select id="misPreviewFilter" onchange="window.renderMisPreviewTable()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-slate-50">
+                                        <option value="all">All Rows in File</option>
+                                        <option value="matched">Only Matched in Portal</option>
+                                        <option value="qualified">Only Qualified / Approved by Company</option>
+                                        <option value="unmatched">Not Found in Portal</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto max-h-80 bg-white rounded-xl border border-indigo-200">
                                 <table class="min-w-full divide-y divide-slate-200 text-xs">
                                     <thead class="bg-slate-100 text-left text-[10px] font-extrabold uppercase text-slate-600 sticky top-0 z-10">
                                         <tr>
-                                            <th class="p-2.5"><input type="checkbox" id="misSelectAllChk" checked onchange="window.toggleMisSelectAll(this.checked)"></th>
-                                            <th class="p-2.5">Click ID</th>
-                                            <th class="p-2.5">Pub ID</th>
-                                            <th class="p-2.5">Campaign</th>
-                                            <th class="p-2.5">DB Status</th>
+                                            <th class="p-2.5"><input type="checkbox" id="misSelectAllChk" onchange="window.toggleMisSelectAll(this.checked)"></th>
+                                            <th class="p-2.5">File Value &amp; Match Type</th>
+                                            <th class="p-2.5">Matched ClickID &amp; Pub</th>
+                                            <th class="p-2.5">Company Status</th>
+                                            <th class="p-2.5">Portal DB Status</th>
                                             <th class="p-2.5">Payout (₹)</th>
-                                            <th class="p-2.5">Quick Decision</th>
+                                            <th class="p-2.5">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="misPreviewTableBody" class="divide-y divide-slate-100"></tbody>
@@ -518,7 +584,35 @@
                 </section>
 
                 <!-- 6. LEAD PROOFS VERIFICATION -->
-                <section id="mod-proofs" class="admin-mod hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <section id="mod-proofs" class="admin-mod hidden space-y-6">
+                    <!-- Pre-Landing Captured Form Leads (Name, Mobile, PAN) -->
+                    <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-indigo-100 bg-indigo-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-base font-extrabold text-indigo-950">Captured Pre-Landing Form Leads (Client Name, Mobile, PAN)</h2>
+                                <p class="text-xs text-indigo-800">Details filled by customers on your pre-landing lead form before redirecting to Demat/Finance offers.</p>
+                            </div>
+                            <button type="button" onclick="window.exportCapturedLeadsCsv()" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer self-start">
+                                Export Form Leads CSV
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto max-h-80">
+                            <table class="min-w-full divide-y divide-slate-200 text-xs">
+                                <thead class="bg-slate-50 text-left text-[10px] font-extrabold uppercase text-slate-500 sticky top-0">
+                                    <tr>
+                                        <th class="p-3.5">Date &amp; Click ID</th>
+                                        <th class="p-3.5">Pub ID &amp; Campaign</th>
+                                        <th class="p-3.5">Client Name</th>
+                                        <th class="p-3.5">Mobile Number</th>
+                                        <th class="p-3.5">PAN / Extra Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="capturedFormLeadsBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h2 class="text-base font-extrabold text-slate-900">Publisher Lead Proofs Queue</h2>
@@ -539,6 +633,7 @@
                             </thead>
                             <tbody id="proofsTableBody" class="divide-y divide-slate-100"></tbody>
                         </table>
+                    </div>
                     </div>
                 </section>
 
@@ -699,6 +794,7 @@
         let advertisersList = [];
         let usersList = [];
         let clicksList = [];
+        let capturedLeadsList = [];
         let proofsList = [];
         let payoutsList = [];
         let noticesList = [];
@@ -910,6 +1006,10 @@
             document.getElementById("offerBuilderForm").reset();
             document.getElementById("offerBuilderHeading").textContent = "Create / Configure Campaign";
             document.getElementById("ofEventsList").innerHTML = "";
+            const chk = document.getElementById("ofCollectLead");
+            if (chk) chk.checked = false;
+            document.getElementById("ofLeadFieldsWrap")?.classList.add("opacity-50");
+            document.querySelectorAll(".of-lead-fld").forEach(cb => cb.checked = ["name", "phone", "pan"].includes(cb.value));
             window.addEventBuilderRow({ id: "EVT_01", name: "Approved Conversion / KYC Verified", payout: 100 });
             updateSampleUrl();
         };
@@ -957,6 +1057,9 @@
             const targetUrl = document.getElementById("ofTargetUrl").value.trim();
             const description = document.getElementById("ofDesc").value.trim();
             const adminNotes = document.getElementById("ofNotes").value.trim();
+            const collectLead = Boolean(document.getElementById("ofCollectLead")?.checked);
+            const selectedLeadFields = Array.from(document.querySelectorAll(".of-lead-fld:checked")).map(cb => cb.value);
+            const leadFields = collectLead ? (selectedLeadFields.length ? selectedLeadFields : ["name", "phone", "pan"]) : [];
             const events = parseOfferEvents(payout);
 
             if (!oid || !name || !targetUrl) {
@@ -983,6 +1086,8 @@
                     url: targetUrl,
                     description,
                     adminNotes,
+                    collectLead,
+                    leadFields,
                     events,
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
@@ -1014,6 +1119,12 @@
             document.getElementById("ofTargetUrl").value = o.targetUrl || o.url || "";
             document.getElementById("ofDesc").value = o.description || "";
             document.getElementById("ofNotes").value = o.adminNotes || "";
+            const hasLeadForm = Boolean(o.collectLead);
+            const chkLead = document.getElementById("ofCollectLead");
+            if (chkLead) chkLead.checked = hasLeadForm;
+            document.getElementById("ofLeadFieldsWrap")?.classList.toggle("opacity-50", !hasLeadForm);
+            const activeFlds = Array.isArray(o.leadFields) && o.leadFields.length ? o.leadFields : ["name", "phone", "pan"];
+            document.querySelectorAll(".of-lead-fld").forEach(cb => cb.checked = activeFlds.includes(cb.value));
 
             const box = document.getElementById("ofEventsList");
             box.innerHTML = "";
@@ -1076,7 +1187,7 @@
                         </td>
                         <td class="p-3.5">
                             <div class="font-extrabold text-slate-900">${esc(o.name || "Campaign")}</div>
-                            <div class="text-[11px] text-teal-700 font-semibold">${esc(o.advertiser || "Direct")} • ${esc(o.category || "CPA")}</div>
+                            <div class="text-[11px] text-teal-700 font-semibold">${esc(o.advertiser || "Direct")} • ${esc(o.category || "CPA")} ${o.collectLead ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9px] font-extrabold uppercase">Lead Form ON</span>' : ''}</div>
                             <div class="text-[10px] text-slate-400 font-mono truncate max-w-xs">${esc(o.targetUrl || o.url || "-")}</div>
                         </td>
                         <td class="p-3.5 whitespace-nowrap">
@@ -1817,6 +1928,61 @@
             renderClicksTable();
         }
 
+        function renderCapturedFormLeads() {
+            const tbody = document.getElementById("capturedFormLeadsBody");
+            if (!tbody) return;
+            if (!capturedLeadsList.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Abhi tak koi pre-landing form lead capture nahi hui hai.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = capturedLeadsList.map(l => {
+                const extras = [
+                    l.pan ? `PAN: <strong>${esc(l.pan)}</strong>` : "",
+                    l.city ? `City: ${esc(l.city)}` : "",
+                    l.email ? `Email: ${esc(l.email)}` : ""
+                ].filter(Boolean).join(" • ") || "-";
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3.5">
+                            <div class="font-mono font-bold text-slate-900">${esc(l.clickId || l.id)}</div>
+                            <div class="text-[10px] text-slate-400">${esc(fmtDate(l))}</div>
+                        </td>
+                        <td class="p-3.5">
+                            <div class="font-bold text-teal-800">Pub #${esc(l.publisherId || "-")}</div>
+                            <div class="text-[11px] text-slate-700">${esc(l.campaignName || ("Offer #" + (l.offerId || "")))}</div>
+                        </td>
+                        <td class="p-3.5 font-bold text-slate-900">${esc(l.name || "-")}</td>
+                        <td class="p-3.5 font-mono font-bold text-indigo-800">${esc(l.phone || "-")}</td>
+                        <td class="p-3.5 font-mono text-[11px] text-slate-700">${extras}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        window.exportCapturedLeadsCsv = function() {
+            downloadCsv("awh_captured_form_leads.csv", capturedLeadsList.map(l => ({
+                ClickID: l.clickId || l.id,
+                PublisherID: l.publisherId || "",
+                OfferID: l.offerId || "",
+                Campaign: l.campaignName || "",
+                ClientName: l.name || "",
+                Mobile: l.phone || "",
+                PAN: l.pan || "",
+                City: l.city || "",
+                Email: l.email || "",
+                Date: fmtDate(l)
+            })));
+        };
+
+        async function loadCapturedLeads() {
+            const snap = await safeGetDocs('capturedLeads', collection(db, 'capturedLeads'));
+            if (!snap) return;
+            capturedLeadsList = [];
+            snap.forEach(d => capturedLeadsList.push({ id: d.id, ...d.data() }));
+            capturedLeadsList.sort((a, b) => timeMs(b) - timeMs(a));
+            renderCapturedFormLeads();
+        }
+
         async function loadProofs() {
             const snap = await safeGetDocs('leadSubmissions', collection(db, 'leadSubmissions'));
             if (!snap) return;
@@ -2003,35 +2169,46 @@
         }
 
         let parsedMisQueue = [];
+        let rawMisHeaders = [];
+        let rawMisRows = [];
 
-        function parseCsvLines(text) {
-            const rows = [];
-            let row = [], cell = "", inQuotes = false;
-            for (let i = 0; i < text.length; i++) {
-                const ch = text[i], next = text[i + 1];
-                if (ch === '"') {
-                    if (inQuotes && next === '"') { cell += '"'; i++; }
-                    else { inQuotes = !inQuotes; }
-                } else if (ch === ',' && !inQuotes) {
-                    row.push(cell.trim()); cell = "";
-                } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
-                    if (ch === '\r') i++;
-                    row.push(cell.trim());
-                    if (row.some(c => c !== "")) rows.push(row);
-                    row = []; cell = "";
-                } else {
-                    cell += ch;
-                }
-            }
-            if (cell !== "" || row.length > 0) {
-                row.push(cell.trim());
-                if (row.some(c => c !== "")) rows.push(row);
-            }
-            return rows;
+        function normalizePhone10(val) {
+            const digits = String(val ?? "").replace(/\D/g, "");
+            if (digits.length < 10) return "";
+            const ten = digits.slice(-10);
+            return /^[6-9]\d{9}$/.test(ten) ? ten : "";
+        }
+
+        function detectCompanyOutcome(statusText) {
+            const s = String(statusText || "").trim().toLowerCase();
+            if (!s || s === "0" || s === "nan" || s === "null" || s === "-") return "pending";
+            // Positive / Qualified / Open / Trade / KYC Done patterns
+            const posKeywords = [
+                "approved", "approve", "success", "converted", "paid", "valid",
+                "ready to trade", "client created", "kyc_verification_success",
+                "kyc verification success", "account opened", "account open",
+                "ucc approved", "active", "completed", "complete", "matched",
+                "yes", "eligible", "disbursed", "issued"
+            ];
+            // Explicit negative / pending patterns
+            const negKeywords = [
+                "rejected", "reject", "failed", "invalid", "cancelled", "canceled",
+                "duplicate", "fraud", "not eligible", "ineligible"
+            ];
+            const pendKeywords = [
+                "application not submitted", "pending", "not_attempt", "not attempt",
+                "in progress", "under process", "initiated", "recorded"
+            ];
+            if (pendKeywords.some(k => s.includes(k))) return "pending";
+            if (negKeywords.some(k => s.includes(k))) return "rejected";
+            if (posKeywords.some(k => s.includes(k))) return "qualified";
+            return "pending";
         }
 
         window.closeMisPreview = function() {
             parsedMisQueue = [];
+            rawMisHeaders = [];
+            rawMisRows = [];
             document.getElementById("misUploadPreviewBox")?.classList.add("hidden");
             const inp = document.getElementById("misCsvFileInput");
             if (inp) inp.value = "";
@@ -2041,38 +2218,197 @@
             document.querySelectorAll(".mis-match-chk:not(:disabled)").forEach(cb => cb.checked = checked);
         };
 
+        window.selectOnlyQualifiedMis = function() {
+            let count = 0;
+            document.querySelectorAll(".mis-match-chk:not(:disabled)").forEach(cb => {
+                const idx = Number(cb.dataset.idx);
+                const item = parsedMisQueue[idx];
+                const isQual = item && item.companyOutcome === "qualified";
+                cb.checked = isQual;
+                if (isQual) count++;
+            });
+            toast(`${count} Company-Qualified matched row(s) selected!`);
+        };
+
+        window.recalculateMisMatches = function() {
+            if (!rawMisHeaders.length || !rawMisRows.length) return;
+            const idCol = document.getElementById("misColIdSelect")?.value || "";
+            const stCol = document.getElementById("misColStatusSelect")?.value || "";
+            const nameCol = document.getElementById("misColNameSelect")?.value || "";
+            const overridePay = Number(document.getElementById("customPayoutOverride")?.value || 0);
+
+            // Build multi-key lookup dictionaries from clicksList & capturedLeadsList
+            const byClickId = {};
+            const byCustomClickId = {};
+            const byPhone = {};
+            const bySub1 = {};
+            const byUtmCamp = {};
+
+            // Map capturedLeads by clickId and phone so we know client's phone & PAN for every click!
+            const leadByClick = {};
+            capturedLeadsList.forEach(l => {
+                if (l.clickId) leadByClick[String(l.clickId).trim().toLowerCase()] = l;
+                const p10 = normalizePhone10(l.phone);
+                if (p10 && l.clickId) {
+                    if (!byPhone[p10]) byPhone[p10] = [];
+                    byPhone[p10].push(String(l.clickId).trim().toLowerCase());
+                }
+            });
+
+            clicksList.forEach(c => {
+                const cid = String(c.clickId || c.id || "").trim().toLowerCase();
+                if (cid) byClickId[cid] = c;
+                if (c.id) byClickId[String(c.id).trim().toLowerCase()] = c;
+                if (c.customClickId) byCustomClickId[String(c.customClickId).trim().toLowerCase()] = c;
+
+                const cPhone = normalizePhone10(c.customerPhone || c.leadData?.phone || leadByClick[cid]?.phone);
+                if (cPhone) {
+                    if (!byPhone[cPhone]) byPhone[cPhone] = [];
+                    if (!byPhone[cPhone].includes(cid)) byPhone[cPhone].push(cid);
+                }
+                if (c.sub1) {
+                    const s1 = String(c.sub1).trim().toLowerCase();
+                    if (!bySub1[s1]) bySub1[s1] = [];
+                    bySub1[s1].push(c);
+                }
+                if (c.utm_campaign) {
+                    const uc = String(c.utm_campaign).trim().toLowerCase();
+                    if (!byUtmCamp[uc]) byUtmCamp[uc] = [];
+                    byUtmCamp[uc].push(c);
+                }
+            });
+
+            // Auto-detect Payout column if present
+            const payCol = rawMisHeaders.find(h => ["payoutcredited", "payout", "commission", "amount", "approvedpayout"].includes(h.toLowerCase().replace(/[^a-z0-9]/g, ""))) || "";
+
+            parsedMisQueue = [];
+            rawMisRows.forEach(rowObj => {
+                const rawVal = String(rowObj[idCol] ?? "").trim();
+                const rawStatus = stCol ? String(rowObj[stCol] ?? "").trim() : "";
+                const clientName = nameCol ? String(rowObj[nameCol] ?? "").trim() : "";
+                const rawPay = payCol ? Number(String(rowObj[payCol] ?? "0").replace(/[^0-9.]/g, "")) : 0;
+
+                if (!rawVal || rawVal === "0" || rawVal.toLowerCase() === "nan") return;
+
+                let matchedClick = null;
+                let matchVia = "";
+
+                const lowVal = rawVal.toLowerCase();
+                const p10 = normalizePhone10(rawVal);
+
+                if (byClickId[lowVal]) {
+                    matchedClick = byClickId[lowVal];
+                    matchVia = "Click ID";
+                } else if (byCustomClickId[lowVal]) {
+                    matchedClick = byCustomClickId[lowVal];
+                    matchVia = "Custom ClickID";
+                } else if (p10 && byPhone[p10] && byPhone[p10].length) {
+                    // Prefer unapproved click first, else latest click for that mobile
+                    const candidates = byPhone[p10].map(k => byClickId[k]).filter(Boolean);
+                    matchedClick = candidates.find(x => String(x.status || "recorded").toLowerCase() === "recorded") || candidates[0] || null;
+                    matchVia = "Mobile Number";
+                } else if (bySub1[lowVal] && bySub1[lowVal].length) {
+                    const candidates = bySub1[lowVal];
+                    matchedClick = candidates.find(x => String(x.status || "recorded").toLowerCase() === "recorded") || candidates[0] || null;
+                    matchVia = "Sub1 / Subref";
+                } else if (byUtmCamp[lowVal] && byUtmCamp[lowVal].length) {
+                    const candidates = byUtmCamp[lowVal];
+                    matchedClick = candidates.find(x => String(x.status || "recorded").toLowerCase() === "recorded") || candidates[0] || null;
+                    matchVia = "UTM Campaign";
+                }
+
+                // Fallback: check secondary columns in the same row (e.g., Mobile or tracking_tid or Subref) if primary didn't match
+                if (!matchedClick) {
+                    for (const h of rawMisHeaders) {
+                        const cellVal = String(rowObj[h] ?? "").trim();
+                        if (!cellVal || cellVal === "0") continue;
+                        const cLow = cellVal.toLowerCase();
+                        const cP10 = normalizePhone10(cellVal);
+                        if (byClickId[cLow]) { matchedClick = byClickId[cLow]; matchVia = `ClickID (${h})`; break; }
+                        if (byCustomClickId[cLow]) { matchedClick = byCustomClickId[cLow]; matchVia = `Tid (${h})`; break; }
+                        if (cP10 && byPhone[cP10]?.length) {
+                            const cands = byPhone[cP10].map(k => byClickId[k]).filter(Boolean);
+                            matchedClick = cands.find(x => String(x.status || "recorded").toLowerCase() === "recorded") || cands[0] || null;
+                            if (matchedClick) { matchVia = `Mobile (${h})`; break; }
+                        }
+                    }
+                }
+
+                const offerObj = matchedClick ? (offersMap[String(matchedClick.offerId)] || {}) : {};
+                const finalPay = overridePay > 0 ? overridePay : (rawPay > 0 ? rawPay : Number(offerObj.payout || matchedClick?.payout || 100));
+                const companyOutcome = detectCompanyOutcome(rawStatus);
+
+                parsedMisQueue.push({
+                    rawVal,
+                    clientName,
+                    rawStatus: rawStatus || "—",
+                    companyOutcome,
+                    finalPay,
+                    sysClick: matchedClick,
+                    matchVia
+                });
+            });
+
+            window.renderMisPreviewTable();
+        };
+
         window.renderMisPreviewTable = function() {
             const tbody = document.getElementById("misPreviewTableBody");
+            const filterMode = document.getElementById("misPreviewFilter")?.value || "all";
             if (!tbody) return;
-            tbody.innerHTML = parsedMisQueue.map((item, idx) => {
+
+            const visibleRows = parsedMisQueue.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+                if (filterMode === "matched") return Boolean(item.sysClick);
+                if (filterMode === "qualified") return Boolean(item.sysClick) && item.companyOutcome === "qualified";
+                if (filterMode === "unmatched") return !item.sysClick;
+                return true;
+            });
+
+            tbody.innerHTML = visibleRows.map(({ item, idx }) => {
                 const c = item.sysClick;
                 const curSt = c ? String(c.status || "recorded").toLowerCase() : "not_found";
                 const isAlreadyApp = curSt === "approved" || curSt.includes("step");
                 const isAlreadyRej = curSt === "rejected";
                 const canSelect = Boolean(c) && !isAlreadyApp && !isAlreadyRej;
 
-                let stBadge = "bg-amber-100 text-amber-800";
-                let stText = "Matched • Pending";
+                let dbBadge = "bg-amber-100 text-amber-800";
+                let dbText = "Matched • Pending";
                 if (!c) {
-                    stBadge = "bg-rose-100 text-rose-800";
-                    stText = "Not Found in DB";
+                    dbBadge = "bg-rose-100 text-rose-800";
+                    dbText = "Not in Portal DB";
                 } else if (isAlreadyApp) {
-                    stBadge = "bg-emerald-100 text-emerald-800";
-                    stText = "Already Approved";
+                    dbBadge = "bg-emerald-100 text-emerald-800";
+                    dbText = "Already Approved";
                 } else if (isAlreadyRej) {
-                    stBadge = "bg-red-100 text-red-800";
-                    stText = "Already Rejected";
+                    dbBadge = "bg-red-100 text-red-800";
+                    dbText = "Already Rejected";
                 }
 
+                const compBadge = item.companyOutcome === "qualified"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : item.companyOutcome === "rejected"
+                    ? "bg-red-100 text-red-800"
+                    : "bg-slate-100 text-slate-700";
+
                 return `
-                    <tr class="${!c ? "bg-rose-50/40" : canSelect ? "hover:bg-indigo-50/40" : "opacity-65 bg-slate-50"}">
+                    <tr class="${!c ? "bg-rose-50/30" : canSelect ? "hover:bg-indigo-50/40" : "opacity-65 bg-slate-50"}">
                         <td class="p-2.5">
-                            <input type="checkbox" class="mis-match-chk" data-idx="${idx}" ${canSelect ? "checked" : "disabled"}>
+                            <input type="checkbox" class="mis-match-chk" data-idx="${idx}" ${canSelect && item.companyOutcome === "qualified" ? "checked" : ""} ${!canSelect ? "disabled" : ""}>
                         </td>
-                        <td class="p-2.5 font-mono font-bold text-slate-900">${esc(item.rawCid)}</td>
-                        <td class="p-2.5 font-mono font-bold text-teal-800">${c ? "#" + esc(c.publisherId || "-") : "-"}</td>
-                        <td class="p-2.5">${c ? esc(offersMap[String(c.offerId)]?.name || ("#" + c.offerId)) : "-"}</td>
-                        <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${stBadge}">${stText}</span></td>
+                        <td class="p-2.5">
+                            <div class="font-mono font-bold text-slate-900">${esc(item.rawVal)}</div>
+                            ${item.clientName ? `<div class="text-[10px] font-semibold text-slate-600">${esc(item.clientName)}</div>` : ""}
+                            ${item.matchVia ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 text-[9px] font-bold">Via ${esc(item.matchVia)}</span>` : ""}
+                        </td>
+                        <td class="p-2.5">
+                            ${c ? `<div class="font-mono font-bold text-teal-800">${esc(c.clickId || c.id)}</div><div class="text-[10px] font-bold text-slate-600">Pub #${esc(c.publisherId || "-")} • ${esc(offersMap[String(c.offerId)]?.name || ("#" + c.offerId))}</div>` : `<span class="text-slate-400">—</span>`}
+                        </td>
+                        <td class="p-2.5">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${compBadge}">${esc(item.rawStatus)}</span>
+                        </td>
+                        <td class="p-2.5">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${dbBadge}">${dbText}</span>
+                        </td>
                         <td class="p-2.5 font-black text-emerald-700">${c ? "₹" + item.finalPay : "-"}</td>
                         <td class="p-2.5 whitespace-nowrap">
                             ${canSelect ? `
@@ -2084,82 +2420,96 @@
                         </td>
                     </tr>
                 `;
-            }).join("");
+            }).join("") || `<tr><td colspan="7" class="p-6 text-center text-slate-400">No rows match current filter.</td></tr>`;
 
             const totalRows = parsedMisQueue.length;
             const totalMatched = parsedMisQueue.filter(x => Boolean(x.sysClick)).length;
-            const pendingMatched = parsedMisQueue.filter(x => {
+            const readyPending = parsedMisQueue.filter(x => {
                 if (!x.sysClick) return false;
                 const st = String(x.sysClick.status || "recorded").toLowerCase();
                 return st !== "approved" && !st.includes("step") && st !== "rejected";
             }).length;
-            const alreadyDone = totalMatched - pendingMatched;
+            const qualifiedMatched = parsedMisQueue.filter(x => {
+                if (!x.sysClick) return false;
+                const st = String(x.sysClick.status || "recorded").toLowerCase();
+                return st !== "approved" && !st.includes("step") && st !== "rejected" && x.companyOutcome === "qualified";
+            }).length;
             const notFound = totalRows - totalMatched;
 
             document.getElementById("misMatchSummary").innerHTML =
-                `CSV Rows: <span class="underline">${totalRows}</span> • ` +
-                `<span class="text-emerald-700">Total ClickID Matched: ${totalMatched}</span> • ` +
-                `<span class="text-indigo-700">Pending Decision (Ready): ${pendingMatched}</span> • ` +
-                `Already Processed: ${alreadyDone} • Not Found: ${notFound}`;
+                `File Rows: <span class="underline">${totalRows}</span> • ` +
+                `<span class="text-emerald-700">Portal Matched: ${totalMatched}</span> • ` +
+                `<span class="text-indigo-700">Pending in Portal: ${readyPending}</span> • ` +
+                `<span class="text-amber-800">Company Qualified (Auto-Ticked): ${qualifiedMatched}</span> • ` +
+                `Not Found: ${notFound}`;
         };
 
         window.handleMisCsvUpload = async function(e) {
             const file = e.target.files?.[0];
             if (!file) return;
             try {
-                const text = await file.text();
-                const matrix = parseCsvLines(text);
-                if (matrix.length < 2) {
-                    toast("CSV file mein header aur kam se kam 1 data row honi chahiye.", true);
-                    return;
-                }
-                const headers = matrix[0].map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
-                const idxClick = headers.findIndex(h => ["clickid", "affclickid", "sysclickid", "transactionid", "txnid", "subid", "leadid"].includes(h));
-                const idxPayout = headers.findIndex(h => ["payoutcredited", "payout", "commission", "amount", "approvedpayout"].includes(h));
-                const idxRemark = headers.findIndex(h => ["remark", "remarks", "reason", "note", "notes"].includes(h));
-
-                if (idxClick === -1) {
-                    toast("CSV mein 'ClickID' (ya aff_click_id / transaction_id) column nahi mila.", true);
+                let rowsJson = [];
+                if (typeof XLSX !== "undefined") {
+                    const buf = await file.arrayBuffer();
+                    const wb = XLSX.read(buf, { type: "array" });
+                    const firstSheet = wb.SheetNames[0];
+                    rowsJson = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { defval: "" });
+                } else {
+                    toast("Excel parser load ho raha hai, ek second baad dobara try karein.", true);
                     return;
                 }
 
-                const clickLookup = {};
-                clicksList.forEach(c => {
-                    if (c.clickId) clickLookup[String(c.clickId).trim().toLowerCase()] = c;
-                    if (c.id) clickLookup[String(c.id).trim().toLowerCase()] = c;
-                });
-
-                const overridePay = Number(document.getElementById("customPayoutOverride")?.value || 0);
-                parsedMisQueue = [];
-                const seen = new Set();
-
-                for (let r = 1; r < matrix.length; r++) {
-                    const cols = matrix[r];
-                    const rawCid = (cols[idxClick] || "").trim();
-                    if (!rawCid || seen.has(rawCid.toLowerCase())) continue;
-                    seen.add(rawCid.toLowerCase());
-
-                    const rawPay = idxPayout !== -1 ? Number(String(cols[idxPayout] || "0").replace(/[^0-9.]/g, "")) : 0;
-                    const remark = idxRemark !== -1 ? (cols[idxRemark] || "").trim() : "";
-                    const sysClick = clickLookup[rawCid.toLowerCase()] || null;
-                    const offerObj = sysClick ? (offersMap[String(sysClick.offerId)] || {}) : {};
-                    const finalPay = overridePay > 0 ? overridePay : (rawPay > 0 ? rawPay : Number(offerObj.payout || sysClick?.payout || 100));
-
-                    parsedMisQueue.push({
-                        rawCid,
-                        finalPay,
-                        remark,
-                        sysClick
-                    });
+                if (!rowsJson.length) {
+                    toast("Uploaded file mein koi data row nahi mili.", true);
+                    return;
                 }
+
+                rawMisHeaders = Object.keys(rowsJson[0]);
+                rawMisRows = rowsJson;
+
+                // Smart auto-detection of Identifier column (ClickID -> Mobile -> tracking_tid -> Subref -> UTMCampaign -> RequestID)
+                const priorityIdMatchers = [
+                    h => ["clickid", "affclickid", "sysclickid"].includes(h),
+                    h => ["mobile", "mobileno", "mobilenumber", "phone", "phoneno", "customerphone"].includes(h),
+                    h => ["trackingtid", "transactionid", "txnid", "subref", "sub1", "affsub", "subid"].includes(h),
+                    h => ["utmcampaign", "requestid", "appnumber", "leadid"].includes(h)
+                ];
+                let bestIdCol = rawMisHeaders[0];
+                for (const fn of priorityIdMatchers) {
+                    const found = rawMisHeaders.find(h => fn(h.toLowerCase().replace(/[^a-z0-9]/g, "")));
+                    if (found) { bestIdCol = found; break; }
+                }
+
+                // Smart auto-detection of Company Status / Flag column
+                const priorityStatusMatchers = [
+                    h => ["status", "appstatus", "onboardingstatus", "kycverificationflag", "misstatus", "conversionstatus"].includes(h),
+                    h => ["eligible", "nsetrade", "paymentflag", "loginflag", "matchstatus", "remark"].includes(h)
+                ];
+                let bestStatusCol = "";
+                for (const fn of priorityStatusMatchers) {
+                    const found = rawMisHeaders.find(h => fn(h.toLowerCase().replace(/[^a-z0-9]/g, "")));
+                    if (found) { bestStatusCol = found; break; }
+                }
+
+                // Smart auto-detection of Client Name column
+                const bestNameCol = rawMisHeaders.find(h => ["clientname", "customername", "name", "applicantname"].includes(h.toLowerCase().replace(/[^a-z0-9]/g, ""))) || "";
+
+                const idSel = document.getElementById("misColIdSelect");
+                const stSel = document.getElementById("misColStatusSelect");
+                const nmSel = document.getElementById("misColNameSelect");
+
+                idSel.innerHTML = rawMisHeaders.map(h => `<option value="${esc(h)}" ${h === bestIdCol ? "selected" : ""}>${esc(h)}</option>`).join("");
+                stSel.innerHTML = `<option value="">-- None --</option>` + rawMisHeaders.map(h => `<option value="${esc(h)}" ${h === bestStatusCol ? "selected" : ""}>${esc(h)}</option>`).join("");
+                nmSel.innerHTML = `<option value="">-- None --</option>` + rawMisHeaders.map(h => `<option value="${esc(h)}" ${h === bestNameCol ? "selected" : ""}>${esc(h)}</option>`).join("");
 
                 document.getElementById("misFileNameLabel").textContent = file.name;
-                window.renderMisPreviewTable();
+                window.recalculateMisMatches();
                 document.getElementById("misUploadPreviewBox").classList.remove("hidden");
+
                 const matchedCnt = parsedMisQueue.filter(x => Boolean(x.sysClick)).length;
-                toast(`${matchedCnt} Click ID match hue! Ab aap Approve ya Reject kar sakte hain.`);
+                toast(`${file.name} loaded! ${matchedCnt} lead(s) portal mein match hue.`);
             } catch (err) {
-                toast("CSV parse error: " + err.message, true);
+                toast("File read error: " + err.message, true);
             }
         };
 
@@ -2168,20 +2518,20 @@
             if (!item || !item.sysClick) return;
             const c = item.sysClick;
             const label = decision === "approve" ? `Approve ₹${item.finalPay}` : "Reject";
-            if (!confirm(`${label} for ClickID ${item.rawCid} (Pub #${c.publisherId})?`)) return;
+            if (!confirm(`${label} for ${item.rawVal} (Portal ClickID: ${c.clickId || c.id}, Pub #${c.publisherId})?`)) return;
             try {
                 if (decision === "approve") {
                     const res = await executeSingleApproval(c.id, String(c.publisherId || ""), "step_1", "MIS Report Approved", Number(item.finalPay || 0), true);
                     if (!res.skipped) c.status = "approved";
-                    toast(`Approved ₹${item.finalPay} for ${item.rawCid}!`);
+                    toast(`Approved ₹${item.finalPay} for Pub #${c.publisherId}!`);
                 } else {
                     await updateDoc(doc(db, "clicks", c.id), {
                         status: "rejected",
-                        remark: item.remark || "Rejected after MIS verification",
+                        remark: `MIS Status: ${item.rawStatus}`,
                         rejectedAt: new Date().toISOString()
                     });
                     c.status = "rejected";
-                    toast(`Rejected ${item.rawCid}.`);
+                    toast(`Rejected ${c.clickId || c.id}.`);
                 }
                 window.renderMisPreviewTable();
                 await Promise.all([loadClicks(), loadUsers()]);
@@ -2194,12 +2544,12 @@
         window.applyMisDecisionBulk = async function(decision) {
             const checkedBoxes = Array.from(document.querySelectorAll(".mis-match-chk:checked"));
             if (!checkedBoxes.length) {
-                toast("Kam se kam 1 matched ClickID select karein.", true);
+                toast("Kam se kam 1 matched lead checkbox select karein.", true);
                 return;
             }
             const selectedItems = checkedBoxes.map(cb => parsedMisQueue[Number(cb.dataset.idx)]).filter(x => x && x.sysClick);
             const isApprove = decision === "approve";
-            if (!confirm(`${isApprove ? "Approve & Credit Wallet" : "Reject"} for ${selectedItems.length} matched ClickID(s)?`)) return;
+            if (!confirm(`${isApprove ? "Approve & Credit Wallet" : "Reject"} for ${selectedItems.length} selected lead(s)?`)) return;
 
             const btnApp = document.getElementById("btnBulkApproveMis");
             const btnRej = document.getElementById("btnBulkRejectMis");
@@ -2226,7 +2576,7 @@
                     } else {
                         await updateDoc(doc(db, "clicks", c.id), {
                             status: "rejected",
-                            remark: item.remark || "Rejected after MIS verification",
+                            remark: `MIS Status: ${item.rawStatus}`,
                             rejectedAt: new Date().toISOString()
                         });
                         c.status = "rejected";
@@ -2244,7 +2594,7 @@
                                     rows: [
                                         { label: "Click ID", htmlValue: `<code style="font-family:monospace;">${esc(c.clickId || c.id)}</code>` },
                                         { label: "Status", htmlValue: `<span style="color:#dc2626;font-weight:800;">Rejected</span>` },
-                                        { label: "Advertiser Remark", value: item.remark || "Rejected after MIS verification" }
+                                        { label: "Advertiser Remark", value: `MIS Status: ${item.rawStatus}` }
                                     ]
                                 })
                             );
@@ -2252,7 +2602,7 @@
                         doneCount++;
                     }
                 }
-                toast(`${doneCount} matched ClickID(s) ${isApprove ? "Approved & Credited" : "Rejected"}!`);
+                toast(`${doneCount} matched lead(s) ${isApprove ? "Approved & Credited" : "Rejected"}!`);
                 window.renderMisPreviewTable();
                 await Promise.all([loadClicks(), loadUsers()]);
                 refreshDashboardAndReports();
@@ -2345,6 +2695,13 @@
                 refreshDashboardAndReports();
             }, err => console.warn("[AWH Live] clicks:", err.message));
 
+            onSnapshot(collection(db, "capturedLeads"), snap => {
+                capturedLeadsList = [];
+                snap.forEach(d => capturedLeadsList.push({ id: d.id, ...d.data() }));
+                capturedLeadsList.sort((a, b) => timeMs(b) - timeMs(a));
+                renderCapturedFormLeads();
+            }, err => console.warn("[AWH Live] capturedLeads:", err.message));
+
             onSnapshot(collection(db, "leadSubmissions"), snap => {
                 proofsList = [];
                 snap.forEach(d => proofsList.push({ id: d.id, ...d.data() }));
@@ -2377,6 +2734,7 @@
                     loadAdvertisers(),
                     loadUsers(),
                     loadClicks(),
+                    loadCapturedLeads(),
                     loadProofs(),
                     loadPayouts(),
                     loadAnnouncements()

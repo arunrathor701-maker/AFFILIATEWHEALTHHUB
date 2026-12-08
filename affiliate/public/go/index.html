@@ -31,7 +31,7 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
         function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQF44A5SvOdiDeg3Bzmx32C3jcXQhi0cRVTyzUcFfjMhCpc21uj_9ZylLyO-IiiDwqaA/exec";
+        const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbykLwL_iEGp-Wuv-vRksOhB2rSK2dU_QBcIUtnm_Vh2t2JewyYnowhE4OQE7lCd1caE/exec";
         const ADMIN_ALERT_EMAIL = "arunrathor701@gmail.com";
         const LOGO_URL = "https://affiliatewealthhub.online/logo.jpg";
 
@@ -272,6 +272,24 @@ async function initOfferFlow() {
             fd.forEach((v, k) => {
                 leadInfo[k] = k === "pan" ? String(v).trim().toUpperCase() : String(v).trim();
             });
+
+            if (leadInfo.phone) {
+                const digits = leadInfo.phone.replace(/\D/g, "");
+                const ten = digits.length > 10 ? digits.slice(-10) : digits;
+                if (ten.length !== 10) {
+                    alert("Please enter a valid 10-digit Mobile Number.");
+                    btn.disabled = false;
+                    btn.textContent = "Continue to Official Portal →";
+                    return;
+                }
+                leadInfo.phone = ten;
+            }
+            if (leadInfo.pan && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(leadInfo.pan)) {
+                alert("Please enter a valid 10-character PAN Number (e.g., ABCDE1234F).");
+                btn.disabled = false;
+                btn.textContent = "Continue to Official Portal →";
+                return;
+            }
 
             try {
                 await setDoc(doc(db, "clicks", sysClickId), {
