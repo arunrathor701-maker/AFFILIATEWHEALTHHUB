@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /affiliate/public/admin/
+Sitemap: https://affiliatewealthhub.online/sitemap.xml
