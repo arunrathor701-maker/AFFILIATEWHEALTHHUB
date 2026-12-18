@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Affiliate Wealth Hub — Free Community & Mobile Tasks</title>
+  <meta name="description" content="Zero registration fees. Join our free WhatsApp community for simple mobile tasks and step-by-step guidance. 18+ only." />
+  <style>
+    :root {
+      --navy: #0B2C3D;
+      --navy-dark: #071E2A;
+      --card-bg: #103A4F;
+      --gold: #D4AF37;
+      --gold-light: #F3D576;
+      --green: #16A34A;
+      --green-hover: #15803D;
+      --text-main: #F8FAFC;
+      --text-muted: #CBD5E1;
+      --border: rgba(212, 175, 55, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #12455E 0%, var(--navy-dark) 70%);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 90px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--gold-light);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .badge-free {
+      background: rgba(22, 163, 74, 0.2);
+      border: 1px solid #22C55E;
+      color: #86EFAC;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Countdown Banner */
+    .timer-box {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(212, 175, 55, 0.06));
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .timer-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .timer-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .time-block {
+      background: var(--navy-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      min-width: 72px;
+    }
+
+    .time-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1;
+    }
+
+    .time-unit {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .colon {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 8px 0 20px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 span {
+      color: var(--gold-light);
+    }
+
+    .hero p {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* CTA Button */
+    .cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      background: linear-gradient(180deg, #22C55E 0%, var(--green) 100%);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 15px 20px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(22, 163, 74, 0.4);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--green-hover);
+      transform: translateY(-1px);
+    }
+
+    .cta-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Section Headings */
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin: 26px 0 12px;
+      text-align: center;
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .card-icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--gold-light);
+      font-weight: 800;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: #FFFFFF;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Steps Timeline */
+    .steps {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .step {
+      display: flex;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed rgba(203, 213, 225, 0.25);
+    }
+
+    .step:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step h4 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .step p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Trust Strip */
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .trust-item {
+      background: rgba(7, 30, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .trust-item strong {
+      display: block;
+      font-size: 14px;
+      color: var(--gold-light);
+    }
+
+    .trust-item span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* FAQ Accordion */
+    .faq-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .faq-q {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .faq-q span {
+      color: var(--gold-light);
+      font-size: 18px;
+    }
+
+    .faq-a {
+      display: none;
+      padding: 0 14px 13px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .faq-item.active .faq-a {
+      display: block;
+      padding-top: 10px;
+    }
+
+    /* Disclaimer */
+    .disclaimer {
+      margin-top: 24px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(203, 213, 225, 0.2);
+      border-radius: 10px;
+      font-size: 11px;
+      color: #94A3B8;
+      text-align: center;
+    }
+
+    /* Sticky Bottom CTA */
+    .sticky-cta {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(7, 30, 42, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      z-index: 999;
+      backdrop-filter: blur(8px);
+    }
+
+    .sticky-inner {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header with Custom SVG Logo -->
+    <header class="topbar">
+      <div class="brand">
+        <svg width="44" height="44" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="AWH Logo">
+          <circle cx="50" cy="50" r="46" fill="#0B2C3D" stroke="#D4AF37" stroke-width="5"/>
+          <circle cx="50" cy="50" r="39" fill="none" stroke="#F3D576" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M24 66 L40 48 L52 58 L72 34" fill="none" stroke="#D4AF37" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="75,28 63,31 72,40" fill="#F3D576"/>
+          <text x="50" y="81" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900" font-family="Arial, sans-serif">AWH</text>
+        </svg>
+        <div>
+          <div class="brand-name">AFFILIATE WEALTH HUB</div>
+          <div class="brand-sub">Global Network &amp; Growth</div>
+        </div>
+      </div>
+      <div class="badge-free">100% Free Entry</div>
+    </header>
+
+    <!-- 5-Minute Countdown Timer -->
+    <section class="timer-box" aria-live="polite">
+      <div class="timer-label">Limited Batch Onboarding Closes In</div>
+      <div class="timer-grid">
+        <div class="time-block">
+          <div class="time-num" id="minutes">05</div>
+          <div class="time-unit">Minutes</div>
+        </div>
+        <div class="colon">:</div>
+        <div class="time-block">
+          <div class="time-num" id="seconds">00</div>
+          <div class="time-unit">Seconds</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-tag">18+ Only • Zero Registration Fees</div>
+      <h1>Zero Investment <span>Mobile Tasks</span> &amp; Free Community</h1>
+      <p>Ghar baithe simple mobile tasks ke baare mein jaanein aur hamare official WhatsApp group mein step-by-step guidance paayein.</p>
+      <a class="cta-btn" href="https://chat.whatsapp.com/H3DfV8Zju54GrMn6IWFOEb" target="_blank" rel="noopener noreferrer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 13.97c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.17.29.75 1.24 1.61 2 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+        </svg>
+        Join Free WhatsApp Community
+      </a>
+      <div class="cta-sub">No registration fee • Clear task terms inside the group</div>
+    </section>
+
+    <!-- Trust Strip -->
+    <div class="trust-strip">
+      <div class="trust-item">
+        <strong>Zero Fees</strong>
+        <span>Free Registration</span>
+      </div>
+      <div class="trust-item">
+        <strong>100% Mobile</strong>
+        <span>Work From Phone</span>
+      </div>
+      <div class="trust-item">
+        <strong>Daily Support</strong>
+        <span>WhatsApp Help</span>
+      </div>
+    </div>
+
+    <!-- What You Get / Work Overview -->
+    <h2 class="section-title">Is Community Mein Kya Milega?</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="card-icon">1</div>
+        <div>
+          <h3>Simple Mobile Tasks</h3>
+          <p>Daily updated onboarding aur digital tasks jinhe aap apne smartphone se asaani se samajh aur complete kar sakte hain.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">2</div>
+        <div>
+          <h3>Step-by-Step Guidance</h3>
+          <p>Har task ke saath clear instructions aur eligibility details milengi taaki koi confusion na rahe.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">3</div>
+        <div>
+          <h3>Active Support Group</h3>
+          <p>Kisi bhi doubt ya verification query ke liye hamare official WhatsApp community mein seedha help milti hai.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <h2 class="section-title">Kaise Start Karein? (3 Simple Steps)</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <h4>Free Group Join Karein</h4>
+          <p>Neeche diye gaye green button par click karke hamara official WhatsApp group join karein.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <h4>Pinned Instructions Padhein</h4>
+          <p>Group mein pinned message check karein jisme available tasks, eligibility aur rules likhe hote hain.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <h4>Tasks Complete Karein</h4>
+          <p>Jo tasks aapke liye suitable hon, unhe step-by-step instructions ke saath complete karein.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <h2 class="section-title">Aksar Pooche Jaane Wale Sawaal (FAQ)</h2>
+    <div class="faq-item">
+      <button class="faq-q" type="button">Kya join karne ke liye koi fees lagti hai? <span>+</span></button>
+      <div class="faq-a">Nahi, WhatsApp community join karna bilkul free hai. Koi registration fee nahi li jaati.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" type="button">Kaun join kar sakta hai? <span>+</span></button>
+      <div class="faq-a">18+ age ke log jinke paas smartphone aur WhatsApp hai, woh community join kar sakte hain. Har task ki apni eligibility terms hoti hain.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" type="button">Kya laptop zaroori hai? <span>+</span></button>
+      <div class="faq-a">Nahi, zyada tar onboarding aur task guidance directly smartphone par hi available hoti hai.</div>
+    </div>
+
+    <!-- Policy-Safe Disclaimer -->
+    <footer class="disclaimer">
+      <strong>Important Notice:</strong> This page is for informational and community onboarding purposes only. Eligibility is 18+ only. We do not guarantee any fixed income or financial returns. Individual task terms, verification requirements, and conditions are shared clearly inside the community. This site is not affiliated with or endorsed by Facebook/Meta.
+    </footer>
+  </div>
+
+  <!-- Sticky Bottom CTA -->
+  <div class="sticky-cta">
+    <div class="sticky-inner">
+      <a class="cta-btn" href="https://chat.whatsapp.com/H3DfV8Zju54GrMn6IWFOEb" target="_blank" rel="noopener noreferrer">
+        Join WhatsApp Group Free →
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // 5-Minute Countdown Timer
+    let totalSeconds = 5 * 60;
+    const minEl = document.getElementById("minutes");
+    const secEl = document.getElementById("seconds");
+
+    function updateTimer() {
+      const m = Math.floor(totalSeconds / 60);
+      const s = totalSeconds % 60;
+      minEl.textContent = String(m).padStart(2, "0");
+      secEl.textContent = String(s).padStart(2, "0");
+      if (totalSeconds > 0) {
+        totalSeconds--;
+      } else {
+        totalSeconds = 5 * 60;
+      }
+    }
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    // FAQ Accordion
+    document.querySelectorAll(".faq-q").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = btn.parentElement;
+        const isActive = item.classList.contains("active");
+        document.querySelectorAll(".faq-item").forEach((el) => {
+          el.classList.remove("active");
+          el.querySelector(".faq-q span").textContent = "+";
+        });
+        if (!isActive) {
+          item.classList.add("active");
+          btn.querySelector("span").textContent = "−";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
